@@ -29,8 +29,8 @@ const districtId = ref(null);
 const thanaId = ref(null);
 
 const form = ref({
-    recipient_name: props.sale.contact?.name || '',
-    recipient_phone: props.sale.contact?.phone || '',
+    recipient_name: props.sale.recipient_name || props.sale.contact?.name || '',
+    recipient_phone: props.sale.recipient_phone || props.sale.contact?.phone || '',
     recipient_alternative_phone: '',
     recipient_email: '',
     recipient_address: props.sale.address || '',

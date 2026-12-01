@@ -385,6 +385,7 @@ const paymentBadgeClass = (status) => {
                                         <span v-if="addr.is_default_billing"  class="ocm-addr-badge ocm-badge-billing">Default Billing</span>
                                     </div>
                                     <p class="ocm-addr-text">{{ addr.full_address }}</p>
+                                    <p v-if="addr.recipient_name" class="ocm-addr-text">Deliver to: {{ addr.recipient_name }}, {{ addr.recipient_phone }}</p>
                                 </div>
                             </div>
                         </template>

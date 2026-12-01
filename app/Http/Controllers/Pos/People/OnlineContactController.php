@@ -172,7 +172,10 @@ class OnlineContactController extends Controller
             ->get()
             ->map(fn ($addr) => [
                 'id' => $addr->id,
+                'type' => $addr->type,
                 'label' => $addr->label ? ucfirst($addr->label) : null,
+                'recipient_name' => $addr->recipient_name,
+                'recipient_phone' => $addr->recipient_phone,
                 'street' => $addr->street,
                 'area' => $addr->area?->name,
                 'district' => $addr->district?->name,

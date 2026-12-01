@@ -55,10 +55,18 @@ class OrderTest extends TestCase
         DB::table('areas')->insert(['id' => self::GAZIPUR_SADAR_ID, 'name' => 'Gazipur Sadar', 'thana' => 'Joydebpur', 'postcode' => '1703', 'new_district_id' => self::GAZIPUR_ID]);
     }
 
-    public function test_delivery_address_uses_the_saved_shipping_address_picked_at_checkout(): void
+    public function test_delivery_address_falls_back_to_the_saved_shipping_address_when_the_order_has_no_copy(): void
     {
         $shippingAddressId = DB::table('customer_addresses')->insertGetId(['street' => 'House 12', 'area_id' => self::GAZIPUR_SADAR_ID, 'new_district_id' => self::GAZIPUR_ID]);
-        $order = $this->createOrder(['address' => 'Typed on order', 'shipping_address_id' => $shippingAddressId]);
+        $order = $this->createOrder(['shipping_address_id' => $shippingAddressId]);
+
+        $this->assertSame('House 12, Gazipur Sadar, Joydebpur, Gazipur, 1703', $order->delivery_address);
+    }
+
+    public function test_delivery_address_uses_the_copy_on_the_order_after_the_saved_address_changes(): void
+    {
+        $shippingAddressId = DB::table('customer_addresses')->insertGetId(['street' => 'Moved away', 'area_id' => null, 'new_district_id' => null]);
+        $order = $this->createOrder(['address' => 'House 12', 'area_id' => self::GAZIPUR_SADAR_ID, 'shipping_address_id' => $shippingAddressId]);
 
         $this->assertSame('House 12, Gazipur Sadar, Joydebpur, Gazipur, 1703', $order->delivery_address);
     }

@@ -335,6 +335,8 @@ class SaleService extends BaseService
                 'tenant_id' => $request['tenant_id'],
                 'date' => $request['date'],
                 'address' => $request['address'] ?? null,
+                'recipient_name' => $request['recipient_name'] ?? null,
+                'recipient_phone' => $request['recipient_phone'] ?? null,
                 'sub_total' => $request['sub_total'],
                 'order_tax' => $request['order_tax'],
                 'shipping_cost' => $request['shipping_cost'] ?? 0,

@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property string|null $address
+ * @property string|null $recipient_name
+ * @property string|null $recipient_phone
  * @property int|null $shipping_address_id
  * @property int|null $status
  */
@@ -33,6 +35,8 @@ class Order extends BaseModel
         'transaction_id',
         'payment_status',
         'address',
+        'recipient_name',
+        'recipient_phone',
         'area_id',
         'new_district_id',
         'total_booking_amount',
@@ -113,12 +117,12 @@ class Order extends BaseModel
     }
 
     /**
-     * Where the order is delivered: the customer's saved shipping address when one was picked
-     * at checkout, otherwise the address typed on the order.
+     * Where the order is delivered: the address copied onto the order at checkout (or typed by a guest).
+     * Orders placed before checkout copied it fall back to the saved shipping address they point at.
      */
     public function getDeliveryAddressAttribute(): string
     {
-        if ($this->shipping_address_id && $this->shippingAddress) {
+        if (blank($this->address) && $this->shipping_address_id && $this->shippingAddress) {
             return $this->shippingAddress->full_address;
         }
 

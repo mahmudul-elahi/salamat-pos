@@ -31,8 +31,8 @@ const areas = ref([]);
 
 const form = ref({
     store_id: null,
-    recipient_name: props.sale.contact?.name || '',
-    recipient_phone: props.sale.contact?.phone || '',
+    recipient_name: props.sale.recipient_name || props.sale.contact?.name || '',
+    recipient_phone: props.sale.recipient_phone || props.sale.contact?.phone || '',
     recipient_address: props.sale.address || '',
     recipient_city_id: null,
     recipient_zone_id: null,

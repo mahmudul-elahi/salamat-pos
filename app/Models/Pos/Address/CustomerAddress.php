@@ -11,6 +11,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int|null $contact_id
  * @property string|null $street
+ * @property string|null $type
+ * @property string|null $label
+ * @property string|null $recipient_name
+ * @property string|null $recipient_phone
  * @property bool $is_default_shipping
  */
 class CustomerAddress extends Model
@@ -21,7 +25,10 @@ class CustomerAddress extends Model
         'new_district_id',
         'area_id',
         'street',
+        'type',
         'label',
+        'recipient_name',
+        'recipient_phone',
         'is_default_shipping',
         'is_default_billing',
         'new_district_id',

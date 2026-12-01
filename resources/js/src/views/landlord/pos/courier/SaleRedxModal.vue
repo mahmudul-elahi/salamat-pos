@@ -25,8 +25,8 @@ const stores = ref([]);
 const areaId = ref(null);
 
 const form = ref({
-    recipient_name: props.sale.contact?.name || '',
-    recipient_phone: props.sale.contact?.phone || '',
+    recipient_name: props.sale.recipient_name || props.sale.contact?.name || '',
+    recipient_phone: props.sale.recipient_phone || props.sale.contact?.phone || '',
     recipient_address: props.sale.address || '',
     delivery_area_id: null,
     delivery_area: '',

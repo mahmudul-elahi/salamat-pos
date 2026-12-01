@@ -154,6 +154,11 @@ onMounted(() => loadInvoiceData());
                             <td class="sep-col">:</td>
                             <td>{{ invoice.customer.address || '-' }}</td>
                         </tr>
+                        <tr v-if="invoice.recipient">
+                            <td class="label-col">Deliver To</td>
+                            <td class="sep-col">:</td>
+                            <td>{{ invoice.recipient.name }}, {{ invoice.recipient.phone }}</td>
+                        </tr>
                     </table>
                 </div>
                 <div class="invoice-info">

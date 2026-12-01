@@ -313,6 +313,13 @@
                         <td class="sep-col">:</td>
                         <td>{{ $order->delivery_address ?: '-' }}</td>
                     </tr>
+                    @if ($order->recipient_name)
+                        <tr>
+                            <td class="label-col">Deliver To</td>
+                            <td class="sep-col">:</td>
+                            <td>{{ $order->recipient_name }}, {{ $order->recipient_phone }}</td>
+                        </tr>
+                    @endif
                 </table>
             </div>
             <div class="invoice-info">

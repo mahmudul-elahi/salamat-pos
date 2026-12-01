@@ -33,6 +33,8 @@ class Sale extends TenantBaseModel implements HasMedia
         'created_by',
         'seller_id',
         'address',
+        'recipient_name',
+        'recipient_phone',
         'date',
         'invoice_number',
         'full_invoice_number',
