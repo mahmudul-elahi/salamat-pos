@@ -145,7 +145,9 @@ class PurchaseController extends Controller
         } catch (\Exception $exception) {
             DB::rollBack();
             if ($exception->getCode() === 400) {
-                throw new GeneralException($exception->getMessage(), 500, $exception);
+                // Business-rule failures (e.g. serial already sold) are the user's input, not a
+                // server fault: 422 keeps the message visible instead of the generic 500 text.
+                throw new GeneralException($exception->getMessage(), 422, $exception);
             }
             if (app()->environment('production')) {
                 throw new GeneralException('Purchase creation failed', 500, $exception);
@@ -218,7 +220,9 @@ class PurchaseController extends Controller
         } catch (\Exception $exception) {
             DB::rollBack();
             if ($exception->getCode() === 400) {
-                throw new GeneralException($exception->getMessage(), 500, $exception);
+                // Business-rule failures (e.g. serial already sold) are the user's input, not a
+                // server fault: 422 keeps the message visible instead of the generic 500 text.
+                throw new GeneralException($exception->getMessage(), 422, $exception);
             }
             if (app()->environment('production')) {
                 throw new GeneralException('Purchase update failed', 500, $exception);

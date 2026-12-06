@@ -282,12 +282,33 @@ class SaleService extends BaseService
             ->first();
 
         if (! $tenantSerial) {
-            throw new GeneralException(
-                "Serial {$productSerial->serial_number} is not available for sale"
-            );
+            throw new GeneralException($this->serialUnavailableMessage($productSerial, $request, $isAppAdmin));
         }
 
         $tenantSerial->update(['status' => 'sale']);
+    }
+
+    /**
+     * Explains why a serial cannot be sold, from its latest stock status for the selling branch
+     * (the tenant scope limits the lookup to the user's branch; app admins pass tenant_id).
+     */
+    private function serialUnavailableMessage(ProductSerial $productSerial, $request, bool $isAppAdmin): string
+    {
+        $serial = $productSerial->serial_number;
+
+        $status = TenantProductSerial::query()
+            ->when($isAppAdmin, fn ($query) => $query->where('tenant_id', $request['tenant_id']))
+            ->where('product_serial_id', $productSerial->id)
+            ->latest('id')
+            ->value('status');
+
+        return match ($status) {
+            'sale' => "Serial {$serial} is already sold.",
+            'transfer' => "Serial {$serial} was transferred to another branch.",
+            'purchase_return' => "Serial {$serial} was returned to the supplier.",
+            null => "Serial {$serial} is not in this branch's stock.",
+            default => "Serial {$serial} is not available for sale (status: {$status}).",
+        };
     }
 
     /**
@@ -313,9 +334,7 @@ class SaleService extends BaseService
                 ->first();
 
             if (! $tenantSerial) {
-                throw new GeneralException(
-                    "Serial {$productSerial->serial_number} is not available for sale"
-                );
+                throw new GeneralException($this->serialUnavailableMessage($productSerial, $request, $isAppAdmin));
             }
 
             $tenantSerial->update([
