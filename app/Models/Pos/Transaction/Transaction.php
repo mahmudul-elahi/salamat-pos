@@ -3,6 +3,7 @@
 namespace App\Models\Pos\Transaction;
 
 use App\Models\Pos\Expense\Expense;
+use App\Models\Pos\Ledger\Ledger;
 use App\Models\Pos\PaymentMethod\PaymentMethod;
 use App\Models\Pos\Purchase\Purchase;
 use App\Models\Pos\PurchaseReturn\PurchaseReturn;
@@ -10,6 +11,7 @@ use App\Models\Pos\Sale\Sale;
 use App\Models\Pos\SaleReturn\SaleReturn;
 use App\Models\TenantBaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Transaction extends TenantBaseModel
@@ -30,6 +32,15 @@ class Transaction extends TenantBaseModel
     public function model(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Ledger entries posted for this payment (inverse of Ledger::transactions()).
+     * Sale and purchase deletion detach and delete these before removing the payment.
+     */
+    public function ledgers(): BelongsToMany
+    {
+        return $this->belongsToMany(Ledger::class, 'ledger_transactions', 'transaction_id', 'ledger_id');
     }
 
     public function scopeSales($query)
