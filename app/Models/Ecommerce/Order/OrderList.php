@@ -45,19 +45,28 @@ class OrderList extends Model
     ];
 
     /**
-     * The line's own discount in taka. Storefront lines with type "percent" hold the percentage
-     * (50 = 50%); older ones already hold taka, which is recognisable by being over 100.
+     * The discount of one unit in taka. Storefront lines with type "percent" hold the percentage
+     * in discount_amount (50 = 50%). Lines saved from the old POS edit page hold the percentage in
+     * discount_value and taka in discount_amount; a few older ones are only recognisable by an
+     * amount over 100.
+     */
+    public function unitDiscount(): float
+    {
+        $amount = (float) $this->discount_amount;
+
+        if ($this->discount_type === 'percent' && $amount <= 100 && (float) $this->discount_value <= 0) {
+            return round((float) $this->product_price * $amount / 100, 2);
+        }
+
+        return $amount;
+    }
+
+    /**
+     * The discount of the whole line in taka.
      */
     public function discountValue(): float
     {
-        $amount = (float) $this->discount_amount;
-        $quantity = (int) $this->quantity;
-
-        if ($this->discount_type === 'percent' && $amount <= 100) {
-            return round((float) $this->product_price * $quantity * $amount / 100, 2);
-        }
-
-        return $amount * $quantity;
+        return $this->unitDiscount() * (int) $this->quantity;
     }
 
     public function order(): BelongsTo

@@ -10,6 +10,7 @@ use App\Filters\Ecommerce\Order\OrderFilter;
 use App\Helpers\Traits\S3ToLocalPathTrait;
 use App\Http\Controllers\Controller;
 use App\Models\Ecommerce\Order\Order;
+use App\Models\Ecommerce\Order\OrderList;
 use App\Models\Pos\Contact\Contact;
 use App\Models\Pos\Product\ProductSerial;
 use App\Models\Pos\Product\ProductVariant;
@@ -45,7 +46,7 @@ class OrderController extends Controller
             ->with('tenant:id,name')
             ->with([
                 'items' => function ($query) {
-                    $query->select('id', 'order_id', 'product_price', 'discount_amount', 'discount_type', 'product_variant_id', 'gift_product_variant_id', 'quantity')
+                    $query->select('id', 'order_id', 'product_price', 'discount_amount', 'discount_type', 'discount_value', 'product_variant_id', 'gift_product_variant_id', 'quantity')
                         ->with([
                             'variant' => fn ($q) => $q->select('id', 'product_id', 'sku'),
                             'variant.product' => fn ($q) => $q->select('id', 'product_name'),
@@ -383,7 +384,7 @@ class OrderController extends Controller
         // product_price/quantity/discount_amount), so they'd read as 0 and
         // make every first edit look like a brand-new addition to the order
         // total instead of a correction to the existing line.
-        $oldLineTotal = ((float) $orderItem->product_price - (float) ($orderItem->discount_amount ?? 0)) * (int) $orderItem->quantity;
+        $oldLineTotal = ((float) $orderItem->product_price - $orderItem->unitDiscount()) * (int) $orderItem->quantity;
         $newLineTotal = ($productPrice - $discountAmount) * $quantity;
 
         $orderItem->update([
@@ -524,7 +525,7 @@ class OrderController extends Controller
         // Reconstructed from the item's own fields for the same reason
         // updateItemVariant() does: final_price is never populated at checkout,
         // so it would read as 0 and refund nothing.
-        $lineTotal = ((float) $orderItem->product_price - (float) ($orderItem->discount_amount ?? 0))
+        $lineTotal = ((float) $orderItem->product_price - $orderItem->unitDiscount())
             * (int) $orderItem->quantity;
 
         DB::transaction(function () use ($order, $orderItem, $lineTotal) {
@@ -636,6 +637,9 @@ class OrderController extends Controller
         $statusEnum = StatusEnum::from($order->status);
 
         $paymentStatus = OnlinePaymentStatusEnum::tryFrom($order->payment_status);
+
+        // The order lists and the edit popup read discount_amount as taka per unit.
+        $order->items->each(fn (OrderList $item) => $item->discount_amount = number_format($item->unitDiscount(), 2, '.', ''));
 
         return [
             ...$order->toArray(),
@@ -769,7 +773,9 @@ class OrderController extends Controller
 
                 $productId = $item->product_id;
                 $productName = $item->variant->product->product_name;
-                $discountType = ($item->discount_type === 'none') ? null : $item->discount_type;
+                // Sales always get the discount in taka, so the total, reports and returns agree.
+                $unitDiscount = $item->unitDiscount();
+                $discountType = $unitDiscount > 0 ? 'fixed' : null;
                 $care = $item->productCare?->care ?? $item->preOwnedCare?->care;
                 $careName = $care?->name;
                 $careAmountPerUnit = $resolvedCare['per_unit'][$item->id] ?? 0.0;
@@ -844,7 +850,7 @@ class OrderController extends Controller
                         ];
                     }
 
-                    $itemTotal = $item->product_price - ($item->discount_amount ?? 0);
+                    $itemTotal = $item->product_price - $unitDiscount;
                     $salesByTenant[$tenantId]['sub_total'] += $item->product_price;
                     $salesByTenant[$tenantId]['additional_charge'] += $careAmountPerUnit;
                     $salesByTenant[$tenantId]['grand_total'] += $itemTotal + $careAmountPerUnit;
@@ -866,7 +872,7 @@ class OrderController extends Controller
                         'quantity' => 1,
                         'unit_price' => $item->product_price,
                         'discount_type' => $discountType,
-                        'discount_amount' => $item->discount_amount ?? 0,
+                        'discount_amount' => $unitDiscount,
                         'serial_number' => $serialNumber,
                         'note' => $careNote,
                     ];
@@ -1013,7 +1019,7 @@ class OrderController extends Controller
         foreach ($order->items as $item) {
             $qty = max(1, (int) $item->quantity);
             $unitPrice = (float) $item->product_price;
-            $unitDiscount = (float) ($item->discount_amount ?? 0);
+            $unitDiscount = $item->unitDiscount();
             $netUnitPrice = max(0.0, $unitPrice - $unitDiscount);
             $netItemsTotal += $netUnitPrice * $qty;
 
