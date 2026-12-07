@@ -35,7 +35,7 @@ const printInvoice = () => {
         .header-container { width: 100%; margin-bottom: 30px; }
         .logo-area { float: left; width: 50%; }
         .logo-img { height: 30px; width: auto; display: block; }
-        .website { color: #666; font-size: 11px; margin-top: 6px; }
+        .website { color: #666; font-size: 11px; margin-top: 6px; width: 134px; text-align: center; }
         .contact-info { float: right; width: 50%; text-align: right; font-size: 11px; }
         .meta-container { width: 100%; margin-bottom: 25px; }
         .bill-to { float: left; width: 60%; }
@@ -320,7 +320,7 @@ onMounted(() => loadInvoiceData());
 
 .logo-area { float: left; width: 50%; }
 .logo-img { height: 30px; width: auto; display: block; }
-.website { color: #666; font-size: 11px; margin-top: 6px; }
+.website { color: #666; font-size: 11px; margin-top: 6px; width: 134px; text-align: center; }
 .contact-info { float: right; width: 50%; text-align: right; font-size: 11px; }
 
 .meta-container { width: 100%; margin-bottom: 25px; }
