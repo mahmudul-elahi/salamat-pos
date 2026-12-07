@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Http\Controllers\Pos\Product;
+
+use App\Http\Middleware\AuthorizeMiddleware;
+use App\Http\Middleware\EnsureUserBelongsToTenant;
+use App\Http\Middleware\PermissionMiddleware;
+use App\Http\Requests\Pos\Product\ProductRequest;
+use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class ProductControllerTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware([
+            Authenticate::class,
+            AuthorizeMiddleware::class,
+            PermissionMiddleware::class,
+            EnsureUserBelongsToTenant::class,
+        ]);
+
+        Queue::fake();
+        Http::fake();
+
+        Schema::dropAllTables();
+
+        Schema::create('products', function (Blueprint $table) {
+            $table->id();
+            $table->string('product_name');
+            $table->string('slug');
+            $table->unsignedBigInteger('brand_id')->nullable();
+            $table->unsignedBigInteger('category_id')->nullable();
+            $table->string('status')->default('1');
+            $table->boolean('is_ecommerce')->default(true);
+            $table->boolean('is_refurbished')->default(false);
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
+        Schema::create('product_variants', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+            $table->boolean('stock')->default(false);
+            $table->boolean('is_prebook')->default(false);
+            $table->string('status')->default('1');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
+        Schema::create('variant_prices', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_variant_id');
+            $table->decimal('max_retail_price', 12)->nullable();
+            $table->decimal('discount_percent')->nullable();
+            $table->decimal('discount_fixed', 12)->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
+        DB::table('products')->insert(['id' => 1, 'product_name' => 'iPhone 13 Pro', 'slug' => 'iphone-13-pro']);
+        DB::table('product_variants')->insert(['id' => 1, 'product_id' => 1]);
+    }
+
+    public function test_variant_update_rejects_an_in_stock_variant_without_a_price(): void
+    {
+        $this->postJson(route('products_variant.update'), [
+            'id' => 1, 'stock' => true, 'max_retail_price' => 0, 'sale_price' => 0,
+        ])->assertJsonValidationErrors(['max_retail_price', 'sale_price']);
+
+        $this->assertDatabaseEmpty('variant_prices');
+    }
+
+    public function test_variant_update_allows_an_out_of_stock_variant_without_a_price(): void
+    {
+        $this->postJson(route('products_variant.update'), [
+            'id' => 1, 'stock' => false, 'max_retail_price' => 0, 'sale_price' => 0,
+        ])->assertOk();
+    }
+
+    public function test_variant_update_refreshes_the_website_after_the_price_is_committed(): void
+    {
+        $openTransactions = [];
+        Http::swap(new Factory);
+        Http::fake(function () use (&$openTransactions) {
+            $openTransactions[] = DB::transactionLevel();
+
+            return Http::response();
+        });
+
+        $this->postJson(route('products_variant.update'), [
+            'id' => 1, 'stock' => true, 'max_retail_price' => 1000, 'sale_price' => 900,
+        ])->assertOk();
+
+        $this->assertNotEmpty($openTransactions);
+        $this->assertSame([0], array_values(array_unique($openTransactions)));
+    }
+
+    /**
+     * @param  array<string, mixed>  $variant
+     */
+    #[DataProvider('variantPrices')]
+    public function test_product_form_requires_a_price_only_for_in_stock_variants(array $variant, bool $isValid): void
+    {
+        $request = ProductRequest::create('/', 'POST', ['variants' => [['selected' => 1, ...$variant]]]);
+        $rules = ['variants.*.max_retail_price' => $request->rules()['variants.*.max_retail_price']];
+
+        $this->assertSame($isValid, Validator::make($request->all(), $rules)->passes());
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, bool}>
+     */
+    public static function variantPrices(): array
+    {
+        return [
+            'in stock without a price' => [['stock' => 1, 'max_retail_price' => 0], false],
+            'in stock with a price' => [['stock' => 1, 'max_retail_price' => 500], true],
+            'out of stock without a price' => [['stock' => 0, 'max_retail_price' => 0], true],
+        ];
+    }
+
+    public function test_refurbished_badge_warns_when_the_product_is_not_sold_online(): void
+    {
+        DB::table('products')->where('id', 1)->update(['is_ecommerce' => false]);
+
+        $response = $this->postJson(route('product_refurbished.update', 1))->assertOk();
+
+        $this->assertStringContainsString('switched off for online sale', $response->json('message'));
+        $this->assertDatabaseHas('products', ['id' => 1, 'is_refurbished' => true]);
+    }
+}

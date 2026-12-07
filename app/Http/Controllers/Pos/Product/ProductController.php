@@ -73,10 +73,11 @@ class ProductController extends Controller
                 ->variant($request)
                 ->colorAttributeValueImage($request)
                 ->createProductVideos($request)
-                ->createSeo($request)
-                ->revalidate();
+                ->createSeo($request);
 
             DB::commit();
+
+            $this->service->revalidate();
 
             return successResponse('Product created successfully');
         } catch (\Exception $e) {
@@ -494,9 +495,9 @@ class ProductController extends Controller
             // -------------------------
             // 7. Sync Product Seo
             // -------------------------
-            $this->service->setModel($product)->revalidate();
-
             DB::commit();
+
+            $this->service->setModel($product)->revalidate();
 
             return successResponse('Product updated successfully');
         } catch (\Exception $e) {
@@ -627,6 +628,10 @@ class ProductController extends Controller
 
         $this->service->setModel($product)->revalidate();
 
+        if ($product->is_refurbished && ! $product->is_ecommerce) {
+            return successResponse('Refurbished badge added, but this product is switched off for online sale, so the website will not show it.');
+        }
+
         return successResponse("Refurbished badge {$label} successfully");
     }
 
@@ -682,8 +687,11 @@ class ProductController extends Controller
         $request->validate([
             'id' => 'required|exists:product_variants,id',
             'stock' => 'required',
-            'max_retail_price' => 'required|numeric',
-            'sale_price' => 'required|numeric',
+            'max_retail_price' => ['required', 'numeric', Rule::when($request->boolean('stock'), 'gt:0')],
+            'sale_price' => ['required', 'numeric', Rule::when($request->boolean('stock'), 'gt:0')],
+        ], [
+            'max_retail_price.gt' => 'An in-stock variant needs a price above 0.',
+            'sale_price.gt' => 'An in-stock variant needs a price above 0.',
         ]);
 
         $variant = ProductVariant::query()
@@ -709,9 +717,9 @@ class ProductController extends Controller
                 ]
             );
 
-            $this->service->setModel($variant->product)->revalidate();
-
             DB::commit();
+
+            $this->service->setModel($variant->product)->revalidate();
 
             return successResponse('Variant updated successfully');
         } catch (\Exception $e) {

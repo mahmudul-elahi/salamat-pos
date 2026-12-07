@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Pos\Product;
 
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class ProductRequest extends FormRequest
 {
@@ -73,7 +75,15 @@ class ProductRequest extends FormRequest
             'variants.*.b2b_price' => ['nullable', 'numeric'],
             'variants.*.dealer_price' => ['nullable', 'numeric'],
             'variants.*.retail_price' => ['nullable', 'numeric'],
-            'variants.*.max_retail_price' => ['required_if:variants.*.selected,1', 'numeric'],
+            'variants.*.max_retail_price' => [
+                'required_if:variants.*.selected,1',
+                'numeric',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if ((float) $value <= 0 && $this->boolean(Str::replaceLast('max_retail_price', 'stock', $attribute))) {
+                        $fail('An in-stock variant needs a price above 0.');
+                    }
+                },
+            ],
             'variants.*.discount_percent' => ['nullable', 'numeric', 'max:100'],
             'variants.*.discount_fixed' => ['nullable', 'numeric'],
             'variants.*.stock' => ['required_if:variants.*.selected,1', 'boolean'],
