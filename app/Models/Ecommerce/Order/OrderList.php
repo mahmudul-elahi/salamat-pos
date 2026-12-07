@@ -44,6 +44,22 @@ class OrderList extends Model
         'pre_owned_care_id',
     ];
 
+    /**
+     * The line's own discount in taka. Storefront lines with type "percent" hold the percentage
+     * (50 = 50%); older ones already hold taka, which is recognisable by being over 100.
+     */
+    public function discountValue(): float
+    {
+        $amount = (float) $this->discount_amount;
+        $quantity = (int) $this->quantity;
+
+        if ($this->discount_type === 'percent' && $amount <= 100) {
+            return round((float) $this->product_price * $quantity * $amount / 100, 2);
+        }
+
+        return $amount * $quantity;
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

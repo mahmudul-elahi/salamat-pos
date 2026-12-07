@@ -105,7 +105,7 @@ class OrderController extends Controller
             },
         ]);
 
-        $totalDiscount = $order->items->sum(fn ($item) => (float) $item->discount_amount * $item->quantity);
+        $totalDiscount = $order->items->sum(fn ($item) => $item->discountValue());
         $totalUnitPrice = $order->items->sum(fn ($item) => $item->product_price * $item->quantity);
         $resolvedCare = $this->resolveOrderCareCharges($order);
         $totalCareCharge = $resolvedCare['product_total'];
@@ -151,8 +151,8 @@ class OrderController extends Controller
                 'attributes' => $attributes,
                 'quantity' => $item->quantity,
                 'product_price' => $item->product_price,
-                'discount_amount' => $item->discount_amount * $item->quantity,
-                'line_total' => ($item->product_price * $item->quantity) - ($item->discount_amount * $item->quantity),
+                'discount_amount' => $item->discountValue(),
+                'line_total' => ($item->product_price * $item->quantity) - $item->discountValue(),
                 'product_care' => $item->productCare ? $item->productCare->care?->name : null,
                 'pre_owned_care' => $item->preOwnedCare ? $item->preOwnedCare->care?->name : null,
                 'gift' => $gift,
@@ -221,7 +221,7 @@ class OrderController extends Controller
             },
         ]);
 
-        $totalDiscount = $order->items->sum(fn ($item) => (float) $item->discount_amount * $item->quantity ?? 0);
+        $totalDiscount = $order->items->sum(fn ($item) => $item->discountValue());
 
         $totalUnitPrice = $order->items->sum(fn ($item) => $item->product_price * $item->quantity);
 
