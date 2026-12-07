@@ -163,7 +163,7 @@ class OrderController extends Controller
 
         return [
             'barcode' => 'data:image/png;base64,'.(new DNS1D)->getBarcodePNG($order->invoice_number, 'C128'),
-            'logo' => to_cdn_url('https://salamat-innovation.s3.ap-south-1.amazonaws.com/575/TEKZO-Logo-1000x500.png'),
+            'logo' => asset('assets/images/logo/Tekzo-logo.png').'?v=2',
             'order' => [
                 'invoice_number' => $order->invoice_number,
                 'date' => $order->created_at->format('Y-m-d H:i'),
@@ -251,7 +251,7 @@ class OrderController extends Controller
             'order' => $order,
             'customer' => $order->customer,
             'items' => $order->items,
-            'logo' => to_cdn_url('https://salamat-innovation.s3.ap-south-1.amazonaws.com/575/TEKZO-Logo-1000x500.png'),
+            'logo' => public_path('assets/images/logo/Tekzo-logo.png'),
         ];
 
         return Pdf::loadView('ecommerce.pdf.order_invoice', $data)
