@@ -6,6 +6,7 @@ namespace App\Filters\Ecommerce\Order;
 
 use App\Filters\BaseFilter;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class OrderFilter extends BaseFilter
 {
@@ -23,6 +24,15 @@ class OrderFilter extends BaseFilter
                             ->orWhere('phone', 'LIKE', "%{$search}%")
                             ->orWhere('email', 'LIKE', "%{$search}%")
                             ->orWhere('address', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('items.product', function (Builder $productQuery) use ($search) {
+                        // Old orders must stay findable after their product is deleted.
+                        $productQuery->withoutGlobalScope(SoftDeletingScope::class);
+
+                        // Every word has to match, in any order: "anker 20w" finds "Anker Zolo 20w Adapter".
+                        foreach (preg_split('/\s+/', trim((string) $search), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+                            $productQuery->where('product_name', 'LIKE', "%{$word}%");
+                        }
                     });
             });
         });
