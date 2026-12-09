@@ -142,8 +142,9 @@ class SslCommerzVerificationService
         return [
             'status' => $status !== '' ? $status : 'UNKNOWN',
             'completed' => in_array($status, self::PAID_STATUSES, true),
-            // VALID: paid, but our system has not confirmed it with SSLCommerz yet.
-            'confirmed_by_us' => $status === 'VALIDATED',
+            // VALIDATED: the payment was confirmed through SSLCommerz's validation
+            // API. That alone does not prove our records have it ("unrecorded").
+            'validated' => $status === 'VALIDATED',
             'amount' => $amount,
             'store_amount' => $storeAmount,
             'fee' => $storeAmount !== null ? round($amount - $storeAmount, 2) : null,

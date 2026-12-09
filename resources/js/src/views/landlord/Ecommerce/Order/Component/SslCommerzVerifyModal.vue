@@ -180,10 +180,10 @@ onMounted(verify);
                             <p class="sv-value mb-0">{{ payment.paid_at ?? '-' }}</p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="sv-label mb-1">Confirmed by our system</p>
+                            <p class="sv-label mb-1">Validated</p>
                             <p class="sv-value mb-0">
-                                <template v-if="payment.confirmed_by_us">{{ payment.validated_at ?? 'Yes' }}</template>
-                                <span v-else-if="payment.completed" class="text-danger">Not yet</span>
+                                <template v-if="payment.validated">{{ payment.validated_at ?? 'Yes' }}</template>
+                                <span v-else-if="payment.completed" class="text-warning">Not yet</span>
                                 <template v-else>-</template>
                             </p>
                         </div>

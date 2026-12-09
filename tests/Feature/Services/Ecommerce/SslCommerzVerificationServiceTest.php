@@ -91,7 +91,7 @@ class SslCommerzVerificationServiceTest extends TestCase
 
         $payment = $result['payments'][0];
         $this->assertTrue($payment['completed']);
-        $this->assertTrue($payment['confirmed_by_us']);
+        $this->assertTrue($payment['validated']);
         $this->assertSame('••••0667', $payment['card_no']);
         $this->assertSame('••••x1D7', $payment['bank_tran_id']);
         $this->assertSame(77.53, $payment['fee']);
@@ -127,7 +127,7 @@ class SslCommerzVerificationServiceTest extends TestCase
 
         $this->assertTrue($result['summary']['unrecorded']);
         $this->assertSame('fully_paid', $result['summary']['verdict']);
-        $this->assertFalse($result['payments'][0]['confirmed_by_us']);
+        $this->assertFalse($result['payments'][0]['validated']);
         $this->assertNull($result['payments'][0]['validated_at']);
     }
 
