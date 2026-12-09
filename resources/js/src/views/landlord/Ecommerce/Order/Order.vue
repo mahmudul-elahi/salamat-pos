@@ -3,7 +3,7 @@ import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatDateToLocal, numberWithCurrencySymbol } from "@/utils/helper.js";
 import usePermission from "@/composable/permission/usePermission.js";
-import { Check, Circle, DeliveryTruck, DoubleCheck, Eye, Trash, UndoCircle, XmarkCircle, Edit, CreditCard, Refresh, ShieldCheck, Pause, RefreshCircle, Search } from "@iconoir/vue";
+import { Check, Circle, DeliveryTruck, DoubleCheck, Eye, Trash, UndoCircle, XmarkCircle, Edit, CreditCard, Refresh, ShieldCheck, Pause, RefreshCircle } from "@iconoir/vue";
 import { ORDERS } from "@/services/endpoints/Ecommerce.js";
 import { SELECTED_ECOMMERCES } from "@/services/endpoints/landlord.js";
 import CustomerProfile from "@/views/landlord/Ecommerce/Order/Component/CustomerProfile.vue";
@@ -375,13 +375,11 @@ const onSerialSubmitted = () => {
         <app-breadcrumb :page-title="$t('all_orders')" />
 
         <app-datatable :id="tableId" :options="options" @action="actionTiger">
-            <template #extra-actions>
-                <button v-if="canAccess('search_bkash_payments')" type="button" class="btn btn-white flex-shrink-0"
+            <template #leading-actions>
+                <button v-if="canAccess('search_bkash_payments')" type="button" class="btn flex-shrink-0 bkash-search-btn"
                     @click="showBkashSearch = true">
-                    <span class="me-1">
-                        <Search />
-                    </span>
-                    bKash Search
+                    <img src="/assets/images/payment-methods/bkash.png" alt="bKash" class="bkash-search-logo">
+                    Search
                 </button>
             </template>
         </app-datatable>
@@ -416,4 +414,29 @@ const onSerialSubmitted = () => {
 
     </div>
 </template>
-<style scoped lang="scss"></style>
+
+<style scoped lang="scss">
+.bkash-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e2136e;
+    border-color: #e2136e;
+    color: #fff;
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+        background: #c80f60;
+        border-color: #c80f60;
+        color: #fff;
+    }
+}
+
+/* The colour logo, drawn as a white silhouette on the bKash pink. */
+.bkash-search-logo {
+    height: 18px;
+    width: auto;
+    filter: brightness(0) invert(1);
+}
+</style>

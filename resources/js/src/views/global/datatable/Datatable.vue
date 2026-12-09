@@ -361,6 +361,8 @@ onBeforeUnmount(() => {
                 </div>
                 <div :class="outerWrapperClass">
                     <div class="d-flex flex-wrap align-items-start gap-3">
+                        <!-- Caller-supplied actions shown before Filter/Columns -->
+                        <slot name="leading-actions"></slot>
                         <button v-if="options.showGridView" type="button" class="btn btn-white flex-shrink-0 me-3">
                             <template v-if="!gridView">
                                 <span class="me-1">

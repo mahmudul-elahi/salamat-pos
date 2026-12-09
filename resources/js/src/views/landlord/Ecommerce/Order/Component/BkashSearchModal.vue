@@ -12,15 +12,12 @@ import BkashVerifyModal from "@/views/landlord/Ecommerce/Order/Component/BkashVe
 defineProps({ modalId: String });
 defineEmits(["close"]);
 
-const RECENT_KEY = "bkash-search-recent";
-
 const query = ref("");
 const loading = ref(false);
 const result = ref(null);
 const lastQuery = ref("");
 const errorMessage = ref(null);
 const verifyOrder = ref(null);
-const recent = ref(JSON.parse(sessionStorage.getItem(RECENT_KEY) || "[]"));
 
 // Mirrors the server's rules, so staff see what they are about to search by.
 const mode = computed(() => {
@@ -33,13 +30,7 @@ const mode = computed(() => {
     return { key: "invalid", label: "Enter 11 digits, 4 digits or a TrxID" };
 });
 
-const remember = (q) => {
-    recent.value = [q, ...recent.value.filter((r) => r !== q)].slice(0, 6);
-    sessionStorage.setItem(RECENT_KEY, JSON.stringify(recent.value));
-};
-
-const search = async (value = null) => {
-    if (value !== null) query.value = value;
+const search = async () => {
     const q = query.value.trim();
     if (!q || mode.value?.key === "invalid") return;
 
@@ -50,7 +41,6 @@ const search = async (value = null) => {
         const { data } = await Axios.get(BKASH_PAYMENT_SEARCH, { params: { q } });
         result.value = data;
         lastQuery.value = q;
-        remember(q);
     } catch (error) {
         errorMessage.value = error.response?.data?.message || "Search failed. Please try again.";
     } finally {
@@ -107,13 +97,6 @@ const orderStatusTone = (status) => ({
                     {{ loading ? 'Searching…' : 'Search' }}
                 </button>
             </form>
-
-            <div v-if="recent.length && !loading" class="bs-recent">
-                <span class="bs-label me-1">Recent</span>
-                <button v-for="item in recent" :key="item" type="button" class="bs-chip" @click="search(item)">
-                    {{ item }}
-                </button>
-            </div>
 
             <app-loader v-if="loading" />
 
@@ -338,26 +321,6 @@ const orderStatusTone = (status) => ({
     height: 46px;
     min-width: 110px;
     border-radius: 10px;
-}
-
-.bs-recent {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 16px;
-}
-
-.bs-chip {
-    padding: 3px 10px;
-    border: 1px solid #e5e7eb;
-    border-radius: 999px;
-    background: #fff;
-    font-size: 0.8rem;
-    color: #3d4a5c;
-    cursor: pointer;
-
-    &:hover { border-color: #e2136e; color: #e2136e; }
 }
 
 .bs-guide {
