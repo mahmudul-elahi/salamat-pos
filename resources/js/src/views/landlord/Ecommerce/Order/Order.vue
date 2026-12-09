@@ -36,6 +36,8 @@ const selectedOrderForVariant = ref(null);
 const showSslCommerzStatusModal = ref(false);
 const selectedOrderForSslCommerz = ref(null);
 const showBkashSearch = ref(false);
+// Served from public/, so bound rather than imported by the build.
+const bkashLogo = '/assets/images/payment-methods/bkash.png';
 
 const openSerialInputModal = (order) => {
     selectedOrder.value = order;
@@ -378,7 +380,7 @@ const onSerialSubmitted = () => {
             <template #leading-actions>
                 <button v-if="canAccess('search_bkash_payments')" type="button" class="btn flex-shrink-0 bkash-search-btn"
                     @click="showBkashSearch = true">
-                    <img src="/assets/images/payment-methods/bkash.png" alt="bKash" class="bkash-search-logo">
+                    <img :src="bkashLogo" alt="bKash" class="bkash-search-logo">
                     Search
                 </button>
             </template>
