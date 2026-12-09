@@ -71,6 +71,51 @@ class BkashVerificationService
     }
 
     /**
+     * Looks one transaction up on bKash by its TrxID (read-only "search
+     * transaction"), whether or not our records know it.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws GeneralException
+     */
+    public function lookupTransaction(string $trxId): array
+    {
+        $res = $this->post('/tokenized/checkout/general/searchTransaction', ['trxID' => $trxId], $this->token());
+
+        if (isset($res['message']) && ! isset($res['statusCode'])) {
+            Cache::forget(self::TOKEN_CACHE_KEY);
+            $res = $this->post('/tokenized/checkout/general/searchTransaction', ['trxID' => $trxId], $this->token());
+        }
+
+        $found = ($res['statusCode'] ?? null) === '0000';
+        $status = (string) ($res['transactionStatus'] ?? '');
+
+        return [
+            'found' => $found,
+            'status' => $found ? ($status !== '' ? $status : 'Unknown') : null,
+            'completed' => $found && $status === 'Completed',
+            'status_message' => $res['statusMessage'] ?? $res['message'] ?? null,
+            'amount' => $found ? round((float) ($res['amount'] ?? 0), 2) : null,
+            'service_fee' => $found && isset($res['serviceFee']) ? round((float) $res['serviceFee'], 2) : null,
+            'trx_id' => $this->lastFour($res['trxID'] ?? null),
+            'payer_account' => $this->lastFour($res['customerMsisdn'] ?? $res['payerAccount'] ?? null),
+            'transaction_type' => $res['transactionType'] ?? null,
+            'paid_at' => $this->bkashTime($res['completedTime'] ?? $res['initiationTime'] ?? null),
+        ];
+    }
+
+    /** "2026-12-08T21:51:21:140 GMT+0600" as shown to staff. */
+    public function formatBkashTime(mixed $value): ?string
+    {
+        return $this->bkashTime($value);
+    }
+
+    public function mask(mixed $value): ?string
+    {
+        return $this->lastFour($value);
+    }
+
+    /**
      * Every bKash payment the order went through: the recorded successful ones
      * (a due can be paid later in a second payment), then the latest attempt.
      *

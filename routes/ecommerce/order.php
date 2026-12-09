@@ -55,6 +55,9 @@ Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission'], funct
     $router->get('orders/{order}/bkash/verify', [OrderController::class, 'verifyBkashPayment'])
         ->name('orders_verify_bkash.status');
 
+    $router->get('bkash-payments/search', [OrderController::class, 'searchBkashPayments'])
+        ->name('bkash_payments.search');
+
     $router->get('orders/{order}/sslcommerz/verify', [OrderController::class, 'verifySslCommerzPayment'])
         ->name('orders_verify_sslcommerz.status');
 });

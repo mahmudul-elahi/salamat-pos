@@ -3,7 +3,7 @@ import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatDateToLocal, numberWithCurrencySymbol } from "@/utils/helper.js";
 import usePermission from "@/composable/permission/usePermission.js";
-import { Check, Circle, DeliveryTruck, DoubleCheck, Eye, Trash, UndoCircle, XmarkCircle, Edit, CreditCard, Refresh, ShieldCheck, Pause, RefreshCircle } from "@iconoir/vue";
+import { Check, Circle, DeliveryTruck, DoubleCheck, Eye, Trash, UndoCircle, XmarkCircle, Edit, CreditCard, Refresh, ShieldCheck, Pause, RefreshCircle, Search } from "@iconoir/vue";
 import { ORDERS } from "@/services/endpoints/Ecommerce.js";
 import { SELECTED_ECOMMERCES } from "@/services/endpoints/landlord.js";
 import CustomerProfile from "@/views/landlord/Ecommerce/Order/Component/CustomerProfile.vue";
@@ -18,6 +18,7 @@ import { useDeleteModal } from "@/composable/modal/useDeleteModal.js";
 import useEmitter from "@/composable/emitter/useEmitter.js";
 import CustomerNote from "./Component/CustomerNote.vue";
 import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
+import BkashSearchModal from "@/views/landlord/Ecommerce/Order/Component/BkashSearchModal.vue";
 import FraudCheckColumn from "@/views/landlord/common/component/FraudCheckColumn.vue";
 
 
@@ -34,6 +35,7 @@ const showUpdateOrderItemModal = ref(false);
 const selectedOrderForVariant = ref(null);
 const showSslCommerzStatusModal = ref(false);
 const selectedOrderForSslCommerz = ref(null);
+const showBkashSearch = ref(false);
 
 const openSerialInputModal = (order) => {
     selectedOrder.value = order;
@@ -372,7 +374,19 @@ const onSerialSubmitted = () => {
     <div class="content-wrapper">
         <app-breadcrumb :page-title="$t('all_orders')" />
 
-        <app-datatable :id="tableId" :options="options" @action="actionTiger" />
+        <app-datatable :id="tableId" :options="options" @action="actionTiger">
+            <template #extra-actions>
+                <button v-if="canAccess('search_bkash_payments')" type="button" class="btn btn-white flex-shrink-0"
+                    @click="showBkashSearch = true">
+                    <span class="me-1">
+                        <Search />
+                    </span>
+                    bKash Search
+                </button>
+            </template>
+        </app-datatable>
+
+        <bkash-search-modal v-if="showBkashSearch" modal-id="bkash-search-modal" @close="showBkashSearch = false" />
 
 
         <order-status-modal v-if="showStatusModal" :modal-id="`order-${modalData.type}-modal`"

@@ -1304,6 +1304,11 @@ class PermissionSeeder extends Seeder
                 'label' => 'Can verify an order\'s online payment with SSLCommerz',
                 'group_name' => 'orders',
             ],
+            [
+                'name' => 'search_bkash_payments',
+                'label' => 'Can search bKash payments by number or TrxID',
+                'group_name' => 'orders',
+            ],
 
             // ===== E-Commerce: Content & Marketing =====
             [

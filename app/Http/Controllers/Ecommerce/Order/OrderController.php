@@ -16,6 +16,7 @@ use App\Models\Pos\Product\ProductSerial;
 use App\Models\Pos\Product\ProductVariant;
 use App\Models\Product\GiftProductVariant;
 use App\Scopes\TenantScope;
+use App\Services\Ecommerce\Bkash\BkashPaymentSearchService;
 use App\Services\Ecommerce\Bkash\BkashVerificationService;
 use App\Services\Ecommerce\SslCommerz\SslCommerzVerificationService;
 use App\Services\Pos\Report\ProfitLoss\ProfitLossSummaryService;
@@ -1123,5 +1124,16 @@ class OrderController extends Controller
         }
 
         return response()->json($sslCommerz->verify($order));
+    }
+
+    /**
+     * Finds bKash payments by the payer's full number, its last 4 digits, or
+     * a TrxID (a TrxID is also looked up live on bKash). Read-only.
+     */
+    public function searchBkashPayments(Request $request, BkashPaymentSearchService $search)
+    {
+        $request->validate(['q' => ['required', 'string', 'max:20']]);
+
+        return response()->json($search->search((string) $request->query('q')));
     }
 }
