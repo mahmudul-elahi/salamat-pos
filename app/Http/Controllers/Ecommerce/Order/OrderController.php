@@ -16,6 +16,7 @@ use App\Models\Pos\Product\ProductSerial;
 use App\Models\Pos\Product\ProductVariant;
 use App\Models\Product\GiftProductVariant;
 use App\Scopes\TenantScope;
+use App\Services\Ecommerce\Bkash\BkashVerificationService;
 use App\Services\Pos\Report\ProfitLoss\ProfitLossSummaryService;
 use App\Services\Pos\Sale\SaleService;
 use App\Services\SSCommerz\SSLCommerzPaymentService;
@@ -1095,5 +1096,18 @@ class OrderController extends Controller
         $result = (new SSLCommerzPaymentService)->checkTransactionStatus($order);
 
         return response()->json($result);
+    }
+
+    /**
+     * Asks bKash directly what happened to this order's bKash payments.
+     * Read-only: nothing on the order is changed.
+     */
+    public function verifyBkashPayment(Order $order, BkashVerificationService $bkash)
+    {
+        if ($order->payment_method !== 'bkash') {
+            throw new GeneralException('This order was not paid with bKash.', 422);
+        }
+
+        return response()->json($bkash->verify($order));
     }
 }

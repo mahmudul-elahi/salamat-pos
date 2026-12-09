@@ -17,6 +17,7 @@ import useOrderStatus from "@/composable/ecommerce/useOrderStatus.js";
 import { useDeleteModal } from "@/composable/modal/useDeleteModal.js";
 import useEmitter from "@/composable/emitter/useEmitter.js";
 import CustomerNote from "./Component/CustomerNote.vue";
+import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
 import FraudCheckColumn from "@/views/landlord/common/component/FraudCheckColumn.vue";
 
 
@@ -73,22 +74,9 @@ const options = ref({
         },
         {
             title: t('pm'),
-            type: 'custom-html',
+            type: 'component',
             key: 'payment_method',
-            modifier: (paymentMethod => {
-                const paymentMethodLogos = {
-                    cod: { src: '/assets/images/payment-methods/cod.png', alt: 'Cash on Delivery', height: 28 },
-                    bkash: { src: '/assets/images/payment-methods/bkash.png', alt: 'bKash', height: 24 },
-                    online: { src: '/assets/images/payment-methods/sslcommerz.png', alt: 'SSLCommerz', height: 16 },
-                };
-                const logo = paymentMethodLogos[paymentMethod];
-
-                if (!logo) {
-                    return paymentMethod ?? '-';
-                }
-
-                return `<img src="${logo.src}" alt="${logo.alt}" title="${logo.alt}" style="height: ${logo.height}px; width: auto; max-width: 80px; object-fit: contain;">`;
-            })
+            componentName: h(PaymentMethodColumn),
         },
         {
             title: 'D.Amount',

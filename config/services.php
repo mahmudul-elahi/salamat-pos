@@ -100,6 +100,17 @@ return [
         ],
     ],
 
+    // Same merchant account as the website API; used read-only to verify payments.
+    'bkash' => [
+        'base_url' => env('BKASH_SANDBOX', false)
+            ? 'https://tokenized.sandbox.bka.sh/v1.2.0-beta'
+            : 'https://tokenized.pay.bka.sh/v1.2.0-beta',
+        'username' => env('BKASH_USERNAME'),
+        'password' => env('BKASH_PASSWORD'),
+        'app_key' => env('BKASH_APP_KEY'),
+        'app_secret' => env('BKASH_APP_SECRET'),
+    ],
+
     'meilisearch' => [
         'host' => env('MEILISEARCH_HOST'),
         'key' => env('MEILISEARCH_KEY'),

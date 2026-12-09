@@ -5,6 +5,7 @@ import {formatDateToLocal, numberWithCurrencySymbol} from "@/utils/helper.js";
 import usePermission from "@/composable/permission/usePermission.js";
 import {ORDERS} from "@/services/endpoints/Ecommerce.js";
 import CustomerProfile from "@/views/landlord/Ecommerce/Order/Component/CustomerProfile.vue";
+import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
 import OrderStatusModal from "@/views/landlord/Ecommerce/Order/Component/OrderStatusModal.vue";
 import {Check, Eye, Pause, XmarkCircle} from "@iconoir/vue";
 import router from "@/router/index.js";
@@ -36,8 +37,9 @@ const options = ref({
 
         {
             title: t('pm'),
-            type: 'text',
+            type: 'component',
             key: 'payment_method',
+            componentName: markRaw(PaymentMethodColumn),
         },
         {
             title: t('discount_amount'),
