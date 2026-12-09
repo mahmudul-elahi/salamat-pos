@@ -2,9 +2,10 @@
 import { ref, computed } from "vue";
 import usePermission from "@/composable/permission/usePermission.js";
 import BkashVerifyModal from "@/views/landlord/Ecommerce/Order/Component/BkashVerifyModal.vue";
+import SslCommerzVerifyModal from "@/views/landlord/Ecommerce/Order/Component/SslCommerzVerifyModal.vue";
 
-// Payment method logo for the order tables. A bKash logo is a button that
-// verifies the order's payment directly with bKash.
+// Payment method logo for the order tables. A bKash or SSLCommerz logo is a
+// button that verifies the order's payment directly with that gateway.
 const props = defineProps({
     tableId: [String],
     rowData: {
@@ -22,13 +23,18 @@ const logos = {
 };
 
 const logo = computed(() => logos[props.rowData.payment_method] ?? null);
-const canVerify = computed(() => props.rowData.payment_method === "bkash" && canAccess("status_orders_verify_bkash"));
+const verifiers = {
+    bkash: { permission: "status_orders_verify_bkash", title: "Verify this payment with bKash" },
+    online: { permission: "status_orders_verify_sslcommerz", title: "Verify this payment with SSLCommerz" },
+};
+const verifier = computed(() => verifiers[props.rowData.payment_method] ?? null);
+const canVerify = computed(() => !!verifier.value && canAccess(verifier.value.permission));
 const showModal = ref(false);
 </script>
 
 <template>
     <template v-if="logo">
-        <button v-if="canVerify" type="button" class="pm-verify-btn" title="Verify this payment with bKash"
+        <button v-if="canVerify" type="button" class="pm-verify-btn" :title="verifier.title"
             @click.stop="showModal = true">
             <img :src="logo.src" :alt="logo.alt" :style="{ height: `${logo.height}px` }" class="pm-logo">
         </button>
@@ -37,8 +43,12 @@ const showModal = ref(false);
     </template>
     <span v-else>{{ rowData.payment_method ?? '-' }}</span>
 
-    <bkash-verify-modal v-if="showModal" :modal-id="`bkash-verify-modal-${rowData.id}`" :order="rowData"
-        @close="showModal = false" />
+    <template v-if="showModal">
+        <bkash-verify-modal v-if="rowData.payment_method === 'bkash'" :modal-id="`bkash-verify-modal-${rowData.id}`"
+            :order="rowData" @close="showModal = false" />
+        <ssl-commerz-verify-modal v-else :modal-id="`sslcommerz-verify-modal-${rowData.id}`" :order="rowData"
+            :table-id="tableId" @close="showModal = false" />
+    </template>
 </template>
 
 <style scoped lang="scss">

@@ -17,6 +17,7 @@ use App\Models\Pos\Product\ProductVariant;
 use App\Models\Product\GiftProductVariant;
 use App\Scopes\TenantScope;
 use App\Services\Ecommerce\Bkash\BkashVerificationService;
+use App\Services\Ecommerce\SslCommerz\SslCommerzVerificationService;
 use App\Services\Pos\Report\ProfitLoss\ProfitLossSummaryService;
 use App\Services\Pos\Sale\SaleService;
 use App\Services\SSCommerz\SSLCommerzPaymentService;
@@ -1109,5 +1110,18 @@ class OrderController extends Controller
         }
 
         return response()->json($bkash->verify($order));
+    }
+
+    /**
+     * Asks SSLCommerz directly what happened to this order's online payments.
+     * Read-only: nothing on the order is changed.
+     */
+    public function verifySslCommerzPayment(Order $order, SslCommerzVerificationService $sslCommerz)
+    {
+        if ($order->payment_method !== 'online') {
+            throw new GeneralException('This order was not paid online with SSLCommerz.', 422);
+        }
+
+        return response()->json($sslCommerz->verify($order));
     }
 }

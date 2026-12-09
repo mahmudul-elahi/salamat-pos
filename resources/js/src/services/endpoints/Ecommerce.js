@@ -5,6 +5,7 @@ export const ORDER_ADD_ITEM = (orderId) => `admin/ecommerce/orders/${orderId}/ad
 export const ORDER_DELETE_ITEM = (orderId, itemId) => `admin/ecommerce/orders/${orderId}/items/${itemId}`
 export const ORDER_SSLCOMMERZ_CHECK_STATUS = 'admin/ecommerce/orders/sslcommerz/check-status'
 export const ORDER_BKASH_VERIFY = (orderId) => `admin/ecommerce/orders/${orderId}/bkash/verify`
+export const ORDER_SSLCOMMERZ_VERIFY = (orderId) => `admin/ecommerce/orders/${orderId}/sslcommerz/verify`
 export const COUPON = 'admin/ecommerce/coupons'
 export const GIFTS = 'admin/ecommerce/gift-products'
 export const GIFT_STATUS = (id) => `admin/ecommerce/gift-products/${id}/status`
