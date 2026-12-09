@@ -170,6 +170,11 @@ const sidebarData = ref([
                 permission: canAccess('create_purchases'),
             },
             {
+                url: '/create-used-purchase',
+                name: t('add_used_purchase'),
+                permission: canAccess('create_purchases'),
+            },
+            {
                 url: '/purchase-return',
                 name: t('purchase_return'),
                 permission: canAccess('view_purchase_returns'),

@@ -137,6 +137,7 @@ export const PRODUCT_BARCODE_GENERATES = '/admin/landlord/barcode-generates'
 
 
 export const PURCHASES = "/admin/pos/purchases";
+export const USED_PURCHASES = "/admin/pos/used-purchases";
 export const PURCHASE_INVOICE_DOWNLOAD = "/admin/pos/purchase-invoice-download";
 export const PURCHASE_INVOICE_DATA = "/admin/pos/purchase-invoice-data";
 export const PURCHASES_PAYMENT = "/admin/pos/purchase-payment";

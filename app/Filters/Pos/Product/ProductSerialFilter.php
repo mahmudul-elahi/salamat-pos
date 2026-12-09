@@ -48,6 +48,31 @@ class ProductSerialFilter extends BaseFilter
         });
     }
 
+    /**
+     * "used" = serials that ever had a pre-owned listing (deleted ones too,
+     * the same rule as PreOwned::usedSerials()); "new" = the rest. Both or
+     * neither selected means no filtering.
+     */
+    public function condition($condition = null): void
+    {
+        $conditions = array_intersect(
+            array_filter(is_array($condition) ? $condition : explode(',', (string) $condition)),
+            ['new', 'used']
+        );
+
+        if (count($conditions) !== 1) {
+            return;
+        }
+
+        $hasListing = fn ($query) => $query->selectRaw('1')
+            ->from('pre_owneds')
+            ->whereColumn('pre_owneds.serial_number', 'product_serials.serial_number');
+
+        in_array('used', $conditions, true)
+            ? $this->builder->whereExists($hasListing)
+            : $this->builder->whereNotExists($hasListing);
+    }
+
     public function supplier($supplierId = null): void
     {
         $supplierIds = array_filter(explode(',', (string) $supplierId));

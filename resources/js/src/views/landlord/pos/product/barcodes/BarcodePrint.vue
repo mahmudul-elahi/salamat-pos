@@ -312,6 +312,7 @@ const printMultipleBarcodes = async () => {
                                 </div>
 
                                 <div class="price">
+                                    <span v-if="barcode.is_used" class="used-tag">USED</span>
                                     MRP - {{ barcode.price || '0.00' }}
                                 </div>
 
@@ -332,6 +333,20 @@ const printMultipleBarcodes = async () => {
 </template>
 
 <style scoped lang="scss">
+.used-tag {
+    display: inline-block;
+    background: #000;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    padding: 2px 5px;
+    margin-right: 4px;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
 .barcode-wrapper {
     display: flex;
     flex-wrap: wrap;

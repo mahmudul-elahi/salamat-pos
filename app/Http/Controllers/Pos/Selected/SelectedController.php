@@ -228,6 +228,12 @@ class SelectedController extends Controller
                 'warranty_day' => $variant->product?->warranty_day ?? null,
                 'sku' => $variant->sku,
                 'attributes' => $joinedAttributes ?: 'N/A',
+                'attribute_value_pairs' => $variant->attributeValues
+                    ->map(fn ($attrValue) => [
+                        'attribute_id' => $attrValue->attribute_id,
+                        'attribute_value_id' => $attrValue->id,
+                    ])
+                    ->values(),
                 'cares' => $variant->product?->cares
                     ?->map(fn ($pc) => [
                         'id' => $pc->id,

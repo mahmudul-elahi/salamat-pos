@@ -115,6 +115,23 @@
             /* ensure text is centered */
         }
 
+        /* Used (pre-owned) device tag, next to the price */
+        .used-tag {
+            display: inline-block;
+            background-color: #000;
+            color: #fff;
+            font-size: 7pt;
+            font-weight: 800;
+            letter-spacing: 0.3mm;
+            line-height: 1;
+            padding: 0.6mm 1.2mm;
+            margin-right: 1.5mm;
+            border-radius: 0.6mm;
+            vertical-align: middle;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
         .barcode-image {
             width: 90%;
             display: block;
@@ -140,7 +157,10 @@
             <div class="product-variant">Variant: {{ $item['attribute_values'] ?? '' }}</div>
         </div>
 
-        <div class="price-tag">MRP - {{ number_format($item['price'] ?? 0, 2) }}</div>
+        <div class="price-tag">
+            @if(!empty($item['is_used']))<span class="used-tag">USED</span>@endif
+            MRP - {{ number_format($item['price'] ?? 0, 2) }}
+        </div>
 
         <div class="barcode-wrapper">
             <img class="barcode-image" src="{{ $item['barcode'] ?? '' }}" alt="Barcode">

@@ -135,6 +135,18 @@ const options = ref({
             fetchUrl: `${SELECTED_SUPPLIERS}`,
             permission: true,
         },
+        {
+            label: t('condition'),
+            type: 'checkbox',
+            key: 'condition',
+            listKeyField: 'id',
+            listValueField: 'name',
+            options: [
+                { id: 'new', name: t('new') },
+                { id: 'used', name: t('used') },
+            ],
+            permission: true,
+        },
     ],
     actions: [
 

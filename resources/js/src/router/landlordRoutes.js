@@ -253,6 +253,15 @@ export default [
                 },
             },
             {
+                path: "create-used-purchase",
+                name: "createUsedPurchase",
+                component: () =>
+                    import("@/views/landlord/pos/purchases/CreateUsedPurchase.vue"),
+                meta: {
+                    permissions: ["create_purchases"],
+                },
+            },
+            {
                 path: "purchase-return",
                 name: "purchaseReturn",
                 component: () =>

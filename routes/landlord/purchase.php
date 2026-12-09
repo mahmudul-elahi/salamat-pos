@@ -6,6 +6,7 @@ use App\Http\Controllers\Pos\Purchase\PurchaseController;
 use App\Http\Controllers\Pos\Purchase\PurchaseDownloadController;
 use App\Http\Controllers\Pos\Purchase\PurchasePaymentController;
 use App\Http\Controllers\Pos\Purchase\PurchaseTransactionController;
+use App\Http\Controllers\Pos\Purchase\UsedPurchaseController;
 use App\Http\Controllers\Pos\PurchaseReturn\PurchaseReturnController;
 use App\Http\Controllers\Pos\PurchaseReturn\PurchaseReturnDownloadController;
 use Illuminate\Routing\Router;
@@ -14,6 +15,10 @@ use Illuminate\Support\Facades\Route;
 Route::group(['prefix' => 'pos', 'middleware' => 'auth.permission'], function (Router $router) {
 
     $router->apiResource('purchases', PurchaseController::class);
+
+    // Named purchases.create so it needs the same create_purchases permission.
+    $router->post('used-purchases', [UsedPurchaseController::class, 'store'])
+        ->name('purchases.create');
 
     // $router->get('purchase-invoice-download/{purchase}', [PurchaseDownloadController::class, 'download'])
     //     ->name('purchase_details.download');

@@ -43,6 +43,31 @@ class PreOwned extends BaseModel
         'box' => 'boolean',
     ];
 
+    /**
+     * Which of these serials (IMEIs) are used devices — any that ever had a
+     * pre-owned listing, deleted ones included, since a delisted device is
+     * still second-hand. Keyed by serial for isset() lookups.
+     *
+     * @param  iterable<string|null>  $serials
+     * @return array<string, true>
+     */
+    public static function usedSerials(iterable $serials): array
+    {
+        $serials = array_values(array_unique(array_filter(
+            is_array($serials) ? $serials : iterator_to_array($serials, false)
+        )));
+
+        if ($serials === []) {
+            return [];
+        }
+
+        return static::withTrashed()
+            ->whereIn('serial_number', $serials)
+            ->pluck('serial_number')
+            ->mapWithKeys(fn ($serial) => [(string) $serial => true])
+            ->all();
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class, 'product_id', 'id');

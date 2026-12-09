@@ -13,6 +13,7 @@ use App\Models\Pos\Purchase\PurchaseItem;
 use App\Models\Pos\PurchaseReturn\PurchaseReturnItem;
 use App\Models\Pos\Sale\SaleItem;
 use App\Models\Pos\SaleReturn\SaleReturnItem;
+use App\Models\PreOwned\PreOwned;
 use App\Scopes\TenantScope;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Exception;
@@ -78,14 +79,14 @@ class ProductBarcodeController extends Controller
         //     'barcodes' => $data
         // ]);
 
-        return $data;
+        return $this->markUsedDevices($data);
     }
 
     public function barcodeList()
     {
         $wareHouse = request('warehouse');
 
-        return ProductSerial::query()
+        $page = ProductSerial::query()
             ->filters(new ProductSerialFilter)
             ->whereHas('variant', function ($q) {
                 $q->withTrashed();
@@ -115,8 +116,12 @@ class ProductBarcodeController extends Controller
                 },
             ])
             ->orderByDesc('id')
-            ->paginate(request()->input('per_page', 10))
-            ->through(function ($item) {
+            ->paginate(request()->input('per_page', 10));
+
+        $used = PreOwned::usedSerials($page->pluck('serial_number'));
+
+        return $page
+            ->through(function ($item) use ($used) {
                 $serial = $item->serial_number;
 
                 $purchasesHistory = $item->variant->purchaseItems
@@ -133,6 +138,7 @@ class ProductBarcodeController extends Controller
                     'price' => $item->max_retail_price ?? $item->variant->price?->max_retail_price ?? 0,
                     'purchases_history' => $purchasesHistory,
                     'attribute_value' => $item->variant->attributeValues->pluck('value')->implode('/'),
+                    'is_used' => isset($used[(string) $serial]),
                     'status' => $item->tenantProductSerials
                         ->unique('product_serial_id') // duplicate বাদ দিন
                         ->map(fn ($tSerial) => [
@@ -157,7 +163,7 @@ class ProductBarcodeController extends Controller
         }
 
         return view('pdf.product-barcodes', [
-            'barcodes' => $barcodes,
+            'barcodes' => $this->markUsedDevices($barcodes),
         ]);
         // $pdf = Pdf::loadView('pdf.product-barcodes', [
         //     'barcodes' => $barcodes
@@ -207,7 +213,7 @@ class ProductBarcodeController extends Controller
         ];
 
         $pdf = Pdf::loadView('pdf.product-barcodes', [
-            'barcodes' => [$barcodeData],
+            'barcodes' => $this->markUsedDevices([$barcodeData]),
         ])
             ->setPaper([0, 0, 113, 170], 'landscape');
 
@@ -248,7 +254,7 @@ class ProductBarcodeController extends Controller
         ];
 
         $pdf = Pdf::loadView('pdf.product-barcodes', [
-            'barcodes' => [$barcodeData],
+            'barcodes' => $this->markUsedDevices([$barcodeData]),
         ])
             ->setPaper([0, 0, 113, 170], 'landscape');
 
@@ -295,7 +301,9 @@ class ProductBarcodeController extends Controller
         $allSaleReturnItems = $this->getRelatedItems(SaleReturnItem::class, 'saleReturn', 'sale_return_id', $serialNumbers);
         $allPurchaseReturnItems = $this->getRelatedItems(PurchaseReturnItem::class, 'purchaseReturn', 'purchase_return_id', $serialNumbers);
 
-        return $paginated->through(function ($item) use ($allPurchaseItems, $allSaleItems, $allSaleReturnItems, $allPurchaseReturnItems) {
+        $used = PreOwned::usedSerials($serialNumbers);
+
+        return $paginated->through(function ($item) use ($allPurchaseItems, $allSaleItems, $allSaleReturnItems, $allPurchaseReturnItems, $used) {
             $events = collect();
 
             foreach ($allPurchaseItems->get($item->serial_number, collect()) as $row) {
@@ -324,6 +332,7 @@ class ProductBarcodeController extends Controller
                 'product_image' => $item->variant?->product?->product_image,
                 'warranty_day' => $item->variant?->product?->warranty_day,
                 'attribute_value' => $item->variant?->attributeValues?->pluck('value')->implode('/'),
+                'is_used' => isset($used[(string) $item->serial_number]),
                 'price' => $item->variant?->price ?? 0,
 
                 'stock_history' => $events->sortBy('updated_at')->values(),
@@ -471,11 +480,26 @@ class ProductBarcodeController extends Controller
             }
 
             return view('pdf.product-barcodes', [
-                'barcodes' => $data,
+                'barcodes' => $this->markUsedDevices($data),
             ]);
         } catch (\Throwable $e) {
             throw new GeneralException($e->getMessage(), 500, $e);
         }
+    }
+
+    /**
+     * Flags labels whose serial is a used (pre-owned) device so the label
+     * prints a USED tag. Always decided here from the serial, never taken
+     * from what the browser sent.
+     */
+    private function markUsedDevices(array $barcodes): array
+    {
+        $serialOf = fn ($barcode) => is_array($barcode) ? (string) ($barcode['serial_number'] ?? '') : '';
+        $used = PreOwned::usedSerials(array_map($serialOf, $barcodes));
+
+        return array_map(fn ($barcode) => is_array($barcode)
+            ? [...$barcode, 'is_used' => isset($used[$serialOf($barcode)])]
+            : $barcode, $barcodes);
     }
 
     /**
@@ -496,7 +520,7 @@ class ProductBarcodeController extends Controller
 
     public function generatedBarcode()
     {
-        return ProductSerial::query()
+        $page = ProductSerial::query()
             ->filters(new ProductSerialFilter)
             ->with(
                 'tenant:id,name',
@@ -507,16 +531,20 @@ class ProductBarcodeController extends Controller
             )
             ->where('status', 'generated')
             ->orderBy('created_at', 'desc')
-            ->paginate(request('per_page', 10))
-            ->through(fn ($item) => [
-                'id' => $item->id,
-                'serial_number' => $item->serial_number,
-                'product_name' => $item->product->product_name,
-                'product_image' => $item->product->product_image,
-                'attribute_value' => $item->variant->attributeValues->pluck('value')->implode('/'),
-                'price' => $item->variant?->price?->max_retail_price ?? 0,
-                'tenant' => $item->tenant,
-                'generated_by' => $item->generatedBy,
-            ]);
+            ->paginate(request('per_page', 10));
+
+        $used = PreOwned::usedSerials($page->pluck('serial_number'));
+
+        return $page->through(fn ($item) => [
+            'id' => $item->id,
+            'serial_number' => $item->serial_number,
+            'product_name' => $item->product->product_name,
+            'product_image' => $item->product->product_image,
+            'attribute_value' => $item->variant->attributeValues->pluck('value')->implode('/'),
+            'is_used' => isset($used[(string) $item->serial_number]),
+            'price' => $item->variant?->price?->max_retail_price ?? 0,
+            'tenant' => $item->tenant,
+            'generated_by' => $item->generatedBy,
+        ]);
     }
 }
