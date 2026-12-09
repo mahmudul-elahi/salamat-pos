@@ -18,6 +18,7 @@ use App\Models\Product\GiftProductVariant;
 use App\Scopes\TenantScope;
 use App\Services\Ecommerce\Bkash\BkashPaymentSearchService;
 use App\Services\Ecommerce\Bkash\BkashVerificationService;
+use App\Services\Ecommerce\SslCommerz\SslCommerzPaymentSearchService;
 use App\Services\Ecommerce\SslCommerz\SslCommerzVerificationService;
 use App\Services\Pos\Report\ProfitLoss\ProfitLossSummaryService;
 use App\Services\Pos\Sale\SaleService;
@@ -1133,6 +1134,17 @@ class OrderController extends Controller
     public function searchBkashPayments(Request $request, BkashPaymentSearchService $search)
     {
         $request->validate(['q' => ['required', 'string', 'max:20']]);
+
+        return response()->json($search->search((string) $request->query('q')));
+    }
+
+    /**
+     * Finds SSLCommerz (online) payments by the customer's phone, the last 4
+     * digits of the card or wallet, or a transaction id. Read-only.
+     */
+    public function searchSslCommerzPayments(Request $request, SslCommerzPaymentSearchService $search)
+    {
+        $request->validate(['q' => ['required', 'string', 'max:40']]);
 
         return response()->json($search->search((string) $request->query('q')));
     }

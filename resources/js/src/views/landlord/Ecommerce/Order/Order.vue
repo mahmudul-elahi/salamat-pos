@@ -19,6 +19,7 @@ import useEmitter from "@/composable/emitter/useEmitter.js";
 import CustomerNote from "./Component/CustomerNote.vue";
 import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
 import BkashSearchModal from "@/views/landlord/Ecommerce/Order/Component/BkashSearchModal.vue";
+import SslCommerzSearchModal from "@/views/landlord/Ecommerce/Order/Component/SslCommerzSearchModal.vue";
 import FraudCheckColumn from "@/views/landlord/common/component/FraudCheckColumn.vue";
 
 
@@ -38,6 +39,8 @@ const selectedOrderForSslCommerz = ref(null);
 const showBkashSearch = ref(false);
 // Served from public/, so bound rather than imported by the build.
 const bkashLogo = '/assets/images/payment-methods/bkash.png';
+const showSslCommerzSearch = ref(false);
+const sslCommerzLogo = '/assets/images/payment-methods/sslcommerz.png';
 
 const openSerialInputModal = (order) => {
     selectedOrder.value = order;
@@ -383,10 +386,17 @@ const onSerialSubmitted = () => {
                     <img :src="bkashLogo" alt="bKash" class="bkash-search-logo">
                     Search
                 </button>
+                <button v-if="canAccess('search_sslcommerz_payments')" type="button"
+                    class="btn flex-shrink-0 sslcommerz-search-btn" @click="showSslCommerzSearch = true">
+                    <img :src="sslCommerzLogo" alt="SSLCommerz" class="sslcommerz-search-logo">
+                    Search
+                </button>
             </template>
         </app-datatable>
 
         <bkash-search-modal v-if="showBkashSearch" modal-id="bkash-search-modal" @close="showBkashSearch = false" />
+        <ssl-commerz-search-modal v-if="showSslCommerzSearch" modal-id="sslcommerz-search-modal"
+            @close="showSslCommerzSearch = false" />
 
 
         <order-status-modal v-if="showStatusModal" :modal-id="`order-${modalData.type}-modal`"
@@ -433,6 +443,29 @@ const onSerialSubmitted = () => {
         border-color: #c80f60;
         color: #fff;
     }
+}
+
+/* The logo is already a blue pill; the button matches its blue. */
+.sslcommerz-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #2a5dab;
+    border-color: #2a5dab;
+    color: #fff;
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+        background: #224d8f;
+        border-color: #224d8f;
+        color: #fff;
+    }
+}
+
+.sslcommerz-search-logo {
+    height: 16px;
+    width: auto;
 }
 
 /* The colour logo, drawn as a white silhouette on the bKash pink. */
