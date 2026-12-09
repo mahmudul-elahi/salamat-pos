@@ -31,7 +31,6 @@ const showModal = ref(false);
         <button v-if="canVerify" type="button" class="pm-verify-btn" title="Verify this payment with bKash"
             @click.stop="showModal = true">
             <img :src="logo.src" :alt="logo.alt" :style="{ height: `${logo.height}px` }" class="pm-logo">
-            <span class="pm-verify-label">Verify</span>
         </button>
         <img v-else :src="logo.src" :alt="logo.alt" :title="logo.alt" :style="{ height: `${logo.height}px` }"
             class="pm-logo">
@@ -51,9 +50,7 @@ const showModal = ref(false);
 
 .pm-verify-btn {
     display: inline-flex;
-    flex-direction: column;
     align-items: center;
-    gap: 2px;
     padding: 4px 8px;
     border: 1px solid transparent;
     border-radius: 8px;
@@ -66,13 +63,5 @@ const showModal = ref(false);
         border-color: #f9c6d8;
         background: #fff5f9;
     }
-}
-
-.pm-verify-label {
-    font-size: 0.65rem;
-    font-weight: 700;
-    color: #e2136e;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
 }
 </style>
