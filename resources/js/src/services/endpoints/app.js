@@ -9,6 +9,8 @@ export const CONFIRM_PASSWORD = "/auth/confirm-password";
 export const SUBSCRIBER_REGISTER = "/auth/register";
 export const AVAILABLE_TOKEN = "/auth/available-token";
 export const USER_JOIN = "/auth/user-join";
+export const PASSKEY_LOGIN_OPTIONS = "/auth/passkey/options";
+export const PASSKEY_LOGIN = "/auth/passkey/login";
 
 /**
  * My Profile API URL
@@ -19,6 +21,8 @@ export const CHANGE_PASSWORD = "/admin/change-password";
 export const CHANGE_AVATAR = "/admin/change-avatar";
 export const MY_PROFILE = "/admin/profile";
 export const LOGOUT = "/admin/logout";
+export const PASSKEYS = "/admin/passkeys";
+export const PASSKEY_REGISTER_OPTIONS = "/admin/passkeys/options";
 
 /* ===========================================================================
 * Common endpoints start here

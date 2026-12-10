@@ -22,6 +22,7 @@
         "@fullcalendar/interaction": "^6.1.20",
         "@fullcalendar/vue3": "^6.1.20",
         "@iconoir/vue": "^7.11.0",
+        "@simplewebauthn/browser": "^13.3.0",
         "@tiptap/extension-code-block": "^3.14.0",
         "@tiptap/extension-heading": "^3.14.0",
         "@tiptap/extension-highlight": "^3.14.0",

@@ -29,15 +29,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\LaravelPasskeys\Models\Concerns\HasPasskeys;
+use Spatie\LaravelPasskeys\Models\Concerns\InteractsWithPasskeys;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
-class User extends Authenticatable implements HasMedia
+class User extends Authenticatable implements HasMedia, HasPasskeys
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens,
         HasFactory,
         InteractsWithMedia,
+        InteractsWithPasskeys,
         Notifiable,
         SoftDeletes,
         UserMethodTrait;
@@ -184,6 +187,20 @@ class User extends Authenticatable implements HasMedia
             'user_id',
             'tenant_id'
         );
+    }
+
+    /**
+     * The passkey's user handle. The trait returns the raw integer id from a
+     * `string` method; cast it so this never depends on coercion.
+     */
+    public function getPassKeyId(): string
+    {
+        return (string) $this->id;
+    }
+
+    public function getPassKeyDisplayName(): string
+    {
+        return (string) ($this->name ?: $this->email);
     }
 
     public function tenant()

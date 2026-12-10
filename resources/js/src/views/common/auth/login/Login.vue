@@ -1,19 +1,36 @@
 <script setup>
 import {ref} from "vue";
 import AuthLayout from "@/views/common/auth/layout/AuthLayout.vue";
-import {LOGIN_API} from "@/services/endpoints/app.js";
+import {LOGIN_API, PASSKEY_LOGIN, PASSKEY_LOGIN_OPTIONS} from "@/services/endpoints/app.js";
+import {browserSupportsWebAuthn, startAuthentication} from "@simplewebauthn/browser";
 import Axios from "@/services/axios/index.js";
 import {useToast} from "vue-toastification";
 import {setToken} from "@/utils/token.js";
 import {urlGenerator} from "@/utils/urlGenerator.js";
 import {setTenant} from "@/utils/tenant.js";
 import router from "@/router/index.js";
+import {FingerprintCircle} from "@iconoir/vue";
 
 const toast = useToast();
 
 const formData = ref({});
 const preloader = ref(false);
 const errors = ref({});
+
+// Shown only on browsers/devices that can use passkeys.
+const passkeySupported = browserSupportsWebAuthn();
+const passkeyPreloader = ref(false);
+
+// Same for password and passkey login: store the token and open the dashboard.
+const completeLogin = (data) => {
+    setToken(data.result.access_token);
+    toast.success(data.message);
+    const tenant = data.result.user['tenant'];
+    if (tenant) {
+        setTenant(tenant);
+    }
+    window.location.replace(urlGenerator('dashboard'))
+};
 
 // Handle form submission
 const handleSubmit = async () => {
@@ -22,13 +39,7 @@ const handleSubmit = async () => {
 
     try {
         const {data} = await Axios.post(LOGIN_API, formData.value);
-        setToken(data.result.access_token);
-        toast.success(data.message);
-        const tenant = data.result.user['tenant'];
-        if (tenant) {
-            setTenant(tenant);
-        }
-        window.location.replace(urlGenerator('dashboard'))
+        completeLogin(data);
 
     } catch ({response}) {
         if (response.status === 422) {
@@ -38,6 +49,38 @@ const handleSubmit = async () => {
         }
     } finally {
         preloader.value = false;
+    }
+};
+
+const handlePasskeyLogin = async () => {
+    passkeyPreloader.value = true;
+
+    try {
+        const {data: challenge} = await Axios.post(PASSKEY_LOGIN_OPTIONS);
+
+        let credential;
+        try {
+            credential = await startAuthentication({optionsJSON: challenge.result.options});
+        } catch (error) {
+            // The user closed the passkey prompt or it timed out: nothing to report.
+            if (error?.name !== 'NotAllowedError' && error?.name !== 'AbortError') {
+                toast.error('This device could not use a passkey. Sign in with your password instead.');
+            }
+            return;
+        }
+
+        const {data} = await Axios.post(PASSKEY_LOGIN, {
+            key: challenge.result.key,
+            passkey: JSON.stringify(credential),
+        });
+        completeLogin(data);
+    } catch (error) {
+        const message = error?.response?.data?.message;
+        if (message) {
+            toast.error(message);
+        }
+    } finally {
+        passkeyPreloader.value = false;
     }
 };
 </script>
@@ -87,6 +130,17 @@ const handleSubmit = async () => {
                     :disabled="preloader">
                     <app-button-loader v-if="preloader"/>
                     {{ $t('sign_in') }}
+                </button>
+
+                <button
+                    v-if="passkeySupported"
+                    type="button"
+                    class="btn btn-outline-primary w-100 rounded-3 mb-3 d-flex align-items-center justify-content-center gap-2"
+                    :disabled="passkeyPreloader || preloader"
+                    @click="handlePasskeyLogin">
+                    <app-button-loader v-if="passkeyPreloader"/>
+                    <FingerprintCircle v-else width="20" height="20"/>
+                    Sign in with passkey
                 </button>
             </form>
         </template>

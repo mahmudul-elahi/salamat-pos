@@ -5,7 +5,8 @@ import MyProfile from "@/views/common/profile/MyProfile.vue";
 import PasswordChange from "@/views/common/profile/PasswordChange.vue";
 import AvatarChange from "@/views/common/profile/AvatarChange.vue";
 import RegionSettings from "@/views/common/profile/RegionSettings.vue";
-import { User, MediaImage, Lock, Globe } from "@iconoir/vue";
+import Passkeys from "@/views/common/profile/Passkeys.vue";
+import { User, MediaImage, Lock, Globe, FingerprintCircle } from "@iconoir/vue";
 
 const { t } = useI18n();
 const tabs = ref([
@@ -26,6 +27,12 @@ const tabs = ref([
         key: 'password_change',
         component: h(PasswordChange),
         icon: markRaw(Lock),
+    },
+    {
+        title: 'Passkeys',
+        key: 'passkeys',
+        component: h(Passkeys),
+        icon: markRaw(FingerprintCircle),
     },
     {
         title: 'Region',
