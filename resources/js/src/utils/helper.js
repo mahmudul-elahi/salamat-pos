@@ -193,6 +193,19 @@ export const numberFormatter = (number) => {
 };
 
 
+/**
+ * The whole discount on an order's items, for the order lists' D.Amount column.
+ * Each item's discount_amount is per unit, so it counts once per unit ordered.
+ */
+export const orderItemsDiscountText = (items) => {
+    const totalDiscount = (items ?? []).reduce(
+        (sum, item) => sum + (parseFloat(item.discount_amount) || 0) * (parseInt(item.quantity) || 1),
+        0,
+    );
+
+    return totalDiscount > 0 ? numberWithCurrencySymbol(totalDiscount) : '-';
+};
+
 export const numberWithCurrencySymbol = (number) => {
     let modifiedValue;
     let formattedNumber = numberFormatter(number).toString();

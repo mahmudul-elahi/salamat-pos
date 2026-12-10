@@ -1,7 +1,7 @@
 <script setup>
 import {ref, markRaw} from "vue";
 import {useI18n} from "vue-i18n";
-import {formatDateToLocal, numberWithCurrencySymbol} from "@/utils/helper.js";
+import {formatDateToLocal, numberWithCurrencySymbol, orderItemsDiscountText} from "@/utils/helper.js";
 import usePermission from "@/composable/permission/usePermission.js";
 import {Eye} from "@iconoir/vue";
 import {ORDERS} from "@/services/endpoints/Ecommerce.js";
@@ -42,16 +42,7 @@ const options = ref({
             title: t('discount_amount'),
             type: 'object',
             key: 'items',
-            modifier: (items) => {
-                if (!items || items.length === 0) return '-';
-
-                // Sum up discount_amounts; convert strings to numbers
-                const totalDiscount = items.reduce((sum, item) => {
-                    return sum + parseFloat(item.discount_amount || 0);
-                }, 0);
-
-                return totalDiscount > 0 ? numberWithCurrencySymbol(totalDiscount) : '-';
-            }
+            modifier: (items) => orderItemsDiscountText(items)
         },
         {
             title: t('grand_total'),
