@@ -132,19 +132,50 @@ const handlePasskeyLogin = async () => {
                     {{ $t('sign_in') }}
                 </button>
 
-                <button
-                    v-if="passkeySupported"
-                    type="button"
-                    class="btn btn-outline-primary w-100 rounded-3 mb-3 d-flex align-items-center justify-content-center gap-2"
-                    :disabled="passkeyPreloader || preloader"
-                    @click="handlePasskeyLogin">
-                    <app-button-loader v-if="passkeyPreloader"/>
-                    <FingerprintCircle v-else width="20" height="20"/>
-                    Sign in with passkey
-                </button>
+                <template v-if="passkeySupported">
+                    <div class="passkey-divider mb-3">
+                        <span>or</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary-outline passkey-btn w-100 rounded-3 mb-3 d-flex align-items-center justify-content-center gap-2"
+                        :disabled="passkeyPreloader || preloader"
+                        @click="handlePasskeyLogin">
+                        <app-button-loader v-if="passkeyPreloader"/>
+                        <FingerprintCircle v-else/>
+                        Sign in with passkey
+                    </button>
+                </template>
             </form>
         </template>
     </auth-layout>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.passkey-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--primary-paragraph, #6c757d);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    &::before,
+    &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background-color: var(--border-color, #e5e7eb);
+    }
+}
+
+.passkey-btn {
+    background-color: transparent;
+
+    &:disabled {
+        opacity: 0.65;
+    }
+}
+</style>
