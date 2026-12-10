@@ -1004,9 +1004,9 @@ class OrderController extends Controller
     /**
      * Resolve product & pre-owned care charges for an order.
      *
-     * Storefront calculates care on the discounted selling price (product_price - discount_amount),
-     * whereas legacy orders calculated it on MRP (product_price). Compare against the stored
-     * grand_total so legacy orders match their invoice total while current orders use net price.
+     * Care is charged on the regular price (product_price), as the storefront shows it. Orders
+     * placed while care was charged on the discounted price (product_price - discount_amount)
+     * keep that amount when their stored grand_total matches it, so their invoice total holds.
      *
      * @return array{product_total: float, pre_owned_total: float, per_unit: array<int, float>}
      */
@@ -1055,15 +1055,14 @@ class OrderController extends Controller
             2
         );
 
-        $useMrp = $totalNetCare !== $totalMrpCare
-            && $totalMrpCare > 0
-            && abs($impliedCare - $totalMrpCare) < 0.05
-            && abs($impliedCare - $totalNetCare) >= 0.05;
+        $useNet = $totalNetCare !== $totalMrpCare
+            && abs($impliedCare - $totalNetCare) < 0.05
+            && abs($impliedCare - $totalMrpCare) >= 0.05;
 
         return [
-            'product_total' => $useMrp ? $mrpProductTotal : $netProductTotal,
-            'pre_owned_total' => $useMrp ? $mrpPreOwnedTotal : $netPreOwnedTotal,
-            'per_unit' => $useMrp ? $mrpPerUnit : $netPerUnit,
+            'product_total' => $useNet ? $netProductTotal : $mrpProductTotal,
+            'pre_owned_total' => $useNet ? $netPreOwnedTotal : $mrpPreOwnedTotal,
+            'per_unit' => $useNet ? $netPerUnit : $mrpPerUnit,
         ];
     }
 

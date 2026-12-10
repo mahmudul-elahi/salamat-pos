@@ -253,7 +253,7 @@ const syncCareCharges = () => {
         }
         const selected = product.cares.find((c) => Number(c.id) === Number(product.selected_care_id));
         if (selected) {
-            const basePrice = Number(product.sale_price ?? product.price) || 0;
+            const basePrice = Number(product.price ?? product.sale_price) || 0;
             const careAmount = Number((((basePrice * (Number(product.quantity) || 1)) * Number(selected.value || 0)) / 100).toFixed(2));
             totalCare += careAmount;
             product.note = `Product Care: ${selected.name} (৳${careAmount.toFixed(2)})`;
