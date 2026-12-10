@@ -42,7 +42,7 @@ onMounted(fetchShops);
     <li class="nav-item shop-switcher-wrapper dropdown py-0" @click.stop>
         <a class="shop-trigger dropdown-toggle"
             href="#" id="dropdownShopSwitcher" data-bs-toggle="dropdown" aria-expanded="false"
-            aria-label="Switch Shop">
+            aria-label="Switch Shop" :title="currentShop?.name">
             <span class="shop-icon-wrap">
                 <Building />
             </span>
@@ -132,6 +132,20 @@ onMounted(fetchShops);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+
+        @media (max-width: 767px) {
+            max-width: 70px;
+        }
+
+        // Phones: icon and arrow only; the shop names are in the dropdown.
+        @media (max-width: 575px) {
+            display: none;
+        }
+    }
+
+    @media (max-width: 575px) {
+        padding: 5px 8px 5px 5px;
+        gap: 4px;
     }
 
     .shop-arrow {

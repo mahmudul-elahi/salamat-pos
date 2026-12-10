@@ -37,6 +37,7 @@ onMounted(fetchStatus);
         <button v-if="punchedIn" type="button"
             class="punch-btn"
             :class="onBreak ? 'punch-btn--break-active' : 'punch-btn--break'"
+            :title="onBreak ? t('end_break') : t('take_break')"
             @click="isBreakModalActive = true">
             <span class="punch-btn__icon">
                 <component :is="onBreak ? Play : Pause" width="14" height="14" />
@@ -48,6 +49,7 @@ onMounted(fetchStatus);
         <button type="button"
             class="punch-btn"
             :class="punchedIn ? 'punch-btn--out' : 'punch-btn--in'"
+            :title="punchedIn ? t('punch_out') : t('punch_in')"
             @click="isModalActive = true">
             <span class="punch-btn__icon">
                 <component :is="punchedIn ? LogOut : LogIn" width="14" height="14" />
@@ -69,6 +71,33 @@ onMounted(fetchStatus);
 <style scoped lang="scss">
 .punch-attendance-wrap {
     padding: 0 4px;
+
+    @media (max-width: 575px) {
+        padding: 0;
+        gap: 6px !important;
+    }
+}
+
+/* Phones: round icon-only buttons. The label stays for screen readers and
+   the button's title shows it on hover. */
+@media (max-width: 575px) {
+    .punch-btn {
+        padding: 6px;
+
+        .punch-btn__icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .punch-btn__label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+    }
 }
 
 .punch-btn {
