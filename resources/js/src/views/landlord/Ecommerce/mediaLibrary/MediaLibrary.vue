@@ -270,34 +270,51 @@ const fetchMedia = async (page = 1) => {
     }
 };
 
+// True while a refresh reopens the folder saved in the URL, so the root view doesn't flash first.
+const isRestoringFolder = ref(Boolean(route.query.folder));
+let latestFolderOpenRequest = 0;
+
+const requestFolderMedia = async (folderId, page = 1) => {
+    const params = new URLSearchParams({ folder_id: folderId, page });
+    if (searchQuery.value.trim()) params.append('search', searchQuery.value.trim());
+    const { data } = await Axios.get(`${MEDIAS}?${params}`);
+    return data;
+};
+
+const applyFolderMediaPage = (data, page) => {
+    folderMediaList.value = page === 1 ? data.data : [...folderMediaList.value, ...data.data];
+    folderCurrentPage.value = data.current_page;
+    folderLastPage.value = data.last_page;
+};
+
+/**
+ * Load a folder's sub-folders and files first, then switch to it in one step,
+ * so the panel never shows a half-loaded or "empty" folder.
+ */
 const openFolderPanel = async (folder) => {
-    selectedFolder.value = folder;
-    folderCurrentPage.value = 1;
-    folderMediaList.value = [];
+    const requestId = ++latestFolderOpenRequest;
     searchQuery.value = '';
-
-    // 🔥 load subfolders only when needed
-    if (!folderMap.value[folder.id]) {
-        await fetchFolders(folder.id);
+    folderLoading.value = true;
+    try {
+        const [, data] = await Promise.all([
+            folderMap.value[folder.id] ? null : fetchFolders(folder.id),
+            requestFolderMedia(folder.id, 1),
+        ]);
+        if (requestId !== latestFolderOpenRequest) return;
+        selectedFolder.value = folder;
+        applyFolderMediaPage(data, 1);
+    } catch (error) {
+        console.error('Error opening folder:', error);
+    } finally {
+        if (requestId === latestFolderOpenRequest) folderLoading.value = false;
     }
-
-    await fetchFolderMedia(folder.id, 1);
 };
 
 // 📥 Fetch folder media — search query server-side এ পাঠানো হচ্ছে
 const fetchFolderMedia = async (folderId, page = 1) => {
     try {
         folderLoading.value = true;
-        const params = new URLSearchParams({ folder_id: folderId, page });
-        if (searchQuery.value.trim()) params.append('search', searchQuery.value.trim());
-        const { data } = await Axios.get(`${MEDIAS}?${params}`);
-        if (page === 1) {
-            folderMediaList.value = data.data;
-        } else {
-            folderMediaList.value = [...folderMediaList.value, ...data.data];
-        }
-        folderCurrentPage.value = data.current_page;
-        folderLastPage.value = data.last_page;
+        applyFolderMediaPage(await requestFolderMedia(folderId, page), page);
     } catch (error) {
         console.error('Error fetching folder media:', error);
     } finally {
@@ -528,7 +545,11 @@ watch(folderMediaList, () => { selectedFolderMediaIds.value.clear(); });
 onMounted(async () => {
     fetchMedia(1);
     await fetchFolders();
-    await restoreFolderFromUrl();
+    try {
+        await restoreFolderFromUrl();
+    } finally {
+        isRestoringFolder.value = false;
+    }
 });
 </script>
 
@@ -603,6 +624,8 @@ onMounted(async () => {
                     </div>
                 </div>
 
+                <p v-if="isRestoringFolder" class="text-muted text-center mt-4">Loading...</p>
+                <template v-else>
                 <!-- ── Search result: matching folders across all levels ── -->
                 <template v-if="searchQuery.trim() && filteredFolders !== null">
                     <div v-if="filteredFolders.length" class="mb-3">
@@ -801,6 +824,7 @@ onMounted(async () => {
                             {{ loadingMore ? 'Loading...' : 'Load More' }}
                         </button>
                     </div>
+                </template>
                 </template>
             </div>
         </div>
