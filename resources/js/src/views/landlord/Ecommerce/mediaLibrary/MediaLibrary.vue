@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, watch, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router';
 import Axios from "@/services/axios/index.js";
 import { MEDIAS, MEDIAS_BULK_DELETE } from "@/services/endpoints/Ecommerce.js";
 import { useOpenModal } from "@/composable/modal/useOpenModal.js";
@@ -11,6 +12,9 @@ import BulkDeleteModal from "@/views/landlord/Ecommerce/mediaLibrary/BulkDeleteM
 import { MoreVert, Xmark, Search, Folder } from '@iconoir/vue';
 import usePermission from "@/composable/permission/usePermission.js";
 import { useToast } from "vue-toastification";
+
+const route = useRoute();
+const router = useRouter();
 
 // ✅ Media list and pagination
 const mediaList = ref([]);
@@ -465,7 +469,52 @@ const handleDeleteConfirmed = async () => {
     }
 };
 
-watch(selectedFolder, () => {
+/**
+ * Keep the open folder's path (root → current folder ids) in the URL,
+ * so a page refresh can reopen the same folder.
+ */
+const syncFolderToUrl = (folder) => {
+    const query = { ...route.query };
+    if (folder) {
+        query.folder = folderBreadcrumbs.value.map(f => f.id).join(',');
+    } else {
+        delete query.folder;
+    }
+    if (query.folder !== route.query.folder) {
+        router.replace({ query });
+    }
+};
+
+/**
+ * Reopen the folder saved in the URL by walking its path from the root folders.
+ */
+const restoreFolderFromUrl = async () => {
+    const folderIds = String(route.query.folder || '')
+        .split(',')
+        .map(Number)
+        .filter(Boolean);
+    let siblings = folderMap.value['root'] || [];
+    let targetFolder = null;
+
+    for (const folderId of folderIds) {
+        const folder = siblings.find(f => f.id === folderId);
+        if (!folder) break;
+        targetFolder = folder;
+        if (!folderMap.value[folderId]) {
+            await fetchFolders(folderId);
+        }
+        siblings = folderMap.value[folderId] || [];
+    }
+
+    if (targetFolder) {
+        await openFolderPanel(targetFolder);
+    } else if (folderIds.length) {
+        syncFolderToUrl(null);
+    }
+};
+
+watch(selectedFolder, (folder) => {
+    syncFolderToUrl(folder);
     folderFormData.value.images = [];
     folderAttachments.value = [];
     folderErrors.value = {};
@@ -476,9 +525,10 @@ watch(selectedFolder, () => {
 watch(mediaList, () => { selectedMediaIds.value.clear(); });
 watch(folderMediaList, () => { selectedFolderMediaIds.value.clear(); });
 
-onMounted(() => {
+onMounted(async () => {
     fetchMedia(1);
-    fetchFolders();
+    await fetchFolders();
+    await restoreFolderFromUrl();
 });
 </script>
 
