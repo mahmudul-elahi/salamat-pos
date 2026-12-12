@@ -36,6 +36,7 @@ yarn-error.log
 AGENTS.md
 boost.json
 # AI tooling (local only)
+/.codex/
 /.agents
 /.mcp.json
 /AGENTS.md
