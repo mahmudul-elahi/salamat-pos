@@ -133,6 +133,19 @@ const copyUrl = async (text) => {
     }
 };
 
+/**
+ * Tell the user why an upload failed instead of failing silently.
+ */
+const showUploadError = (error) => {
+    if (error?.response?.status === 413) {
+        toast.error('The upload is too large. Each file must be 10 MB or smaller.');
+        return;
+    }
+    const validationErrors = error?.response?.data?.errors;
+    const firstValidationError = validationErrors ? Object.values(validationErrors).flat()[0] : null;
+    toast.error(firstValidationError || error?.response?.data?.message || 'Upload failed. Please try again.');
+};
+
 const deleteMedia = (id) => {
     deleteUrl.value = `${MEDIAS}/${id}`;
     isDeleteModal.value = true;
@@ -168,6 +181,7 @@ const folderFilesSelected = (files) => {
         })
         .catch(error => {
             folderErrors.value = error?.response?.data?.errors || {};
+            showUploadError(error);
             console.error('Folder upload error', error);
         })
         .finally(() => {
@@ -192,6 +206,10 @@ const filesSelected = (files) => {
         }
     })
         .then(() => fetchMedia(1))
+        .catch(error => {
+            showUploadError(error);
+            console.error('Upload error', error);
+        })
         .finally(() => {
             preloader.value = false;
             setTimeout(() => uploadingFiles.value = [], 1000);
@@ -337,8 +355,11 @@ const fetchFolders = async (parentId = null) => {
             // store children by parent_id
             folderMap.value[parentId] = data;
 
-            // merge into mediaFolders (so old UI still works)
-            mediaFolders.value = [...mediaFolders.value, ...data];
+            // merge into mediaFolders (so old UI still works), replacing this parent's old children
+            mediaFolders.value = [
+                ...mediaFolders.value.filter(f => f.parent_id !== Number(parentId)),
+                ...data,
+            ];
         } else {
             // root folders
             folderMap.value['root'] = data;
@@ -412,6 +433,7 @@ const folderFilesVideoSelected = async (files) => {
         folderAttachments.value = [];
     } catch (error) {
         folderErrors.value = error?.response?.data?.errors || {};
+        showUploadError(error);
         console.error('Folder chunk upload error', error);
     } finally {
         preloader.value = false;
@@ -435,6 +457,7 @@ const filesVideoSelected = async (files) => {
         );
         await fetchMedia(1);
     } catch (error) {
+        showUploadError(error);
         console.error('Chunk upload error', error);
     } finally {
         preloader.value = false;
@@ -477,8 +500,8 @@ const goBack = () => {
     }
 };
 
-// ── Delete confirm handler (needed for app-delete-modal @confirmed)
-const handleDeleteConfirmed = async () => {
+// Reload the files of whichever view is open: the current folder or All Media.
+const refreshCurrentMedia = async () => {
     if (selectedFolder.value) {
         await fetchFolderMedia(selectedFolder.value.id, 1);
     } else {
@@ -529,6 +552,12 @@ const restoreFolderFromUrl = async () => {
         syncFolderToUrl(null);
     }
 };
+
+// ── Delete confirm handler (needed for app-delete-modal @confirmed)
+const handleDeleteConfirmed = refreshCurrentMedia;
+
+// Reload the folder list the new folder was created in.
+const handleFolderCreated = () => fetchFolders(selectedFolder.value?.id ?? null);
 
 watch(selectedFolder, (folder) => {
     syncFolderToUrl(folder);
@@ -831,9 +860,9 @@ onMounted(async () => {
     </div>
 
     <image-alt-modal v-if="isModalActive && modalType === 'image-alt-text'" modal-id="image-alt-text-modal"
-        :media="selectedData" @close="closeModal" @refresh="fetchMedia()" />
+        :media="selectedData" @close="closeModal" @refresh="refreshCurrentMedia" />
     <folder-create-modal v-if="isModalActive && modalType === 'folder-name-create'" :parent-folder="selectedData"
-        modal-id="folder-create-modal" @submit="fetchFolders" @close="closeModal" />
+        modal-id="folder-create-modal" @submit="handleFolderCreated" @close="closeModal" />
     <media-info-modal v-if="isModalActive && modalType === 'view-image-info'" modal-id="view-image-info-modal"
         :media="selectedData" :showFooter="false" @copy-url="copyUrl" @close="closeModal" />
     <bulk-delete-modal :show="isBulkDeleteModalVisible" :selected-ids="bulkDeleteIds" @confirmed="onBulkDeleteConfirmed"

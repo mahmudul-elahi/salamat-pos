@@ -43,7 +43,8 @@ class MediaController extends Controller
             ->orderByDesc('id');
 
         if ($folderId) {
-            $query->where('model_id', $folderId);
+            $query->where('model_type', (new MediaFolder)->getMorphClass())
+                ->where('model_id', $folderId);
         }
 
         return $query->paginate(request('per_page', 24))
@@ -95,6 +96,9 @@ class MediaController extends Controller
     {
         $request->validate([
             'files.*' => 'required|file|max:10240',
+        ], [
+            'files.*.max' => 'Each file must be 10 MB or smaller.',
+            'files.*.uploaded' => 'Each file must be 10 MB or smaller.',
         ]);
 
         // Root folder fallback
@@ -127,7 +131,14 @@ class MediaController extends Controller
         $chunkIndex = (int) $request->input('chunkIndex');
         $totalChunks = (int) $request->input('totalChunks');
         $fileId = preg_replace('/[^a-zA-Z0-9\-_]/', '_', $request->input('fileId'));
-        $fileName = $request->input('fileName');
+        $fileName = $this->safeFileName($request->input('fileName'));
+
+        $folder = $folderId
+            ? MediaFolder::findOrFail($folderId)
+            : MediaFolder::firstOrCreate(
+                ['id' => 1],
+                ['name' => 'root', 'parent_id' => null]
+            );
 
         // Temp directory for this specific file's chunks
         $tmpDir = storage_path("app/chunks/{$fileId}");
@@ -158,14 +169,6 @@ class MediaController extends Controller
         }
 
         fclose($out);
-
-        // Folder resolution (same as before)
-        $folder = $folderId
-            ? MediaFolder::findOrFail($folderId)
-            : MediaFolder::firstOrCreate(
-                ['id' => 1],
-                ['name' => 'root', 'parent_id' => null]
-            );
 
         // Add merged file to media library
         $folder
@@ -260,6 +263,17 @@ class MediaController extends Controller
         } catch (\Exception $exception) {
             throw new GeneralException($exception->getMessage(), $exception->getCode(), $exception);
         }
+    }
+
+    /**
+     * Strip any directory part and unsafe characters from a client-supplied file name.
+     */
+    private function safeFileName(string $fileName): string
+    {
+        $safeName = preg_replace('/[^a-zA-Z0-9.\-_ ]/', '_', basename(str_replace('\\', '/', $fileName)));
+        $safeName = ltrim((string) $safeName, '.');
+
+        return $safeName !== '' ? $safeName : 'upload';
     }
 
     private function getFolderPath(MediaFolder $folder)
