@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Models\Ecommerce\Order;
 
 use App\Models\Ecommerce\Order\OrderList;

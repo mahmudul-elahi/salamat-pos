@@ -148,7 +148,7 @@ class SslCommerzPaymentSearchService
             'payment_status' => OnlinePaymentStatusEnum::tryFrom((int) $order->payment_status)?->name,
             'grand_total' => round((float) $order->grand_total, 2),
             'recorded_paid' => round((float) $order->payable_amount, 2),
-            'paid_amount' => $payment ? round((float) ($res['amount'] ?? $payment->amount), 2) : null,
+            'paid_amount' => $payment instanceof OrderPaymentHistory ? round((float) ($res['amount'] ?? $payment->amount), 2) : null,
             'method' => $this->text($res['card_type'] ?? null),
             'account' => $this->lastFour($res['card_no'] ?? null),
             'bank_tran_id' => $this->lastFour($res['bank_tran_id'] ?? null),

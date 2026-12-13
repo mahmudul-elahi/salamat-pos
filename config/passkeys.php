@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Actions\Passkeys\ConfigureCeremonyStepManagerFactory;
 use App\Actions\Passkeys\GeneratePasskeyAuthenticationOptions;
 use App\Models\User;

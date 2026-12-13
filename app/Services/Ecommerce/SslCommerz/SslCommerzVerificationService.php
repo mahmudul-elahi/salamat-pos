@@ -126,7 +126,7 @@ class SslCommerzVerificationService
             throw new GeneralException('SSLCommerz refused the request: '.($data['APIConnect'] ?? 'unknown error'), 502);
         }
 
-        return array_values(array_filter((array) ($data['element'] ?? []), 'is_array'));
+        return array_values(array_filter((array) ($data['element'] ?? []), is_array(...)));
     }
 
     /**

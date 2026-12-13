@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Helpers\General;
 
 use App\Helpers\General\AddressHelper;

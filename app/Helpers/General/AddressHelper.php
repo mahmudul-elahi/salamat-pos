@@ -48,12 +48,6 @@ class AddressHelper
      */
     private static function alreadyAdded(array $address, string $part): bool
     {
-        foreach ($address as $added) {
-            if (mb_strtolower($added) === mb_strtolower($part)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($address, fn ($added) => mb_strtolower($added) === mb_strtolower($part));
     }
 }

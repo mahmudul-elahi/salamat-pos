@@ -139,7 +139,7 @@ class ProductSearchIndexTest extends TestCase
         $product = $this->createProduct();
         $this->meilisearchIsDown();
 
-        $job = (new SyncProductSearchIndexJob($product->id))->withFakeQueueInteractions();
+        $job = new SyncProductSearchIndexJob($product->id)->withFakeQueueInteractions();
         $job->handle(app(ProductSearchIndexService::class));
 
         $job->assertReleased(delay: SyncProductSearchIndexJob::RETRY_DELAYS[0]);
