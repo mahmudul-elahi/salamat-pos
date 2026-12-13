@@ -5,12 +5,14 @@ import Axios from "@/services/axios/index.js";
 import { MEDIAS, MEDIAS_BULK_DELETE } from "@/services/endpoints/Ecommerce.js";
 import { useOpenModal } from "@/composable/modal/useOpenModal.js";
 import { useDeleteModal } from "@/composable/modal/useDeleteModal.js";
+import { useCursorList } from "@/composable/ecommerce/useCursorList.js";
 import { useFolderActions } from "@/composable/ecommerce/useFolderActions.js";
 import MediaInfoModal from "@/views/landlord/Ecommerce/mediaLibrary/MediaInfoModal.vue";
 import ImageAltModal from "@/views/landlord/Ecommerce/mediaLibrary/ImageAltModal.vue";
 import FolderCreateModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderCreateModal.vue";
 import FolderItem from "@/views/landlord/Ecommerce/mediaLibrary/FolderItem.vue";
 import FolderRenameModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderRenameModal.vue";
+import InfiniteLoader from "@/views/landlord/Ecommerce/mediaLibrary/InfiniteLoader.vue";
 import MediaBreadcrumb from "@/views/landlord/Ecommerce/mediaLibrary/MediaBreadcrumb.vue";
 import MediaItemMenu from "@/views/landlord/Ecommerce/mediaLibrary/MediaItemMenu.vue";
 import MediaToolbar from "@/views/landlord/Ecommerce/mediaLibrary/MediaToolbar.vue";
@@ -25,11 +27,9 @@ const route = useRoute();
 const router = useRouter();
 
 // ✅ Media list and pagination
-const mediaList = ref([]);
 const mediaFolders = ref([]);
 const folderMap = ref({});
 const selectedFolder = ref(null);
-const folderMediaList = ref([]);
 const folderAttachments = ref([]);
 const uploadingFiles = ref([]);
 const selectedMediaIds = ref(new Set());
@@ -47,13 +47,39 @@ const searchTimer = ref(null);
 const onSearchInput = () => {
     clearTimeout(searchTimer.value);
     searchTimer.value = setTimeout(() => {
-        if (selectedFolder.value) {
-            fetchFolderMedia(selectedFolder.value.id, 1);
-        } else {
-            fetchMedia(1);
-        }
+        refreshCurrentMedia();
     }, 500);
 };
+
+const requestMedia = async (cursor, folderId) => {
+    const params = { folder_id: folderId, search: searchQuery.value.trim() || undefined, cursor };
+    const { data } = await Axios.get(MEDIAS, { params });
+    return data;
+};
+
+const {
+    items: mediaList,
+    hasMore: hasMoreMedia,
+    isLoading: mediaLoading,
+    hasFailed: mediaFailed,
+    reload: fetchMedia,
+    loadMore,
+    removeItems: removeMedia,
+} = useCursorList(requestMedia, () => { selectedMediaIds.value = new Set(); });
+
+const {
+    items: folderMediaList,
+    hasMore: hasMoreFolderMedia,
+    isLoading: folderLoading,
+    hasFailed: folderFailed,
+    showFirstPage: showFolderMedia,
+    reload: fetchFolderMedia,
+    loadMore: loadMoreFolderMedia,
+    removeItems: removeFolderMedia,
+} = useCursorList(
+    (cursor) => requestMedia(cursor, selectedFolder.value.id),
+    () => { selectedFolderMediaIds.value = new Set(); }
+);
 
 // ✅ Filtered folders by search (client-side on folder name)
 const filteredFolders = computed(() => {
@@ -87,14 +113,8 @@ const onBulkDeleteConfirmed = async () => {
         preloader.value = true;
         const { data } = await Axios.post(MEDIAS_BULK_DELETE, { ids: bulkDeleteIds.value });
         toast.success(data.message);
-        selectedMediaIds.value.clear();
-        selectedFolderMediaIds.value.clear();
+        removeFromLists(bulkDeleteIds.value);
         bulkDeleteIds.value = [];
-        if (selectedFolder.value) {
-            await fetchFolderMedia(selectedFolder.value.id, 1);
-        } else {
-            await fetchMedia(1);
-        }
     } catch (err) {
         toast.error('Failed to delete some files.');
         console.error(err);
@@ -104,13 +124,24 @@ const onBulkDeleteConfirmed = async () => {
     }
 };
 
+// Take files out of the open lists without loading them again, so the scroll position stays.
+const removeFromLists = (ids) => {
+    removeMedia(ids);
+    removeFolderMedia(ids);
+    selectedMediaIds.value = new Set([...selectedMediaIds.value].filter(id => !ids.includes(id)));
+    selectedFolderMediaIds.value = new Set([...selectedFolderMediaIds.value].filter(id => !ids.includes(id)));
+};
+
+// Moved files leave the open folder, but stay in All Media.
+const onFilesMoved = () => {
+    if (selectedFolder.value) {
+        removeFromLists(fileIdsToMove.value);
+    } else {
+        selectedMediaIds.value = new Set();
+    }
+};
+
 const folderErrors = ref({});
-const folderLoading = ref(false);
-const folderCurrentPage = ref(1);
-const folderLastPage = ref(1);
-const currentPage = ref(1);
-const lastPage = ref(1);
-const loadingMore = ref(false);
 const modalType = ref('');
 const emit = defineEmits(['close', 'refresh']);
 const { canAccess } = usePermission();
@@ -156,7 +187,9 @@ const showUploadError = (error) => {
     toast.error(firstValidationError || error?.response?.data?.message || 'Upload failed. Please try again.');
 };
 
+const mediaIdToDelete = ref(null);
 const deleteMedia = (id) => {
+    mediaIdToDelete.value = id;
     deleteUrl.value = `${MEDIAS}/${id}`;
     isDeleteModal.value = true;
 };
@@ -184,7 +217,7 @@ const folderFilesSelected = (files) => {
         }
     )
         .then(() => {
-            fetchFolderMedia(selectedFolder.value.id, 1).finally(() => {
+            refreshCurrentMedia().finally(() => {
                 folderFormData.value.images = [];
                 folderAttachments.value = [];
             });
@@ -215,7 +248,7 @@ const filesSelected = (files) => {
             }
         }
     })
-        .then(() => fetchMedia(1))
+        .then(() => fetchMedia())
         .catch(error => {
             showUploadError(error);
             console.error('Upload error', error);
@@ -277,43 +310,9 @@ const getFileIcon = (url) => {
     }
 };
 
-// 📥 Fetch media — search query server-side এ পাঠানো হচ্ছে
-const fetchMedia = async (page = 1) => {
-    try {
-        loadingMore.value = true;
-        const params = new URLSearchParams({ page });
-        if (searchQuery.value.trim()) params.append('search', searchQuery.value.trim());
-        const { data } = await Axios.get(`${MEDIAS}?${params}`);
-        if (page === 1) {
-            mediaList.value = data.data;
-        } else {
-            mediaList.value = [...mediaList.value, ...data.data];
-        }
-        currentPage.value = data.current_page;
-        lastPage.value = data.last_page;
-    } catch (error) {
-        console.error('Error fetching media:', error);
-    } finally {
-        loadingMore.value = false;
-    }
-};
-
 // True while a refresh reopens the folder saved in the URL, so the root view doesn't flash first.
 const isRestoringFolder = ref(Boolean(route.query.folder));
 let latestFolderOpenRequest = 0;
-
-const requestFolderMedia = async (folderId, page = 1) => {
-    const params = new URLSearchParams({ folder_id: folderId, page });
-    if (searchQuery.value.trim()) params.append('search', searchQuery.value.trim());
-    const { data } = await Axios.get(`${MEDIAS}?${params}`);
-    return data;
-};
-
-const applyFolderMediaPage = (data, page) => {
-    folderMediaList.value = page === 1 ? data.data : [...folderMediaList.value, ...data.data];
-    folderCurrentPage.value = data.current_page;
-    folderLastPage.value = data.last_page;
-};
 
 /**
  * Load a folder's sub-folders and files first, then switch to it in one step,
@@ -326,33 +325,15 @@ const openFolderPanel = async (folder) => {
     try {
         const [, data] = await Promise.all([
             folderMap.value[folder.id] ? null : fetchFolders(folder.id),
-            requestFolderMedia(folder.id, 1),
+            requestMedia(null, folder.id),
         ]);
         if (requestId !== latestFolderOpenRequest) return;
         selectedFolder.value = folder;
-        applyFolderMediaPage(data, 1);
+        showFolderMedia(data);
     } catch (error) {
         console.error('Error opening folder:', error);
     } finally {
         if (requestId === latestFolderOpenRequest) folderLoading.value = false;
-    }
-};
-
-// 📥 Fetch folder media — search query server-side এ পাঠানো হচ্ছে
-const fetchFolderMedia = async (folderId, page = 1) => {
-    try {
-        folderLoading.value = true;
-        applyFolderMediaPage(await requestFolderMedia(folderId, page), page);
-    } catch (error) {
-        console.error('Error fetching folder media:', error);
-    } finally {
-        folderLoading.value = false;
-    }
-};
-
-const loadMoreFolderMedia = () => {
-    if (folderCurrentPage.value < folderLastPage.value) {
-        fetchFolderMedia(selectedFolder.value.id, folderCurrentPage.value + 1);
     }
 };
 
@@ -438,7 +419,7 @@ const folderFilesVideoSelected = async (files) => {
                 )
             )
         );
-        await fetchFolderMedia(selectedFolder.value.id, 1);
+        await refreshCurrentMedia();
         folderFormData.value.images = [];
         folderAttachments.value = [];
     } catch (error) {
@@ -465,7 +446,7 @@ const filesVideoSelected = async (files) => {
                 )
             )
         );
-        await fetchMedia(1);
+        await fetchMedia();
     } catch (error) {
         showUploadError(error);
         console.error('Chunk upload error', error);
@@ -483,10 +464,6 @@ const toggleSelectMedia = (id, checked) => {
 const toggleSelectFolderMedia = (id, checked) => {
     if (checked) { selectedFolderMediaIds.value.add(id); } else { selectedFolderMediaIds.value.delete(id); }
     selectedFolderMediaIds.value = new Set(selectedFolderMediaIds.value);
-};
-
-const loadMore = () => {
-    if (currentPage.value < lastPage.value) { fetchMedia(currentPage.value + 1); }
 };
 
 const folderBreadcrumbs = computed(() => {
@@ -518,9 +495,9 @@ const goBack = () => {
 // Reload the files of whichever view is open: the current folder or All Media.
 const refreshCurrentMedia = async () => {
     if (selectedFolder.value) {
-        await fetchFolderMedia(selectedFolder.value.id, 1);
+        await fetchFolderMedia();
     } else {
-        await fetchMedia(1);
+        await fetchMedia();
     }
 };
 
@@ -580,11 +557,8 @@ watch(selectedFolder, (folder) => {
     selectedMediaIds.value.clear();
 });
 
-watch(mediaList, () => { selectedMediaIds.value.clear(); });
-watch(folderMediaList, () => { selectedFolderMediaIds.value.clear(); });
-
 onMounted(async () => {
-    fetchMedia(1);
+    fetchMedia();
     await fetchFolders();
     try {
         await restoreFolderFromUrl();
@@ -633,7 +607,7 @@ onMounted(async () => {
                                 @delete="askFolderDelete" />
                         </ul>
                     </div>
-                    <p v-else-if="!mediaList.length && !folderMediaList.length" class="text-muted">
+                    <p v-else-if="!mediaLoading && !folderLoading && !mediaList.length && !folderMediaList.length" class="text-muted">
                         No folders or files found for "{{ searchQuery }}"
                     </p>
                 </template>
@@ -717,14 +691,12 @@ onMounted(async () => {
                         </div>
 
                         <!-- Empty state inside folder -->
-                        <p v-if="!folderLoading && !folderMediaList.length" class="text-muted text-center mt-4">
+                        <p v-if="!folderLoading && !folderFailed && !hasMoreFolderMedia && !folderMediaList.length" class="text-muted text-center mt-4">
                             {{ searchQuery.trim() ? `No files found for "${searchQuery}"` : 'This folder is empty.' }}
                         </p>
 
-                        <button v-if="folderCurrentPage < folderLastPage" @click="loadMoreFolderMedia"
-                            :disabled="folderLoading" class="btn btn-primary mt-3">
-                            {{ folderLoading ? 'Loading...' : 'Load More' }}
-                        </button>
+                        <infinite-loader :has-more="hasMoreFolderMedia" :is-loading="folderLoading" :has-failed="folderFailed"
+                            @load="loadMoreFolderMedia" />
                     </div>
                 </div>
 
@@ -765,16 +737,12 @@ onMounted(async () => {
                     </div>
 
                     <!-- Empty state root -->
-                    <p v-if="!loadingMore && !mediaList.length" class="text-muted text-center mt-4">
+                    <p v-if="!mediaLoading && !mediaFailed && !hasMoreMedia && !mediaList.length" class="text-muted text-center mt-4">
                         {{ searchQuery.trim() ? `No files found for "${searchQuery}"` : 'No media files yet.' }}
                     </p>
 
-                    <!-- Load more root -->
-                    <div class="text-center mt-3" v-if="currentPage < lastPage">
-                        <button class="btn btn-primary" @click="loadMore" :disabled="loadingMore">
-                            {{ loadingMore ? 'Loading...' : 'Load More' }}
-                        </button>
-                    </div>
+                    <infinite-loader :has-more="hasMoreMedia" :is-loading="mediaLoading" :has-failed="mediaFailed"
+                        @load="loadMore" />
                 </template>
                 </template>
             </div>
@@ -782,7 +750,7 @@ onMounted(async () => {
     </div>
 
     <image-alt-modal v-if="isModalActive && modalType === 'image-alt-text'" modal-id="image-alt-text-modal"
-        :media="selectedData" @close="closeModal" @refresh="refreshCurrentMedia" />
+        :media="selectedData" @close="closeModal" @saved="selectedData.alt = $event" />
     <folder-create-modal v-if="isModalActive && modalType === 'folder-name-create'" :parent-folder="selectedData"
         modal-id="folder-create-modal" @submit="handleFolderCreated" @close="closeModal" />
     <media-info-modal v-if="isModalActive && modalType === 'view-image-info'" modal-id="view-image-info-modal"
@@ -795,11 +763,11 @@ onMounted(async () => {
     <app-delete-modal v-if="isDeleteModal" title="Move this file to the trash?"
         message="You can restore it from the trash, or delete it permanently there."
         first-button-name="Move to trash" :selected-url="deleteUrl" @cancelled="cancelled"
-        call-back-emit @confirm-success="refreshCurrentMedia" />
+        call-back-emit @confirm-success="removeFromLists([mediaIdToDelete])" />
     <trash-modal v-if="isTrashOpen" modal-id="trash-modal" @restored="refreshCurrentMedia"
         @close="isTrashOpen = false" />
     <move-files-modal v-if="fileIdsToMove.length" modal-id="move-files-modal" :media-ids="fileIdsToMove"
-        :current-folder="selectedFolder" @moved="refreshCurrentMedia" @close="fileIdsToMove = []" />
+        :current-folder="selectedFolder" @moved="onFilesMoved" @close="fileIdsToMove = []" />
     <folder-rename-modal v-if="folderToRename" modal-id="folder-rename-modal" :folder="folderToRename"
         @renamed="applyFolderName" @close="cancelFolderRename" />
     <app-delete-modal v-if="folderToDelete" modal-id="folder-delete-modal"

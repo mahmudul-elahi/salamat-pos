@@ -58,7 +58,7 @@ class MediaController extends Controller
                 ->where('model_id', $folderId);
         }
 
-        return $query->paginate(request('per_page', 24))
+        return $query->cursorPaginate(request('per_page', 24))
             ->through(fn ($media) => [
                 'id' => $media->id,
                 'name' => $media->name,
@@ -69,6 +69,7 @@ class MediaController extends Controller
                 'url' => $media->getFullUrl(),
                 'alt' => $media->getCustomProperty('alt_text', ''),
                 'created_at' => $media->created_at->format('Y-m-d H:i:s'),
+                'trashed_at' => $media->trashed_at, // the trash cursor is built from this
             ]);
     }
 

@@ -218,6 +218,15 @@
         }
     }
 }
+.media-infinite-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 50px;
+    margin-top: 12px;
+    font-size: 14px;
+}
 .media-breadcrumb {
     display: flex;
     flex-wrap: wrap;

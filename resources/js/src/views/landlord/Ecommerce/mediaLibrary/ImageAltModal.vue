@@ -9,7 +9,7 @@ const props = defineProps({
     modalId: String,
     media: Object
 })
-const emit = defineEmits(['close', 'refresh'])
+const emit = defineEmits(['close', 'saved'])
 const toast = useToast();
 const {preloader, formData, errors, closeModal} = useSubmitForm(props, emit)
 
@@ -22,8 +22,8 @@ const submit = async () => {
         preloader.value = true
         const url = `${MEDIA_ALT_TEXT}/${props.media.id}`
         await Axios.patch(url, formData.value)
+        emit('saved', formData.value.alt_text)
         emit('close')
-        emit('refresh')
         toast.success("Image Alt text added successfully")
     } catch (error) {
         toast.error("There was an error with the Image Alt text")

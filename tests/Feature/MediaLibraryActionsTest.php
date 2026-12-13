@@ -286,6 +286,37 @@ class MediaLibraryActionsTest extends TestCase
         $this->getJson(route('medias.index', ['trashed' => 1]))->assertJsonPath('data.*.id', [$trashedId]);
     }
 
+    public function test_scrolling_the_library_shows_every_file_once_even_when_files_change_in_between(): void
+    {
+        $this->signInWithPermission('view_medias');
+        $folder = MediaFolder::query()->create(['name' => 'Test']);
+        $ids = array_map(fn (): int => $this->insertFile($folder), range(1, 5));
+
+        $firstPage = $this->getJson(route('medias.index', ['per_page' => 2]))
+            ->assertJsonPath('data.*.id', [$ids[4], $ids[3]]);
+        $this->insertFile($folder);
+        DB::table('media')->where('id', $ids[4])->delete();
+
+        $secondPage = $this->getJson(route('medias.index', ['per_page' => 2, 'cursor' => $firstPage->json('next_cursor')]))
+            ->assertJsonPath('data.*.id', [$ids[2], $ids[1]]);
+        $this->getJson(route('medias.index', ['per_page' => 2, 'cursor' => $secondPage->json('next_cursor')]))
+            ->assertJsonPath('data.*.id', [$ids[0]])
+            ->assertJsonPath('next_cursor', null);
+    }
+
+    public function test_scrolling_the_trash_shows_files_deleted_at_the_same_moment_once(): void
+    {
+        $this->signInWithPermission('view_medias');
+        $this->freezeSecond();
+        $folder = MediaFolder::query()->create(['name' => 'Test']);
+        $ids = array_map(fn (): int => $this->insertFile($folder, trashed: true), range(1, 3));
+
+        $firstPage = $this->getJson(route('medias.index', ['trashed' => 1, 'per_page' => 2]))
+            ->assertJsonPath('data.*.id', [$ids[2], $ids[1]]);
+        $this->getJson(route('medias.index', ['trashed' => 1, 'per_page' => 2, 'cursor' => $firstPage->json('next_cursor')]))
+            ->assertJsonPath('data.*.id', [$ids[0]]);
+    }
+
     public function test_it_restores_a_trashed_file_to_its_folder(): void
     {
         $this->signInWithPermission('restore_medias');

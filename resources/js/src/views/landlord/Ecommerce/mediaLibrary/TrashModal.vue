@@ -3,8 +3,10 @@ import { computed, onMounted, ref } from "vue";
 import { Page, Trash, Undo } from "@iconoir/vue";
 import { useToast } from "vue-toastification";
 import { useSubmitForm } from "@/composable/submit/useSubmitForm.js";
+import { useCursorList } from "@/composable/ecommerce/useCursorList.js";
 import usePermission from "@/composable/permission/usePermission.js";
 import Axios from "@/services/axios/index.js";
+import InfiniteLoader from "@/views/landlord/Ecommerce/mediaLibrary/InfiniteLoader.vue";
 import { MEDIAS, MEDIAS_FORCE_DELETE, MEDIAS_RESTORE } from "@/services/endpoints/Ecommerce.js";
 
 const props = defineProps({
@@ -15,33 +17,26 @@ const toast = useToast();
 const { canAccess } = usePermission();
 const { closeModal } = useSubmitForm(props, emit, "no");
 
-const files = ref([]);
 const selectedIds = ref([]);
-const currentPage = ref(1);
-const lastPage = ref(1);
-const isLoading = ref(false);
 const isRestoring = ref(false);
 const isConfirmingDelete = ref(false);
+
+const requestTrash = async (cursor) => {
+    const { data } = await Axios.get(MEDIAS, { params: { trashed: 1, cursor } });
+    return data;
+};
+
+const { items: files, hasMore, isLoading, hasFailed, reload, loadMore, removeItems } = useCursorList(requestTrash);
+
+const removeSelected = () => {
+    removeItems(selectedIds.value);
+    selectedIds.value = [];
+};
 
 const areAllSelected = computed(() => files.value.length > 0 && selectedIds.value.length === files.value.length);
 
 const toggleAll = () => {
     selectedIds.value = areAllSelected.value ? [] : files.value.map((file) => file.id);
-};
-
-const fetchTrash = async (page = 1) => {
-    isLoading.value = true;
-    try {
-        const { data } = await Axios.get(MEDIAS, { params: { trashed: 1, page } });
-        files.value = page === 1 ? data.data : [...files.value, ...data.data];
-        currentPage.value = data.current_page;
-        lastPage.value = data.last_page;
-        if (page === 1) selectedIds.value = [];
-    } catch (error) {
-        toast.error(error?.response?.data?.message || "Failed to load the trash.");
-    } finally {
-        isLoading.value = false;
-    }
 };
 
 const restoreSelected = async () => {
@@ -50,7 +45,7 @@ const restoreSelected = async () => {
         const { data } = await Axios.post(MEDIAS_RESTORE, { ids: selectedIds.value });
         toast.success(data.message);
         emit("restored");
-        await fetchTrash();
+        removeSelected();
     } catch (error) {
         toast.error(error?.response?.data?.message || "Failed to restore the files.");
     } finally {
@@ -58,7 +53,7 @@ const restoreSelected = async () => {
     }
 };
 
-onMounted(() => fetchTrash());
+onMounted(reload);
 </script>
 
 <template>
@@ -98,23 +93,18 @@ onMounted(() => fetchTrash());
                     </label>
                 </div>
 
-                <p v-if="!files.length" class="text-muted text-center my-5">
-                    {{ isLoading ? 'Loading...' : 'The trash is empty.' }}
+                <p v-if="!files.length && !isLoading && !hasFailed && !hasMore" class="text-muted text-center my-5">
+                    The trash is empty.
                 </p>
 
-                <div v-if="currentPage < lastPage" class="text-center mt-3">
-                    <button class="btn btn-primary-outline" type="button" :disabled="isLoading"
-                        @click="fetchTrash(currentPage + 1)">
-                        {{ isLoading ? 'Loading...' : 'Load More' }}
-                    </button>
-                </div>
+                <infinite-loader :has-more="hasMore" :is-loading="isLoading" :has-failed="hasFailed" @load="loadMore" />
             </div>
 
             <app-delete-modal v-if="isConfirmingDelete" modal-id="trash-delete-modal"
                 :title="`Permanently delete ${selectedIds.length} file${selectedIds.length === 1 ? '' : 's'}?`"
                 message="This can't be undone. Any product, slider or page that still uses them will lose the file."
                 first-button-name="Delete permanently" :bulk-url="MEDIAS_FORCE_DELETE"
-                :bulk-payload="{ ids: selectedIds }" call-back-emit @confirm-success="fetchTrash()"
+                :bulk-payload="{ ids: selectedIds }" call-back-emit @confirm-success="removeSelected"
                 @cancelled="isConfirmingDelete = false" />
         </template>
         <template v-slot:footer>
