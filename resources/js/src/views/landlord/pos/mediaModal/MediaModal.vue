@@ -11,6 +11,7 @@ import ImageAltModal from "@/views/landlord/Ecommerce/mediaLibrary/ImageAltModal
 import FolderCreateModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderCreateModal.vue";
 import FolderItem from "@/views/landlord/Ecommerce/mediaLibrary/FolderItem.vue";
 import FolderRenameModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderRenameModal.vue";
+import MediaBreadcrumb from "@/views/landlord/Ecommerce/mediaLibrary/MediaBreadcrumb.vue";
 import MediaItemMenu from "@/views/landlord/Ecommerce/mediaLibrary/MediaItemMenu.vue";
 import MediaToolbar from "@/views/landlord/Ecommerce/mediaLibrary/MediaToolbar.vue";
 import MoveFilesModal from "@/views/landlord/Ecommerce/mediaLibrary/MoveFilesModal.vue";
@@ -666,28 +667,8 @@ onMounted(async () => {
         <template v-slot:body>
             <div class="content-wrapper">
                 <app-breadcrumb :page-title="$t('media_library')" />
-                <!-- Breadcrumbs + Back -->
-                <div class="d-flex align-items-center gap-2 mb-3">
-
-                    <!-- Back Button -->
-                    <button v-if="selectedFolder" class="btn btn-sm btn-outline-secondary" @click="goBack">
-                        ← Back
-                    </button>
-
-                    <!-- Breadcrumb -->
-                    <nav class="breadcrumb mb-0">
-                        <span class="breadcrumb-item text-primary" style="cursor:pointer"
-                            @click="selectedFolder = null; searchQuery = ''">
-                            All Media
-                        </span>
-
-                        <span v-for="(folder, index) in folderBreadcrumbs" :key="folder.id" class="breadcrumb-item"
-                            :class="{ active: index === folderBreadcrumbs.length - 1 }" style="cursor:pointer"
-                            @click="index !== folderBreadcrumbs.length - 1 && openFolderPanel(folder)">
-                            {{ folder.name }}
-                        </span>
-                    </nav>
-                </div>
+                <media-breadcrumb :folders="folderBreadcrumbs" @back="goBack" @open="openFolderPanel"
+                    @open-root="selectedFolder = null; searchQuery = ''" />
 
                 <div class="media-library-section">
                     <div class="media-library">
