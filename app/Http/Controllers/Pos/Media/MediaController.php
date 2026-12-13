@@ -5,12 +5,16 @@ namespace App\Http\Controllers\Pos\Media;
 use App\Exceptions\GeneralException;
 use App\Http\Controllers\Controller;
 use App\Models\Ecommerce\MediaFolder\MediaFolder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class MediaController extends Controller
 {
+    /** Uploads made outside any folder are stored here, so it must always exist. */
+    private const int ROOT_FOLDER_ID = 1;
+
     // public function allMedias()
     // {
     //     return Media::query()
@@ -263,6 +267,50 @@ class MediaController extends Controller
         } catch (\Exception $exception) {
             throw new GeneralException($exception->getMessage(), $exception->getCode(), $exception);
         }
+    }
+
+    /**
+     * Delete a folder and its sub-folders. Products, sliders and pages link to
+     * uploaded files directly, so a folder that still holds files is kept.
+     *
+     * @throws GeneralException
+     */
+    public function folderDelete(MediaFolder $folder): JsonResponse
+    {
+        if ($folder->id === self::ROOT_FOLDER_ID) {
+            throw new GeneralException('This folder cannot be deleted.');
+        }
+
+        $filesCount = Media::query()
+            ->where('model_type', $folder->getMorphClass())
+            ->whereIn('model_id', $this->folderTreeIds($folder))
+            ->count();
+
+        if ($filesCount > 0) {
+            throw new GeneralException("This folder still has {$filesCount} file(s) in it or its sub-folders. Delete the files first.");
+        }
+
+        $folder->delete();
+
+        return successResponse('Folder deleted successfully');
+    }
+
+    /**
+     * The folder's id and the ids of every folder below it.
+     *
+     * @return array<int, int>
+     */
+    private function folderTreeIds(MediaFolder $folder): array
+    {
+        $treeIds = [$folder->id];
+        $levelIds = $treeIds;
+
+        while ($levelIds !== []) {
+            $levelIds = MediaFolder::query()->whereIn('parent_id', $levelIds)->pluck('id')->all();
+            $treeIds = [...$treeIds, ...$levelIds];
+        }
+
+        return $treeIds;
     }
 
     /**

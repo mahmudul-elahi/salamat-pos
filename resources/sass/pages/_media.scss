@@ -138,7 +138,8 @@
             gap: 15px;
             grid-template-columns: repeat(8, 1fr);
 
-            li {
+            > li {
+                position: relative;
                 height: 140px;
                 width: 100%;
                 border: 1px solid #e5e5e5;
@@ -153,7 +154,37 @@
                     height: 40px;
                 }
             }
-            li.selected {
+            .folder-dropdown {
+                position: absolute;
+                top: 8px;
+                right: 5px;
+                opacity: 0;
+                .btn {
+                    background: var(--border-color);
+                    border: none;
+                    padding: 5px;
+                    svg {
+                        display: block;
+                        width: 14px;
+                        height: 14px;
+                    }
+                }
+                .dropdown-item {
+                    padding: 4px 12px;
+                    font-size: 13px;
+                }
+            }
+            > li:hover .folder-dropdown,
+            .folder-dropdown:focus-within {
+                opacity: 1;
+            }
+            // Touch screens can't hover, so keep the menu visible there.
+            @media (hover: none) {
+                .folder-dropdown {
+                    opacity: 1;
+                }
+            }
+            > li.selected {
                 background-color: var(--primary); 
                 color: white;
                 svg,

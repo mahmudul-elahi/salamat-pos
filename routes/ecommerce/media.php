@@ -26,6 +26,9 @@ Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission'], funct
     $router->post('folder-create', [MediaController::class, 'folderCreate'])
         ->name('media_folders.create');
 
+    $router->delete('media-folders/{folder}', [MediaController::class, 'folderDelete'])
+        ->name('media_folders.delete');
+
     $router->patch('medias/alt-text/{media}', [MediaController::class, 'updateAltText'])
         ->name('media_alt_text.create');
 });

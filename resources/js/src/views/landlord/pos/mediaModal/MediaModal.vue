@@ -5,11 +5,13 @@ import Axios from "@/services/axios/index.js";
 import { MEDIAS, MEDIAS_BULK_DELETE } from "@/services/endpoints/Ecommerce.js";
 import { useOpenModal } from "@/composable/modal/useOpenModal.js";
 import { useDeleteModal } from "@/composable/modal/useDeleteModal.js";
+import { useFolderDelete } from "@/composable/ecommerce/useFolderDelete.js";
 import MediaInfoModal from "@/views/landlord/Ecommerce/mediaLibrary/MediaInfoModal.vue";
 import ImageAltModal from "@/views/landlord/Ecommerce/mediaLibrary/ImageAltModal.vue";
 import FolderCreateModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderCreateModal.vue";
+import FolderItem from "@/views/landlord/Ecommerce/mediaLibrary/FolderItem.vue";
 import BulkDeleteModal from "@/views/landlord/Ecommerce/mediaLibrary/BulkDeleteModal.vue";
-import { MoreVert, Xmark, Search, Folder } from '@iconoir/vue';
+import { MoreVert, Xmark, Search } from '@iconoir/vue';
 import usePermission from "@/composable/permission/usePermission.js";
 import { useToast } from "vue-toastification";
 // ✅ Media list and pagination
@@ -455,6 +457,9 @@ const folderBreadcrumbs = computed(() => {
 
     return trail;
 });
+
+const { folderToDelete, folderDeleteUrl, askFolderDelete, cancelFolderDelete, removeDeletedFolder } =
+    useFolderDelete({ mediaFolders, folderMap, selectedFolder, folderBreadcrumbs });
 // back button
 const goBack = () => {
     if (!selectedFolder.value) return;
@@ -719,14 +724,8 @@ onMounted(async () => {
                             <div v-if="filteredFolders.length" class="mb-3">
                                 <h6 class="text-muted mb-2">Folders matching "{{ searchQuery }}"</h6>
                                 <ul class="media-folders-list">
-                                    <li v-for="folder in filteredFolders" :key="folder.id"
-                                        class="folder-item flex items-center gap-2" @click="openFolderPanel(folder)"
-                                        style="cursor: pointer;">
-                                        <div class="d-flex gap-2 flex-column">
-                                            <Folder />
-                                            <span>{{ folder.name }}</span>
-                                        </div>
-                                    </li>
+                                    <folder-item v-for="folder in filteredFolders" :key="folder.id"
+                                        :folder="folder" @open="openFolderPanel" @delete="askFolderDelete" />
                                 </ul>
                             </div>
                             <p v-else-if="!mediaList.length && !folderMediaList.length" class="text-muted">
@@ -740,15 +739,8 @@ onMounted(async () => {
                             <template v-if="!selectedFolder && !searchQuery.trim()">
                                 <h5>Folders</h5>
                                 <ul class="media-folders-list">
-                                    <li v-for="folder in mediaFolders.filter(folder => folder.parent_id === null && folder.id !== 1)"
-                                        :key="folder.id" class="folder-item flex items-center gap-2"
-                                        :class="{ 'selected': selectedFolder?.id === folder.id }"
-                                        @click="openFolderPanel(folder)" style="cursor: pointer;">
-                                        <div class="d-flex gap-2 flex-column">
-                                            <Folder />
-                                            <span>{{ folder.name }}</span>
-                                        </div>
-                                    </li>
+                                    <folder-item v-for="folder in mediaFolders.filter(folder => folder.parent_id === null && folder.id !== 1)" :key="folder.id" :class="{ 'selected': selectedFolder?.id === folder.id }"
+                                        :folder="folder" @open="openFolderPanel" @delete="askFolderDelete" />
                                 </ul>
                             </template>
                             <div v-if="selectedFolder" class="folder-media-panel mt-4 p-3 border rounded">
@@ -756,15 +748,8 @@ onMounted(async () => {
                                     <div v-if="subFolders.length && !searchQuery.trim()" class="mb-4">
 
                                         <ul class="media-folders-list">
-                                            <li v-for="folder in subFolders" :key="folder.id"
-                                                class="folder-item flex items-center gap-2"
-                                                @click="openFolderPanel(folder)" style="cursor:pointer;">
-                                                <div class="d-flex gap-2 flex-column">
-                                                    <Folder />
-                                                    <span>{{ folder.name }}</span>
-
-                                                </div>
-                                            </li>
+                                            <folder-item v-for="folder in subFolders" :key="folder.id"
+                                                :folder="folder" @open="openFolderPanel" @delete="askFolderDelete" />
                                         </ul>
                                     </div>
 
@@ -989,6 +974,11 @@ onMounted(async () => {
                 @confirmed="onBulkDeleteConfirmed" @cancelled="isBulkDeleteModalVisible = false" />
             <app-delete-modal v-if="isDeleteModal" :selected-url="deleteUrl" @cancelled="cancelled"
                 call-back-emit @confirm-success="refreshCurrentMedia" />
+            <app-delete-modal v-if="folderToDelete" modal-id="folder-delete-modal"
+                :title="`Delete the folder &quot;${folderToDelete.name}&quot;?`"
+                message="Its empty sub-folders are deleted too. A folder that still has files can't be deleted."
+                :selected-url="folderDeleteUrl" call-back-emit @confirm-success="removeDeletedFolder"
+                @cancelled="cancelFolderDelete" />
 
             <div v-if="uploadingFiles.length" class="upload-progress-wrapper">
                 <h6 class="upload-progress-title">Uploading Files</h6>

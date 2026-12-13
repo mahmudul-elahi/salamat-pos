@@ -30,6 +30,7 @@ export const SLIDERS = "/admin/ecommerce/sliders";
 export const SLIDER_STATUS_CHANGE = "/admin/ecommerce/sliders/status-update";
 export const MEDIAS_BULK_DELETE = "/admin/ecommerce/medias/bulk-delete";
 export const MEDIA_FOLDERS = "/admin/ecommerce/folder-create";
+export const MEDIA_FOLDERS_DELETE = "/admin/ecommerce/media-folders";
 export const MEDIA_ALT_TEXT = "/admin/ecommerce/medias/alt-text";
 export const REVIEWS = "/admin/ecommerce/reviews";
 export const SELL_DEVICE_REQUESTS = "/admin/ecommerce/sell-device-requests";

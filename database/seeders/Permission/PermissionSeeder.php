@@ -1442,6 +1442,11 @@ class PermissionSeeder extends Seeder
                 'group_name' => 'medias',
             ],
             [
+                'name' => 'delete_media_folders',
+                'label' => 'Can delete media folders',
+                'group_name' => 'medias',
+            ],
+            [
                 'name' => 'create_media_alt_text',
                 'label' => 'Can create media alt text',
                 'group_name' => 'medias',
