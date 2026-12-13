@@ -270,6 +270,64 @@ class MediaController extends Controller
     }
 
     /**
+     * Renaming never changes a file's URL: files are stored by media id, not by folder name.
+     *
+     * @throws GeneralException
+     */
+    public function folderRename(Request $request, MediaFolder $folder): JsonResponse
+    {
+        if ($folder->id === self::ROOT_FOLDER_ID) {
+            throw new GeneralException('This folder cannot be renamed.');
+        }
+
+        $folder->update($request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]));
+
+        return successResponse('Folder renamed successfully');
+    }
+
+    /**
+     * Move media library files into another folder. Only the folder link changes, so
+     * every place that already uses a file keeps working. Files that belong to other
+     * records (e.g. settings or reviews) also show under All Media, and are left alone.
+     *
+     * @throws GeneralException
+     */
+    public function moveMedia(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'max:500'],
+            'ids.*' => ['integer', 'distinct'],
+            'folder_id' => ['required', 'integer', 'exists:media_folders,id'],
+        ]);
+
+        $movableIds = Media::query()
+            ->where('model_type', (new MediaFolder)->getMorphClass())
+            ->whereIn('id', $validated['ids'])
+            ->pluck('id');
+
+        if ($movableIds->isEmpty()) {
+            throw new GeneralException('These files belong to other records, so they cannot be moved.');
+        }
+
+        Media::query()
+            ->whereIn('id', $movableIds)
+            ->update(['model_id' => $validated['folder_id']]);
+
+        $movedCount = $movableIds->count();
+
+        $skippedCount = count($validated['ids']) - $movedCount;
+        $message = "{$movedCount} file(s) moved successfully.";
+
+        if ($skippedCount > 0) {
+            $message .= " {$skippedCount} file(s) belong to other records and were not moved.";
+        }
+
+        return successResponse($message);
+    }
+
+    /**
      * Delete a folder and its sub-folders. Products, sliders and pages link to
      * uploaded files directly, so a folder that still holds files is kept.
      *

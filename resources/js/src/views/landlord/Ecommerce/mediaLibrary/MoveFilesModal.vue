@@ -1,0 +1,123 @@
+<script setup>
+import { computed, onMounted, ref } from "vue";
+import { Folder, NavArrowRight } from "@iconoir/vue";
+import { useToast } from "vue-toastification";
+import { useSubmitForm } from "@/composable/submit/useSubmitForm.js";
+import Axios from "@/services/axios/index.js";
+import { MEDIA_FOLDER, MEDIAS_MOVE } from "@/services/endpoints/Ecommerce.js";
+
+// Files uploaded outside any folder are stored in the root folder.
+const ROOT_FOLDER_ID = 1;
+
+const props = defineProps({
+    modalId: String,
+    mediaIds: { type: Array, required: true },
+    currentFolder: Object,
+});
+const emit = defineEmits(["moved", "close"]);
+const toast = useToast();
+const { preloader, closeModal, afterSuccess, afterError, afterFinalResponse } = useSubmitForm(props, emit, "no");
+
+const folderPath = ref([]);
+const folders = ref([]);
+const folderFilter = ref("");
+const isLoading = ref(false);
+let latestRequest = 0;
+
+const targetFolder = computed(() => folderPath.value.at(-1) ?? null);
+const isCurrentFolder = computed(() => Boolean(targetFolder.value) && targetFolder.value.id === props.currentFolder?.id);
+const canMove = computed(() => Boolean(targetFolder.value) && !isCurrentFolder.value && !isLoading.value);
+
+const visibleFolders = computed(() => {
+    const filter = folderFilter.value.trim().toLowerCase();
+    return folders.value.filter((folder) => folderLabel(folder).toLowerCase().includes(filter));
+});
+
+const folderLabel = (folder) => (folder.id === ROOT_FOLDER_ID ? "No folder (root)" : folder.name);
+
+/**
+ * Open the last folder of the given path, which also makes it the destination.
+ */
+const openPath = async (path) => {
+    const requestId = ++latestRequest;
+    isLoading.value = true;
+    try {
+        const parentId = path.at(-1)?.id;
+        const { data } = await Axios.get(MEDIA_FOLDER, { params: parentId ? { parent_id: parentId } : {} });
+        if (requestId !== latestRequest) return;
+        folderPath.value = path;
+        folders.value = data;
+        folderFilter.value = "";
+    } catch (error) {
+        if (requestId === latestRequest) toast.error("Failed to load the folders.");
+        console.error(error);
+    } finally {
+        if (requestId === latestRequest) isLoading.value = false;
+    }
+};
+
+const submit = () => {
+    if (!canMove.value || preloader.value) return;
+
+    preloader.value = true;
+    Axios.post(MEDIAS_MOVE, { ids: props.mediaIds, folder_id: targetFolder.value.id })
+        .then((response) => {
+            emit("moved");
+            afterSuccess(response);
+        })
+        .catch(({ response }) => {
+            afterError(response);
+            if (response?.status === 422) toast.error(response.data?.message);
+        })
+        .finally(() => afterFinalResponse());
+};
+
+onMounted(() => openPath([]));
+</script>
+
+<template>
+    <app-modal :modal-id="modalId" :title="`Move ${mediaIds.length} file${mediaIds.length === 1 ? '' : 's'}`"
+        save-button-label="Move here" :preloader="preloader" :save-disabled="!canMove" @submit="submit" @close="closeModal">
+        <template v-slot:body>
+            <div class="move-files">
+                <nav class="breadcrumb mb-3">
+                    <button type="button" class="breadcrumb-item move-files-crumb" :disabled="!targetFolder"
+                        @click="openPath([])">
+                        All folders
+                    </button>
+                    <button v-for="(folder, index) in folderPath" :key="folder.id" type="button"
+                        class="breadcrumb-item move-files-crumb" :disabled="index === folderPath.length - 1"
+                        @click="openPath(folderPath.slice(0, index + 1))">
+                        {{ folderLabel(folder) }}
+                    </button>
+                </nav>
+
+                <input v-if="folders.length > 8" v-model="folderFilter" type="text" class="form-control mb-2"
+                    placeholder="Find a folder" aria-label="Find a folder" autocomplete="off" />
+
+                <ul class="move-files-list" :class="{ 'is-loading': isLoading }">
+                    <li v-for="folder in visibleFolders" :key="folder.id">
+                        <button type="button" class="move-files-folder" @click="openPath([...folderPath, folder])">
+                            <Folder />
+                            <span>{{ folderLabel(folder) }}</span>
+                            <NavArrowRight />
+                        </button>
+                    </li>
+                    <li v-if="!visibleFolders.length" class="move-files-empty">
+                        <template v-if="isLoading">Loading...</template>
+                        <template v-else-if="folderFilter.trim()">No folders found.</template>
+                        <template v-else>No more folders inside this one.</template>
+                    </li>
+                </ul>
+
+                <p class="move-files-target mb-0">
+                    <template v-if="isCurrentFolder">The files are already in this folder.</template>
+                    <template v-else-if="targetFolder">
+                        Move to <strong>{{ folderPath.map(folderLabel).join(" / ") }}</strong>
+                    </template>
+                    <template v-else>Open the folder you want to move to.</template>
+                </p>
+            </div>
+        </template>
+    </app-modal>
+</template>

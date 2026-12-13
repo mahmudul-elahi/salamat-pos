@@ -1442,6 +1442,16 @@ class PermissionSeeder extends Seeder
                 'group_name' => 'medias',
             ],
             [
+                'name' => 'update_media_folders',
+                'label' => 'Can rename media folders',
+                'group_name' => 'medias',
+            ],
+            [
+                'name' => 'move_medias',
+                'label' => 'Can move media files between folders',
+                'group_name' => 'medias',
+            ],
+            [
                 'name' => 'delete_media_folders',
                 'label' => 'Can delete media folders',
                 'group_name' => 'medias',

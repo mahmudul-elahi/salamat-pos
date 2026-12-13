@@ -23,8 +23,14 @@ Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission'], funct
     $router->post('medias/bulk-delete', [MediaController::class, 'bulkDelete'])
         ->name('delete_medias.bulk');
 
+    $router->post('medias/move', [MediaController::class, 'moveMedia'])
+        ->name('medias.move');
+
     $router->post('folder-create', [MediaController::class, 'folderCreate'])
         ->name('media_folders.create');
+
+    $router->patch('media-folders/{folder}', [MediaController::class, 'folderRename'])
+        ->name('media_folders.update');
 
     $router->delete('media-folders/{folder}', [MediaController::class, 'folderDelete'])
         ->name('media_folders.delete');

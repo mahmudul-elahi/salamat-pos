@@ -26,6 +26,10 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
+    saveDisabled: {
+        type: Boolean,
+        default: false
+    },
     saveButtonLabel: {
         type: String,
     },
@@ -202,7 +206,7 @@ onBeforeUnmount(() => {
                         <button v-if="permission" type="submit"
                             class="btn btn-primary d-flex align-items-center gap-2"
                             @click.prevent="submit"
-                            :disabled="preloader">
+                            :disabled="preloader || saveDisabled">
                             <app-button-loader v-if="preloader" />
                             <CheckCircle />
                             {{ finalSaveButtonLabel }}

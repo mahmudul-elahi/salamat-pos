@@ -5,13 +5,16 @@ import Axios from "@/services/axios/index.js";
 import { MEDIAS, MEDIAS_BULK_DELETE } from "@/services/endpoints/Ecommerce.js";
 import { useOpenModal } from "@/composable/modal/useOpenModal.js";
 import { useDeleteModal } from "@/composable/modal/useDeleteModal.js";
-import { useFolderDelete } from "@/composable/ecommerce/useFolderDelete.js";
+import { useFolderActions } from "@/composable/ecommerce/useFolderActions.js";
 import MediaInfoModal from "@/views/landlord/Ecommerce/mediaLibrary/MediaInfoModal.vue";
 import ImageAltModal from "@/views/landlord/Ecommerce/mediaLibrary/ImageAltModal.vue";
 import FolderCreateModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderCreateModal.vue";
 import FolderItem from "@/views/landlord/Ecommerce/mediaLibrary/FolderItem.vue";
+import FolderRenameModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderRenameModal.vue";
+import MediaItemMenu from "@/views/landlord/Ecommerce/mediaLibrary/MediaItemMenu.vue";
+import MoveFilesModal from "@/views/landlord/Ecommerce/mediaLibrary/MoveFilesModal.vue";
 import BulkDeleteModal from "@/views/landlord/Ecommerce/mediaLibrary/BulkDeleteModal.vue";
-import { MoreVert, Xmark, Search } from '@iconoir/vue';
+import { Xmark, Search } from '@iconoir/vue';
 import usePermission from "@/composable/permission/usePermission.js";
 import { useToast } from "vue-toastification";
 
@@ -31,6 +34,7 @@ const selectedFolderMediaIds = ref(new Set());
 const folderFormData = ref({ images: [] });
 const isBulkDeleteModalVisible = ref(false);
 const bulkDeleteIds = ref([]);
+const fileIdsToMove = ref([]);
 
 // ✅ Search
 const searchQuery = ref('');
@@ -492,8 +496,10 @@ const folderBreadcrumbs = computed(() => {
     return trail;
 });
 
-const { folderToDelete, folderDeleteUrl, askFolderDelete, cancelFolderDelete, removeDeletedFolder } =
-    useFolderDelete({ mediaFolders, folderMap, selectedFolder, folderBreadcrumbs });
+const {
+    folderToRename, askFolderRename, cancelFolderRename, applyFolderName,
+    folderToDelete, folderDeleteUrl, askFolderDelete, cancelFolderDelete, removeDeletedFolder,
+} = useFolderActions({ mediaFolders, folderMap, selectedFolder, folderBreadcrumbs });
 
 const goBack = () => {
     if (!selectedFolder.value) return;
@@ -663,7 +669,8 @@ onMounted(async () => {
                         <h6 class="text-muted mb-2">Folders matching "{{ searchQuery }}"</h6>
                         <ul class="media-folders-list">
                             <folder-item v-for="folder in filteredFolders" :key="folder.id"
-                                :folder="folder" @open="openFolderPanel" @delete="askFolderDelete" />
+                                :folder="folder" @open="openFolderPanel" @rename="askFolderRename"
+                                @delete="askFolderDelete" />
                         </ul>
                     </div>
                     <p v-else-if="!mediaList.length && !folderMediaList.length" class="text-muted">
@@ -677,7 +684,8 @@ onMounted(async () => {
                         <h5>Folders</h5>
                         <ul class="media-folders-list">
                             <folder-item v-for="folder in rootFolders" :key="folder.id" :class="{ 'selected': selectedFolder?.id === folder.id }"
-                                :folder="folder" @open="openFolderPanel" @delete="askFolderDelete" />
+                                :folder="folder" @open="openFolderPanel" @rename="askFolderRename"
+                                @delete="askFolderDelete" />
                         </ul>
                     </template>
 
@@ -688,7 +696,8 @@ onMounted(async () => {
                             <div v-if="subFolders.length && !searchQuery.trim()" class="mb-4">
                                 <ul class="media-folders-list">
                                     <folder-item v-for="folder in subFolders" :key="folder.id"
-                                        :folder="folder" @open="openFolderPanel" @delete="askFolderDelete" />
+                                        :folder="folder" @open="openFolderPanel" @rename="askFolderRename"
+                                        @delete="askFolderDelete" />
                                 </ul>
                             </div>
 
@@ -714,6 +723,10 @@ onMounted(async () => {
 
                         <!-- Bulk delete selected inside folder -->
                         <div v-if="selectedFolderMediaIds.size" class="bulk-actions mb-3">
+                            <button v-if="canAccess('move_medias')" class="btn btn-primary me-2"
+                                @click="fileIdsToMove = [...selectedFolderMediaIds]">
+                                Move Selected ({{ selectedFolderMediaIds.size }})
+                            </button>
                             <button class="btn btn-danger" @click="showBulkDeleteModal([...selectedFolderMediaIds])">
                                 Delete Selected ({{ selectedFolderMediaIds.size }})
                             </button>
@@ -727,29 +740,8 @@ onMounted(async () => {
                                         @change="toggleSelectFolderMedia(media.id, $event.target.checked)"
                                         :checked="selectedFolderMediaIds.has(media.id)" />
                                 </div>
-                                <div class="dropdown image-dropdown">
-                                    <button class="btn btn-light" type="button" :id="`folderDropdown-${media.id}`"
-                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                        <MoreVert />
-                                    </button>
-                                    <ul class="dropdown-menu" :aria-labelledby="`folderDropdown-${media.id}`">
-                                        <li>
-                                            <button class="dropdown-item" v-if="canAccess('view_medias')"
-                                                @click="viewImageInfo(media)">View</button>
-                                        </li>
-                                        <li>
-                                            <button class="dropdown-item" v-if="canAccess('create_media_alt_text')"
-                                                @click="altTextCreate(media)">Alt Text</button>
-                                        </li>
-                                        <li>
-                                            <button class="dropdown-item" @click="copyUrl(media.url)">Copy URL</button>
-                                        </li>
-                                        <li>
-                                            <button class="dropdown-item text-danger" v-if="canAccess('delete_medias')"
-                                                @click="deleteMedia(media.id)">Delete</button>
-                                        </li>
-                                    </ul>
-                                </div>
+                                <media-item-menu :media="media" @view="viewImageInfo" @alt-text="altTextCreate" @copy-url="copyUrl"
+                                    @move="fileIdsToMove = [$event]" @delete="deleteMedia" />
                                 <div class="image-card">
                                     <a v-if="media.mime_type?.includes('image')" :href="media.url" target="_blank">
                                         <img :src="media.url" alt="media" />
@@ -776,6 +768,10 @@ onMounted(async () => {
 
                 <!-- ── Root / search: bulk delete selected ── -->
                 <div v-if="selectedMediaIds.size" class="bulk-actions mb-3">
+                    <button v-if="canAccess('move_medias')" class="btn btn-primary me-2"
+                        @click="fileIdsToMove = [...selectedMediaIds]">
+                        Move Selected ({{ selectedMediaIds.size }})
+                    </button>
                     <button class="btn btn-danger" @click="showBulkDeleteModal([...selectedMediaIds])">
                         Delete Selected ({{ selectedMediaIds.size }})
                     </button>
@@ -790,29 +786,8 @@ onMounted(async () => {
                                     @change="toggleSelectMedia(media.id, $event.target.checked)"
                                     :checked="selectedMediaIds.has(media.id)" />
                             </div>
-                            <div class="dropdown image-dropdown">
-                                <button class="btn btn-light" type="button" :id="`dropdownMenu-${media.id}`"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <MoreVert />
-                                </button>
-                                <ul class="dropdown-menu" :aria-labelledby="`dropdownMenu-${media.id}`">
-                                    <li>
-                                        <button class="dropdown-item" v-if="canAccess('view_medias')"
-                                            @click="viewImageInfo(media)">View</button>
-                                    </li>
-                                    <li>
-                                        <button class="dropdown-item" v-if="canAccess('create_media_alt_text')"
-                                            @click="altTextCreate(media)">Alt Text</button>
-                                    </li>
-                                    <li>
-                                        <button class="dropdown-item" @click="copyUrl(media.url)">Copy URL</button>
-                                    </li>
-                                    <li>
-                                        <button class="dropdown-item text-danger" v-if="canAccess('delete_medias')"
-                                            @click="deleteMedia(media.id)">Delete</button>
-                                    </li>
-                                </ul>
-                            </div>
+                            <media-item-menu :media="media" @view="viewImageInfo" @alt-text="altTextCreate" @copy-url="copyUrl"
+                                @move="fileIdsToMove = [$event]" @delete="deleteMedia" />
                             <div class="image-card">
                                 <a v-if="media.mime_type.includes('image')" :href="media.url" target="_blank">
                                     <img :src="media.url" alt="media" />
@@ -852,6 +827,10 @@ onMounted(async () => {
         @cancelled="isBulkDeleteModalVisible = false" />
     <app-delete-modal v-if="isDeleteModal" :selected-url="deleteUrl" @cancelled="cancelled"
         call-back-emit @confirm-success="refreshCurrentMedia" />
+    <move-files-modal v-if="fileIdsToMove.length" modal-id="move-files-modal" :media-ids="fileIdsToMove"
+        :current-folder="selectedFolder" @moved="refreshCurrentMedia" @close="fileIdsToMove = []" />
+    <folder-rename-modal v-if="folderToRename" modal-id="folder-rename-modal" :folder="folderToRename"
+        @renamed="applyFolderName" @close="cancelFolderRename" />
     <app-delete-modal v-if="folderToDelete" modal-id="folder-delete-modal"
         :title="`Delete the folder &quot;${folderToDelete.name}&quot;?`"
         message="Its empty sub-folders are deleted too. A folder that still has files can't be deleted."
