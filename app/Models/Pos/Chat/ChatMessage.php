@@ -14,6 +14,7 @@ class ChatMessage extends BaseModel
     #[\Override]
     protected $fillable = [
         'conversation_id',
+        'reply_to_message_id',
         'direction',
         'external_message_id',
         'type',
@@ -40,13 +41,27 @@ class ChatMessage extends BaseModel
         'read_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<ChatConversation, $this>
+     */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(ChatConversation::class, 'conversation_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_user_id');
+    }
+
+    /**
+     * @return BelongsTo<self, $this>
+     */
+    public function replyTo(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reply_to_message_id');
     }
 }

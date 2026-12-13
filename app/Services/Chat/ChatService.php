@@ -2,60 +2,52 @@
 
 namespace App\Services\Chat;
 
-use App\Events\Chat\ChatConversationAssigned;
+use App\Events\Chat\ChatConversationUpdated;
 use App\Events\Chat\ChatMessageReceived;
-use App\Events\Chat\ChatMessageStatusUpdated;
+use App\Events\Chat\ChatMessageUpdated;
 use App\Exceptions\GeneralException;
-use App\Jobs\Instagram\SendInstagramMessageJob;
-use App\Jobs\Messenger\SendMessengerMessageJob;
-use App\Jobs\WhatsApp\FetchWhatsAppInboundMediaJob;
-use App\Jobs\WhatsApp\SendWhatsAppMessageJob;
+use App\Jobs\Chat\FetchCustomerProfileJob;
+use App\Jobs\Chat\FetchInboundMediaJob;
+use App\Jobs\Chat\SendChatMessageJob;
 use App\Models\Pos\Chat\ChatConversation;
 use App\Models\Pos\Chat\ChatConversationAssignment as AssignmentLog;
 use App\Models\Pos\Chat\ChatMessage;
 use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class ChatService
 {
-    public function findOrCreateConversation(string $channel, string $externalId, ?string $profileName = null, ?string $profilePictureUrl = null): ChatConversation
-    {
-        $externalId = $channel === 'whatsapp' ? $this->normalizePhone($externalId) : $externalId;
-
-        $conversation = ChatConversation::query()
-            ->where('channel', $channel)
-            ->where('external_id', $externalId)
-            ->first();
-
-        if ($conversation) {
-            if ($profileName && $conversation->profile_name !== $profileName) {
-                $conversation->update(['profile_name' => $profileName]);
-            }
-
-            if ($profilePictureUrl && ! $conversation->contact?->profile_picture) {
-                $conversation->contact?->update(['profile_picture' => $profilePictureUrl]);
-            }
-
-            return $conversation;
-        }
-
-        // A new conversation never auto-populates contact_id, on any
-        // channel - not even a WhatsApp number that already matches an
-        // existing Contact. It stays contact-less until an agent explicitly
-        // attaches/creates one from the chat panel (see attachContact()
-        // below) - inbound messages alone shouldn't populate the
-        // People/Customers list.
-        return ChatConversation::query()->create([
-            'channel' => $channel,
-            'contact_id' => null,
-            'external_id' => $externalId,
-            'profile_name' => $profileName,
-            'status' => 'open',
-        ]);
-    }
+    private const array STORED_MEDIA_TYPES = ['image', 'video', 'audio', 'document', 'sticker'];
 
     /**
-     * @throws GeneralException
+     * A later report never turns a message back, such as "delivered" arriving after "read".
+     *
+     * @var array<string, int>
      */
+    private const array STATUS_ORDER = ['queued' => 0, 'sent' => 1, 'failed' => 1, 'delivered' => 2, 'read' => 3];
+
+    public function findOrCreateConversation(string $channel, string $externalId, ?string $profileName = null): ChatConversation
+    {
+        // Contacts are only linked by an agent (see attachContact), so that inbound
+        // messages alone never fill the customer list.
+        $conversation = ChatConversation::query()->firstOrCreate(
+            ['external_id' => $channel === 'whatsapp' ? $this->normalizePhone($externalId) : $externalId],
+            ['channel' => $channel, 'profile_name' => $profileName, 'status' => 'open', 'unread_count' => 0],
+        );
+
+        if ($profileName && $conversation->profile_name !== $profileName) {
+            $conversation->update(['profile_name' => $profileName]);
+        }
+
+        if (! $profileName && $this->needsCustomerName($conversation)) {
+            FetchCustomerProfileJob::dispatch($conversation->id)->afterCommit();
+        }
+
+        return $conversation;
+    }
+
     /**
      * @throws GeneralException
      */
@@ -68,44 +60,86 @@ class ChatService
         return $conversation->fresh('contact');
     }
 
-    public function storeInboundMessage(ChatConversation $conversation, array $payload): ChatMessage
+    /**
+     * @param  array{id: ?string, type: string, body?: ?string, media_id?: ?string, media_url?: ?string, reply_to?: ?string, raw?: array<string, mixed>}  $payload
+     */
+    public function storeInboundMessage(ChatConversation $conversation, array $payload): ?ChatMessage
     {
-        $type = $payload['type'] ?? 'text';
+        return DB::transaction(function () use ($conversation, $payload): ?ChatMessage {
+            $conversation = ChatConversation::query()->lockForUpdate()->findOrFail($conversation->id);
 
-        $message = ChatMessage::query()->create([
-            'conversation_id' => $conversation->id,
-            'direction' => 'inbound',
-            'external_message_id' => $payload['id'] ?? null,
-            'type' => $type,
-            'body' => $payload['text']['body'] ?? $payload['button']['text'] ?? $payload['interactive']['button_reply']['title'] ?? null,
-            'media_id' => $payload[$type]['id'] ?? null,
-            // WhatsApp only ever gives a media *id* (fetched later by
-            // FetchWhatsAppInboundMediaJob); Messenger/Instagram attachments
-            // arrive with a directly-usable public URL already, no fetch needed.
-            'media_url' => $payload['media_url'] ?? null,
-            'status' => 'received',
-            'raw_payload' => $payload,
-        ]);
+            // Meta sends the same message again whenever our answer was slow.
+            if ($this->isStored($payload['id'])) {
+                return null;
+            }
 
-        $conversation->update([
-            'status' => $conversation->status === 'closed' ? 'open' : $conversation->status,
-            'last_message_at' => now(),
-            'last_customer_message_at' => now(),
-            'unread_count' => $conversation->unread_count + 1,
-        ]);
+            $message = $this->createMessage($conversation, $payload, ['direction' => 'inbound', 'status' => 'received']);
 
-        if ($conversation->channel === 'whatsapp'
-            && in_array($type, ['image', 'video', 'audio', 'document', 'sticker'], true)
-            && $message->media_id) {
-            FetchWhatsAppInboundMediaJob::dispatch($message->id)->onQueue('meta-message');
-        }
+            $conversation->update([
+                'status' => $conversation->status === 'closed' ? 'open' : $conversation->status,
+                'last_message_at' => now(),
+                'last_customer_message_at' => now(),
+                'unread_count' => $conversation->unread_count + 1,
+            ]);
 
-        ChatMessageReceived::dispatch($message->fresh());
+            if (in_array($message->type, self::STORED_MEDIA_TYPES, true) && ($message->media_id || $message->media_url)) {
+                FetchInboundMediaJob::dispatch($message->id)->afterCommit();
+            }
 
-        return $message;
+            ChatMessageReceived::dispatch($message);
+
+            return $message;
+        });
     }
 
-    public function updateMessageStatus(string $externalMessageId, string $status, ?array $errors = null): void
+    /**
+     * Stores a reply that was written outside this inbox, such as in the Messenger app.
+     * Meta reports our own replies the same way, so those are recognised and not added twice.
+     *
+     * @param  array{id: ?string, type: string, body?: ?string, media_id?: ?string, media_url?: ?string, reply_to?: ?string, raw?: array<string, mixed>}  $payload
+     */
+    public function storeEchoedReply(ChatConversation $conversation, array $payload): void
+    {
+        DB::transaction(function () use ($conversation, $payload): void {
+            $conversation = ChatConversation::query()->lockForUpdate()->findOrFail($conversation->id);
+
+            if ($this->isStored($payload['id'])) {
+                return;
+            }
+
+            $ownReply = $conversation->messages()
+                ->where('direction', 'outbound')
+                ->whereNull('external_message_id')
+                ->where('type', $payload['type'])
+                ->when($payload['type'] === 'text', fn ($query) => $query->where('body', $payload['body'] ?? null))
+                ->where('status', 'queued')
+                ->where('updated_at', '>=', now()->subMinutes(5))
+                ->oldest('id')
+                ->first();
+
+            if ($ownReply) {
+                $ownReply->update(['external_message_id' => $payload['id'], 'status' => 'sent', 'sent_at' => now()]);
+                ChatMessageUpdated::dispatch($ownReply);
+
+                return;
+            }
+
+            $message = $this->createMessage($conversation, $payload, [
+                'direction' => 'outbound',
+                'status' => 'sent',
+                'sent_at' => now(),
+            ]);
+
+            $conversation->update(['last_message_at' => now(), 'unread_count' => 0]);
+
+            ChatMessageReceived::dispatch($message);
+        });
+    }
+
+    /**
+     * The customer took the message back, so its content may no longer be shown.
+     */
+    public function removeContent(string $externalMessageId): void
     {
         $message = ChatMessage::query()->where('external_message_id', $externalMessageId)->first();
 
@@ -113,20 +147,34 @@ class ChatService
             return;
         }
 
-        $timestampColumn = match ($status) {
-            'delivered' => 'delivered_at',
-            'read' => 'read_at',
-            default => null,
-        };
+        $message->update(['type' => 'deleted', 'body' => null, 'media_id' => null, 'media_url' => null, 'raw_payload' => null]);
 
-        $message->update([
-            'status' => $status,
-            'error_code' => $errors[0]['code'] ?? $message->error_code,
-            'error_message' => $errors[0]['message'] ?? $message->error_message,
-            ...($timestampColumn ? [$timestampColumn => now()] : []),
-        ]);
+        ChatMessageUpdated::dispatch($message);
+    }
 
-        ChatMessageStatusUpdated::dispatch($message->fresh());
+    /**
+     * @param  array<int, array<string, mixed>>|null  $errors
+     */
+    public function updateMessageStatus(string $externalMessageId, string $status, ?array $errors = null): void
+    {
+        $message = ChatMessage::query()
+            ->where('external_message_id', $externalMessageId)
+            ->where('direction', 'outbound')
+            ->first();
+
+        if ($message) {
+            $this->applyStatus($message, $status, $errors);
+        }
+    }
+
+    public function markRepliesAsReadUntil(ChatConversation $conversation, Carbon $readAt): void
+    {
+        $conversation->messages()
+            ->where('direction', 'outbound')
+            ->whereIn('status', ['sent', 'delivered'])
+            ->where('sent_at', '<=', $readAt)
+            ->get()
+            ->each(fn (ChatMessage $message) => $this->applyStatus($message, 'read'));
     }
 
     /**
@@ -150,54 +198,83 @@ class ChatService
     }
 
     /**
+     * An agent who answers an unassigned conversation takes it over.
+     *
+     * @param  array<string, mixed>  $data
+     *
      * @throws GeneralException
      */
     public function sendMessage(ChatConversation $conversation, User $agent, array $data): ChatMessage
     {
-        $this->authorizeReply($conversation, $agent);
+        return DB::transaction(function () use ($conversation, $agent, $data): ChatMessage {
+            $conversation->refresh();
 
-        $type = $data['type'] ?? 'text';
+            if ($conversation->assigned_agent_id === null && ! $agent->isAppAdmin() && $agent->can('claim_chat_conversations')) {
+                $this->claim($conversation, $agent);
+            }
 
-        if ($type !== 'template' && ! $this->isWithinSessionWindow($conversation)) {
-            throw new GeneralException(
-                $conversation->channel === 'whatsapp'
-                    ? 'The 24-hour customer service window is closed. Send a template message to reopen this conversation.'
-                    : 'The 24-hour messaging window is closed. The customer needs to message you again before you can reply.',
-                422
-            );
+            $this->authorizeReply($conversation, $agent);
+
+            $type = $data['type'] ?? 'text';
+
+            if ($type !== 'template') {
+                $this->ensureSessionWindowIsOpen($conversation);
+            }
+
+            $message = $conversation->messages()->create([
+                'reply_to_message_id' => $data['reply_to_message_id'] ?? null,
+                'direction' => 'outbound',
+                'type' => $type,
+                'body' => $data['body'] ?? null,
+                'template_name' => $data['template_name'] ?? null,
+                'media_url' => $data['media_url'] ?? null,
+                'media_mime_type' => $data['media_mime_type'] ?? null,
+                'status' => 'queued',
+                'sender_user_id' => $agent->id,
+                'raw_payload' => $type === 'template' ? [
+                    'language_code' => $data['language_code'] ?? 'en_US',
+                    'body_params' => $data['body_params'] ?? [],
+                ] : null,
+            ]);
+
+            $conversation->update(['last_message_at' => now(), 'unread_count' => 0]);
+
+            SendChatMessageJob::dispatch($message->id)->afterCommit();
+            ChatMessageReceived::dispatch($message);
+
+            return $message->load(['sender:id,name', 'replyTo:id,direction,type,body']);
+        });
+    }
+
+    /**
+     * @throws GeneralException
+     */
+    public function retryMessage(ChatMessage $message, User $agent): ChatMessage
+    {
+        $this->authorizeReply($message->conversation, $agent);
+
+        if ($message->type !== 'template') {
+            $this->ensureSessionWindowIsOpen($message->conversation);
         }
 
-        $message = ChatMessage::query()->create([
-            'conversation_id' => $conversation->id,
-            'direction' => 'outbound',
-            'type' => $type,
-            'body' => $data['body'] ?? null,
-            'template_name' => $data['template_name'] ?? null,
-            'media_url' => $data['media_url'] ?? null,
-            'media_mime_type' => $data['media_mime_type'] ?? null,
-            'status' => 'queued',
-            'sender_user_id' => $agent->id,
-            'raw_payload' => $type === 'template' ? [
-                'language_code' => $data['language_code'] ?? 'en_US',
-                'body_params' => $data['body_params'] ?? [],
-            ] : null,
-        ]);
+        $isRetried = ChatMessage::query()
+            ->whereKey($message->id)
+            ->where('direction', 'outbound')
+            ->where('status', 'failed')
+            ->update(['status' => 'queued', 'error_code' => null, 'error_message' => null]);
 
-        $conversation->update([
-            'last_message_at' => now(),
-            'unread_count' => 0,
-        ]);
+        if (! $isRetried) {
+            throw new GeneralException('Only a message that failed can be sent again', 422);
+        }
 
-        // Named queue (not 'default') so a dedicated Supervisor worker can
-        // target outbound chat sends specifically, same convention as the
-        // report-generation jobs' 'report-generate' queue.
-        match ($conversation->channel) {
-            'messenger' => SendMessengerMessageJob::dispatch($message->id)->onQueue('meta-message'),
-            'instagram' => SendInstagramMessageJob::dispatch($message->id)->onQueue('meta-message'),
-            default => SendWhatsAppMessageJob::dispatch($message->id)->onQueue('meta-message'),
-        };
+        SendChatMessageJob::dispatch($message->id);
 
-        return $message;
+        return $message->refresh()->load(['sender:id,name', 'replyTo:id,direction,type,body'])->unsetRelation('conversation');
+    }
+
+    public function markAsRead(ChatConversation $conversation): void
+    {
+        $conversation->update(['unread_count' => 0]);
     }
 
     /**
@@ -205,17 +282,22 @@ class ChatService
      */
     public function claim(ChatConversation $conversation, User $agent): ChatConversation
     {
-        if ($conversation->assigned_agent_id !== null && $conversation->assigned_agent_id !== $agent->id && ! $agent->isAppAdmin()) {
+        $isClaimed = ChatConversation::query()
+            ->whereKey($conversation->id)
+            ->when(! $agent->isAppAdmin(), fn ($query) => $query->where(
+                fn ($query) => $query->whereNull('assigned_agent_id')->orWhere('assigned_agent_id', $agent->id)
+            ))
+            ->update(['assigned_agent_id' => $agent->id, 'updated_at' => now()]);
+
+        if (! $isClaimed) {
             throw new GeneralException('This conversation is already assigned to another agent', 409);
         }
 
-        $conversation->update(['assigned_agent_id' => $agent->id]);
+        $conversation->refresh();
 
         $this->logAssignment($conversation, $agent->id, 'claimed', $agent->id);
 
-        ChatConversationAssigned::dispatch($conversation->fresh());
-
-        return $conversation;
+        return $this->announce($conversation);
     }
 
     /**
@@ -231,9 +313,7 @@ class ChatService
 
         $this->logAssignment($conversation, $agentId, 'assigned', $actor->id);
 
-        ChatConversationAssigned::dispatch($conversation->fresh());
-
-        return $conversation;
+        return $this->announce($conversation);
     }
 
     /**
@@ -249,9 +329,7 @@ class ChatService
 
         $this->logAssignment($conversation, $agentId, 'reassigned', $actor->id);
 
-        ChatConversationAssigned::dispatch($conversation->fresh());
-
-        return $conversation;
+        return $this->announce($conversation);
     }
 
     /**
@@ -265,7 +343,7 @@ class ChatService
 
         $this->logAssignment($conversation, $conversation->assigned_agent_id, 'closed', $actor->id);
 
-        return $conversation;
+        return $this->announce($conversation);
     }
 
     /**
@@ -277,7 +355,7 @@ class ChatService
 
         $this->logAssignment($conversation, $conversation->assigned_agent_id, 'reopened', $actor->id);
 
-        return $conversation;
+        return $this->announce($conversation);
     }
 
     /**
@@ -291,9 +369,7 @@ class ChatService
 
         $conversation->update(['assigned_team_id' => $teamId]);
 
-        ChatConversationAssigned::dispatch($conversation->fresh());
-
-        return $conversation;
+        return $this->announce($conversation);
     }
 
     /**
@@ -318,6 +394,94 @@ class ChatService
         $conversation->labels()->sync($labelIds);
 
         return $conversation;
+    }
+
+    /**
+     * Shows the change to everybody who has the inbox open.
+     */
+    private function announce(ChatConversation $conversation): ChatConversation
+    {
+        $conversation->load(['assignedAgent:id,name', 'assignedTeam:id,name,icon']);
+
+        ChatConversationUpdated::dispatch($conversation);
+
+        return $conversation;
+    }
+
+    /**
+     * @throws GeneralException
+     */
+    private function ensureSessionWindowIsOpen(ChatConversation $conversation): void
+    {
+        if ($this->isWithinSessionWindow($conversation)) {
+            return;
+        }
+
+        throw new GeneralException(
+            $conversation->channel === 'whatsapp'
+                ? 'The 24-hour customer service window is closed. Send a template message to reopen this conversation.'
+                : 'The 24-hour messaging window is closed. The customer needs to message you again before you can reply.',
+            422
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createMessage(ChatConversation $conversation, array $payload, array $attributes): ChatMessage
+    {
+        return $conversation->messages()->create([
+            'external_message_id' => $payload['id'],
+            'reply_to_message_id' => empty($payload['reply_to'])
+                ? null
+                : $conversation->messages()->where('external_message_id', $payload['reply_to'])->value('id'),
+            'type' => $payload['type'],
+            'body' => $payload['body'] ?? null,
+            'media_id' => $payload['media_id'] ?? null,
+            'media_url' => $payload['media_url'] ?? null,
+            'raw_payload' => $payload['raw'] ?? null,
+            ...$attributes,
+        ]);
+    }
+
+    private function isStored(?string $externalMessageId): bool
+    {
+        return $externalMessageId !== null
+            && ChatMessage::query()->where('external_message_id', $externalMessageId)->exists();
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>|null  $errors
+     */
+    private function applyStatus(ChatMessage $message, string $status, ?array $errors = null): void
+    {
+        if ((self::STATUS_ORDER[$status] ?? -1) < (self::STATUS_ORDER[$message->status] ?? 0)) {
+            return;
+        }
+
+        $message->update([
+            'status' => $status,
+            'error_code' => $errors[0]['code'] ?? $message->error_code,
+            'error_message' => $errors[0]['message'] ?? $errors[0]['title'] ?? $message->error_message,
+            ...match ($status) {
+                'delivered' => ['delivered_at' => now()],
+                'read' => ['read_at' => now()],
+                default => [],
+            },
+        ]);
+
+        ChatMessageUpdated::dispatch($message);
+    }
+
+    /**
+     * Asks at most once a day, because Meta refuses the name for many customers.
+     */
+    private function needsCustomerName(ChatConversation $conversation): bool
+    {
+        $hasName = $conversation->profile_name && ! str_contains($conversation->profile_name, ' User #');
+
+        return ! $hasName && Cache::add("chat-profile-lookup:{$conversation->id}", true, now()->addDay());
     }
 
     private function logAssignment(ChatConversation $conversation, ?int $agentId, string $action, ?int $performedBy): void

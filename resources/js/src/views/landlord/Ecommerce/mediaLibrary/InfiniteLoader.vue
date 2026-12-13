@@ -5,6 +5,7 @@ defineProps({
     hasMore: { type: Boolean, default: false },
     isLoading: { type: Boolean, default: false },
     hasFailed: { type: Boolean, default: false },
+    failedText: { type: String, default: "Could not load the files." },
 });
 const emit = defineEmits(["load"]);
 
@@ -19,7 +20,7 @@ const observerOptions = { rootMargin: "400px" };
             Loading...
         </template>
         <template v-else-if="hasFailed">
-            Could not load the files.
+            {{ failedText }}
             <button type="button" class="btn btn-primary" @click="emit('load')">Try again</button>
         </template>
         <!-- Mounted again after every page, so it also fires when the list doesn't fill the screen yet. -->

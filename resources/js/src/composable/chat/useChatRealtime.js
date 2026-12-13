@@ -1,65 +1,43 @@
+import {onBeforeUnmount, onMounted} from "vue";
 import {getEcho} from "@/plugins/echo.js";
 import {useChatStore} from "@/stores/chat/chat.js";
 
-let inboxChannel = null;
-let conversationChannel = null;
-let subscribedConversationId = null;
-
+/** Keeps the inbox live while the page is open. */
 export function useChatRealtime() {
     const store = useChatStore();
+    let connection = null;
 
-    function subscribeToInbox() {
-        if (inboxChannel) {
-            return;
-        }
+    let wasConnected = false;
 
-        inboxChannel = getEcho()
-            .private("chat-inbox")
-            .listen(".message.received", (payload) => store.applyIncomingMessage(payload))
-            .listen(".conversation.assigned", (payload) => store.applyAssignmentChange(payload));
-    }
+    const onStateChange = ({current}) => {
+        if (current !== "connected") return;
 
-    function subscribeToConversation(conversationId) {
-        if (subscribedConversationId === conversationId) {
-            return;
-        }
-
-        unsubscribeFromConversation();
-
-        conversationChannel = getEcho()
-            .private(`chat-conversation.${conversationId}`)
-            .listen(".message.received", (payload) => store.applyIncomingMessage(payload))
-            .listen(".message.status-updated", (payload) => {
-                const message = store.messages.find((m) => m.id === payload.message_id);
-                if (message) {
-                    message.status = payload.status;
-                    message.error_message = payload.error_message;
-                }
-            })
-            .listen(".conversation.assigned", (payload) => store.applyAssignmentChange(payload));
-
-        subscribedConversationId = conversationId;
-    }
-
-    function unsubscribeFromConversation() {
-        if (subscribedConversationId) {
-            getEcho().leave(`chat-conversation.${subscribedConversationId}`);
-            conversationChannel = null;
-            subscribedConversationId = null;
-        }
-    }
-
-    function unsubscribeFromInbox() {
-        if (inboxChannel) {
-            getEcho().leave("chat-inbox");
-            inboxChannel = null;
-        }
-    }
-
-    return {
-        subscribeToInbox,
-        subscribeToConversation,
-        unsubscribeFromConversation,
-        unsubscribeFromInbox,
+        // Messages may have arrived while the connection was gone.
+        if (wasConnected) store.refresh();
+        wasConnected = true;
     };
+
+    const onVisibilityChange = () => {
+        if (document.visibilityState === "visible") store.markActiveAsRead();
+    };
+
+    onMounted(() => {
+        const echo = getEcho();
+
+        echo.private("chat-inbox")
+            .listen(".message.received", store.applyIncomingMessage)
+            .listen(".message.updated", store.updateMessage)
+            .listen(".conversation.updated", store.updateConversation);
+
+        connection = echo.connector.pusher.connection;
+        wasConnected = connection.state === "connected";
+        connection.bind("state_change", onStateChange);
+        document.addEventListener("visibilitychange", onVisibilityChange);
+    });
+
+    onBeforeUnmount(() => {
+        getEcho().leave("chat-inbox");
+        connection?.unbind("state_change", onStateChange);
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+    });
 }

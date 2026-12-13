@@ -23,11 +23,11 @@ function selectEmoji(emoji) {
 
 <template>
     <div class="emoji-picker position-relative">
-        <button type="button" class="btn btn-sm btn-icon" title="Emoji" @click="isOpen = !isOpen">
+        <button type="button" class="emoji-toggle" title="Emoji" aria-label="Emoji" :aria-expanded="isOpen" @click="isOpen = !isOpen">
             <EmojiSatisfied width="20" height="20" />
         </button>
 
-        <div v-if="isOpen" class="emoji-popover shadow rounded p-2 bg-white">
+        <div v-if="isOpen" class="emoji-popover shadow rounded p-2">
             <button
                 v-for="emoji in emojis"
                 :key="emoji"
@@ -42,7 +42,24 @@ function selectEmoji(emoji) {
 </template>
 
 <style scoped lang="scss">
+.emoji-toggle {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--font-color);
+
+    &:hover {
+        background: var(--dashboard-bg);
+    }
+}
+
 .emoji-popover {
+    background: var(--white);
     position: absolute;
     bottom: 100%;
     left: 0;

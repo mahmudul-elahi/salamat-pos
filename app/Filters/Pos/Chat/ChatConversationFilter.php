@@ -13,7 +13,8 @@ class ChatConversationFilter extends BaseFilter
                 $q->where('external_id', 'like', "%{$search}%")
                     ->orWhere('profile_name', 'like', "%{$search}%")
                     ->orWhereHas('contact', function ($contactQuery) use ($search) {
-                        $contactQuery->where('name', 'like', "%{$search}%");
+                        $contactQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
                     });
             });
         });
@@ -35,6 +36,15 @@ class ChatConversationFilter extends BaseFilter
         }
 
         $this->builder->where('status', $status);
+    }
+
+    public function unread($value = null): void
+    {
+        if (! filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
+            return;
+        }
+
+        $this->builder->where('unread_count', '>', 0);
     }
 
     public function unassigned($value = null): void

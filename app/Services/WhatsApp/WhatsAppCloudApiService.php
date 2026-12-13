@@ -3,144 +3,69 @@
 namespace App\Services\WhatsApp;
 
 use App\Exceptions\GeneralException;
+use App\Models\Pos\Chat\ChatMessage;
+use App\Services\Chat\ChatChannelClient;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-class WhatsAppCloudApiService
+class WhatsAppCloudApiService implements ChatChannelClient
 {
-    private function baseUrl(): string
+    public function isConfigured(): bool
     {
-        return rtrim(config('services.whatsapp.base_url'), '/').'/'.config('services.whatsapp.graph_api_version');
+        return filled(config('services.whatsapp.access_token')) && filled($this->phoneNumberId());
     }
 
-    private function phoneNumberId(): string
+    public function checkConnection(): void
     {
-        return config('services.whatsapp.phone_number_id');
+        $this->request('get', "/{$this->phoneNumberId()}", ['fields' => 'id'], timeout: 8);
     }
 
-    /**
-     * @throws GeneralException
-     */
-    private function request(string $method, string $uri, array $payload = []): array
+    public function deliver(ChatMessage $message): ?string
     {
-        $response = Http::timeout(20)
-            ->acceptJson()
-            ->withToken(config('services.whatsapp.access_token'))
-            ->{$method}($this->baseUrl().$uri, $payload);
-
-        if (! $response->successful()) {
-            $message = $response->json('error.message') ?? 'WhatsApp Cloud API request failed';
-
-            Log::error('WhatsApp Cloud API error', [
-                'uri' => $uri,
-                'status' => $response->status(),
-                'body' => $response->json(),
-            ]);
-
-            throw new GeneralException($message, 422);
-        }
-
-        return $response->json();
-    }
-
-    /**
-     * @throws GeneralException
-     */
-    public function sendTextMessage(string $to, string $body): array
-    {
-        return $this->request('post', "/{$this->phoneNumberId()}/messages", [
+        $response = $this->request('post', "/{$this->phoneNumberId()}/messages", [
             'messaging_product' => 'whatsapp',
             'recipient_type' => 'individual',
-            'to' => $to,
-            'type' => 'text',
-            'text' => ['preview_url' => false, 'body' => $body],
+            'to' => $message->conversation->external_id,
+            'type' => $message->type,
+            $message->type => match ($message->type) {
+                'template' => $this->templatePayload($message),
+                'image', 'video', 'audio', 'document' => $this->mediaPayload($message),
+                default => ['preview_url' => false, 'body' => $message->body ?? ''],
+            },
+            ...($message->replyTo?->external_message_id
+                ? ['context' => ['message_id' => $message->replyTo->external_message_id]]
+                : []),
         ]);
+
+        return $response['messages'][0]['id'] ?? null;
     }
 
     /**
-     * @throws GeneralException
+     * WhatsApp sends the customer's name along with every message, so there is nothing to look up.
      */
-    public function sendTemplateMessage(string $to, string $templateName, string $languageCode, array $bodyParams = []): array
+    public function fetchCustomerProfile(string $externalId): array
     {
-        $components = [];
-
-        if ($bodyParams !== []) {
-            $components[] = [
-                'type' => 'body',
-                'parameters' => array_map(fn ($param) => ['type' => 'text', 'text' => (string) $param], $bodyParams),
-            ];
-        }
-
-        return $this->request('post', "/{$this->phoneNumberId()}/messages", [
-            'messaging_product' => 'whatsapp',
-            'recipient_type' => 'individual',
-            'to' => $to,
-            'type' => 'template',
-            'template' => [
-                'name' => $templateName,
-                'language' => ['code' => $languageCode],
-                ...($components !== [] ? ['components' => $components] : []),
-            ],
-        ]);
+        return ['name' => null, 'picture' => null];
     }
 
-    /**
-     * @throws GeneralException
-     */
-    public function sendMediaMessage(string $to, string $type, string $mediaUrl, ?string $caption = null): array
+    public function downloadInboundMedia(ChatMessage $message): array
     {
-        $media = ['link' => $mediaUrl];
+        $media = $this->request('get', "/{$message->media_id}");
 
-        if ($caption && $type !== 'audio') {
-            $media['caption'] = $caption;
-        }
-
-        return $this->request('post', "/{$this->phoneNumberId()}/messages", [
-            'messaging_product' => 'whatsapp',
-            'recipient_type' => 'individual',
-            'to' => $to,
-            'type' => $type,
-            $type => $media,
-        ]);
-    }
-
-    /**
-     * @throws GeneralException
-     */
-    public function markMessageAsRead(string $waMessageId): array
-    {
-        return $this->request('post', "/{$this->phoneNumberId()}/messages", [
-            'messaging_product' => 'whatsapp',
-            'status' => 'read',
-            'message_id' => $waMessageId,
-        ]);
-    }
-
-    /**
-     * @throws GeneralException
-     */
-    public function getMediaUrl(string $mediaId): array
-    {
-        return $this->request('get', "/{$mediaId}");
-    }
-
-    /**
-     * @throws GeneralException
-     */
-    public function downloadMedia(string $mediaUrl): string
-    {
         $response = Http::timeout(30)
             ->withToken(config('services.whatsapp.access_token'))
-            ->get($mediaUrl);
+            ->get($media['url']);
 
         if (! $response->successful()) {
             throw new GeneralException('Failed to download WhatsApp media', 422);
         }
 
-        return $response->body();
+        return ['contents' => $response->body(), 'mime_type' => $media['mime_type'] ?? null];
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     *
      * @throws GeneralException
      */
     public function fetchTemplates(): array
@@ -148,5 +73,64 @@ class WhatsAppCloudApiService
         $businessAccountId = config('services.whatsapp.business_account_id');
 
         return $this->request('get', "/{$businessAccountId}/message_templates")['data'] ?? [];
+    }
+
+    private function phoneNumberId(): ?string
+    {
+        return config('services.whatsapp.phone_number_id');
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     *
+     * @throws GeneralException
+     */
+    private function request(string $method, string $uri, array $payload = [], int $timeout = 20): array
+    {
+        $response = Http::timeout($timeout)
+            ->acceptJson()
+            ->withToken(config('services.whatsapp.access_token'))
+            ->{$method}(rtrim(config('services.whatsapp.base_url'), '/').'/'.config('services.whatsapp.graph_api_version').$uri, $payload);
+
+        if (! $response->successful()) {
+            Log::error('WhatsApp Cloud API error', [
+                'uri' => $uri,
+                'status' => $response->status(),
+                'body' => $response->json(),
+            ]);
+
+            throw new GeneralException($response->json('error.message') ?? 'WhatsApp Cloud API request failed', 422);
+        }
+
+        return $response->json() ?? [];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function templatePayload(ChatMessage $message): array
+    {
+        $bodyParams = $message->raw_payload['body_params'] ?? [];
+
+        return [
+            'name' => $message->template_name,
+            'language' => ['code' => $message->raw_payload['language_code'] ?? 'en_US'],
+            ...($bodyParams === [] ? [] : ['components' => [[
+                'type' => 'body',
+                'parameters' => array_map(fn ($param): array => ['type' => 'text', 'text' => (string) $param], $bodyParams),
+            ]]]),
+        ];
+    }
+
+    /**
+     * @return array{link: ?string, caption?: string}
+     */
+    private function mediaPayload(ChatMessage $message): array
+    {
+        return [
+            'link' => $message->media_url,
+            ...($message->body && $message->type !== 'audio' ? ['caption' => $message->body] : []),
+        ];
     }
 }

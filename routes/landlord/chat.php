@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Pos\Chat\ChatChannelController;
 use App\Http\Controllers\Pos\Chat\ChatConversationController;
 use App\Http\Controllers\Pos\Chat\ChatLabelController;
 use App\Http\Controllers\Pos\Chat\ChatMessageController;
@@ -17,6 +18,14 @@ Route::group(['prefix' => 'pos', 'middleware' => 'auth.permission'], function (R
         ->name('chat-messages.index');
     Route::post('chat-conversations/{chat_conversation}/messages', [ChatMessageController::class, 'store'])
         ->name('chat-messages.store');
+
+    // These names decide the permission that is checked: view_chat_conversations,
+    // view_chat_messages and create_chat_messages.
+    Route::get('chat-channels', ChatChannelController::class)->name('chat-conversations.lists');
+    Route::post('chat-conversations/{chat_conversation}/read', [ChatConversationController::class, 'read'])
+        ->name('chat-messages.show');
+    Route::post('chat-messages/{chat_message}/retry', [ChatMessageController::class, 'retry'])
+        ->name('chat-messages.create');
 
     Route::post('chat-conversations/{chat_conversation}/assign', [ChatConversationController::class, 'assign'])
         ->name('chat-conversations.assign');

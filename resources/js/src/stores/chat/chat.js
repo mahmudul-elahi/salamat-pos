@@ -1,10 +1,15 @@
 import {defineStore} from "pinia";
-import {ref} from "vue";
+import {computed, reactive, ref} from "vue";
 import Axios from "@/services/axios/index.js";
+import {useCursorList} from "@/composable/ecommerce/useCursorList.js";
+import {useProfileStore} from "@/stores/profile/profile.js";
 import {
     CHAT_CONVERSATIONS,
     CHAT_CONVERSATION_DETAILS,
     CHAT_CONVERSATION_MESSAGES,
+    CHAT_CONVERSATION_READ,
+    CHAT_MESSAGE_RETRY,
+    CHAT_CHANNELS,
     CHAT_CONVERSATION_ASSIGN,
     CHAT_CONVERSATION_CLAIM,
     CHAT_CONVERSATION_REASSIGN,
@@ -18,117 +23,168 @@ import {
     CHAT_LABELS,
 } from "@/services/endpoints/landlord.js";
 
-export const useChatStore = defineStore("chat", () => {
-    const conversations = ref([]);
-    const pagination = ref({});
-    const activeConversation = ref(null);
-    const messages = ref([]);
-    const messagesPagination = ref({});
-    const filters = ref({});
-    const loadingConversations = ref(false);
-    const loadingMessages = ref(false);
+const EMPTY_PAGE = {data: [], next_cursor: null};
 
-    async function fetchConversations(params = {}) {
-        loadingConversations.value = true;
-        try {
-            const {data} = await Axios.get(CHAT_CONVERSATIONS, {params: {...filters.value, ...params}});
-            conversations.value = data.data;
-            pagination.value = data;
-        } finally {
-            loadingConversations.value = false;
-        }
+export const useChatStore = defineStore("chat", () => {
+    const profileStore = useProfileStore();
+
+    const channels = ref([]);
+    const filters = ref({});
+    const activeConversation = ref(null);
+    const replyingTo = ref(null);
+    const drafts = reactive({});
+
+    const conversationList = reactive(
+        useCursorList(async (cursor) => {
+            const {data} = await Axios.get(CHAT_CONVERSATIONS, {params: {...filters.value, cursor}});
+            return data;
+        })
+    );
+
+    // Newest first, the way the API sends them.
+    const messageList = reactive(
+        useCursorList(async (cursor) => {
+            const {data} = await Axios.get(CHAT_CONVERSATION_MESSAGES(activeConversation.value.id), {params: {cursor}});
+            return data;
+        })
+    );
+
+    const activeChannel = computed(() => channels.value.find((channel) => channel.key === activeConversation.value?.channel));
+
+    async function fetchChannels() {
+        const {data} = await Axios.get(CHAT_CHANNELS);
+        channels.value = data;
+    }
+
+    let channelTimer = null;
+    function refreshChannelsSoon() {
+        clearTimeout(channelTimer);
+        channelTimer = setTimeout(() => fetchChannels().catch(console.error), 1500);
+    }
+
+    function applyFilters(newFilters) {
+        filters.value = newFilters;
+        conversationList.showFirstPage(EMPTY_PAGE);
+        return conversationList.reload();
+    }
+
+    async function openConversation(conversation) {
+        if (activeConversation.value?.id === conversation.id) return;
+
+        activeConversation.value = conversation;
+        replyingTo.value = null;
+        messageList.showFirstPage(EMPTY_PAGE);
+
+        await Promise.all([messageList.reload(), fetchConversationDetails(conversation.id)]);
+        updateConversation({id: conversation.id, unread_count: 0});
+        refreshChannelsSoon();
+    }
+
+    function closeConversation() {
+        activeConversation.value = null;
+        replyingTo.value = null;
     }
 
     async function fetchConversationDetails(conversationId) {
-        const {data} = await Axios.get(CHAT_CONVERSATION_DETAILS(conversationId));
-        applyAssignmentChange(data);
-        return data;
+        try {
+            const {data} = await Axios.get(CHAT_CONVERSATION_DETAILS(conversationId));
+            updateConversation({...data, unread_count: 0});
+        } catch (error) {
+            console.error(error);
+        }
     }
 
-    async function fetchMessages(conversationId, params = {}) {
-        loadingMessages.value = true;
-        try {
-            const {data} = await Axios.get(CHAT_CONVERSATION_MESSAGES(conversationId), {params});
-            messages.value = [...data.data].reverse();
-            messagesPagination.value = data;
-        } finally {
-            loadingMessages.value = false;
-        }
+    /** Catches up after the live connection was lost. */
+    function refresh() {
+        conversationList.reload();
+        if (activeConversation.value) messageList.reload();
+        refreshChannelsSoon();
+    }
+
+    async function markActiveAsRead() {
+        const conversation = activeConversation.value;
+        if (!conversation?.unread_count) return;
+
+        updateConversation({id: conversation.id, unread_count: 0});
+        await Axios.post(CHAT_CONVERSATION_READ(conversation.id)).catch(console.error);
+        refreshChannelsSoon();
     }
 
     async function sendMessage(conversationId, payload) {
         const {data} = await Axios.post(CHAT_CONVERSATION_MESSAGES(conversationId), payload);
-        messages.value.push(data.result);
+        showOwnMessage(data.result);
         return data.result;
     }
 
-    async function sendAttachment(conversationId, file) {
+    async function sendAttachment(conversationId, file, replyToMessageId = null) {
         const formData = new FormData();
         formData.append("attachment", file);
+        if (replyToMessageId) formData.append("reply_to_message_id", replyToMessageId);
 
-        // Must NOT hardcode "multipart/form-data" here - it would omit the
-        // boundary parameter the server needs to parse the body. Setting the
-        // header to undefined removes the axios instance's default
-        // "application/json" so the browser can generate the correct
-        // multipart Content-Type (with boundary) itself.
+        // Without a Content-Type of its own, the browser adds the one with the boundary.
         const {data} = await Axios.post(CHAT_CONVERSATION_MESSAGES(conversationId), formData, {
             headers: {"Content-Type": undefined},
         });
-        messages.value.push(data.result);
+        showOwnMessage(data.result);
         return data.result;
+    }
+
+    async function retryMessage(messageId) {
+        const {data} = await Axios.post(CHAT_MESSAGE_RETRY(messageId));
+        updateMessage(data.result);
     }
 
     async function claim(conversationId) {
         const {data} = await Axios.post(CHAT_CONVERSATION_CLAIM(conversationId));
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
     async function assign(conversationId, agentId) {
         const {data} = await Axios.post(CHAT_CONVERSATION_ASSIGN(conversationId), {agent_id: agentId});
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
     async function reassign(conversationId, agentId) {
         const {data} = await Axios.post(CHAT_CONVERSATION_REASSIGN(conversationId), {agent_id: agentId});
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
     async function close(conversationId) {
         const {data} = await Axios.post(CHAT_CONVERSATION_CLOSE(conversationId));
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
     async function reopen(conversationId) {
         const {data} = await Axios.post(CHAT_CONVERSATION_REOPEN(conversationId));
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
     async function assignTeam(conversationId, teamId) {
         const {data} = await Axios.post(CHAT_CONVERSATION_ASSIGN_TEAM(conversationId), {team_id: teamId});
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
     async function setPriority(conversationId, priority) {
         const {data} = await Axios.patch(CHAT_CONVERSATION_PRIORITY(conversationId), {priority});
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
     async function syncLabels(conversationId, labelIds) {
         const {data} = await Axios.put(CHAT_CONVERSATION_LABELS(conversationId), {label_ids: labelIds});
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
     async function attachContact(conversationId, contactId) {
         const {data} = await Axios.patch(CHAT_CONVERSATION_ATTACH_CONTACT(conversationId), {contact_id: contactId});
-        applyAssignmentChange(data.result);
+        updateConversation(data.result);
         return data.result;
     }
 
@@ -147,52 +203,89 @@ export const useChatStore = defineStore("chat", () => {
         return data.result;
     }
 
-    function setActiveConversation(conversation) {
-        activeConversation.value = conversation;
+    function matchesFilters(conversation) {
+        const {channel, status, unread, unassigned, assigned_to_me: assignedToMe, search} = filters.value;
+
+        return (
+            !search &&
+            (!channel || conversation.channel === channel) &&
+            (!status || conversation.status === status) &&
+            (!unread || conversation.unread_count > 0) &&
+            (!unassigned || !conversation.assigned_agent_id) &&
+            (!assignedToMe || conversation.assigned_agent_id === profileStore.profileData?.id)
+        );
+    }
+
+    /** Adds a message, or updates it when the live connection was faster than the answer. */
+    function showMessage(message) {
+        if (message.conversation_id !== activeConversation.value?.id) return;
+
+        if (messageList.items.some((item) => item.id === message.id)) {
+            updateMessage(message);
+        } else {
+            messageList.items.unshift(message);
+        }
+    }
+
+    function showOwnMessage(message) {
+        const wasUnassigned = !activeConversation.value?.assigned_agent_id;
+
+        showMessage(message);
+        updateConversation({id: message.conversation_id, latest_message: message, last_message_at: message.created_at, unread_count: 0});
+        // The first reply can assign the conversation to the agent.
+        if (wasUnassigned) fetchConversationDetails(message.conversation_id);
+    }
+
+    function updateMessage(message) {
+        const current = messageList.items.find((item) => item.id === message.id);
+        if (current) Object.assign(current, message);
+
+        const conversation = conversationList.items.find((item) => item.latest_message?.id === message.id);
+        if (conversation) Object.assign(conversation.latest_message, message);
+    }
+
+    function updateConversation(changes) {
+        const listed = conversationList.items.find((item) => item.id === changes.id);
+        if (listed) Object.assign(listed, changes);
+
+        if (activeConversation.value?.id === changes.id) {
+            activeConversation.value = {...activeConversation.value, ...changes};
+        }
     }
 
     function applyIncomingMessage({message, conversation}) {
-        const isActive = activeConversation.value?.id === conversation.id;
+        showMessage(message);
 
-        if (isActive && !messages.value.some((m) => m.id === message.id)) {
-            messages.value.push(message);
+        const listed = conversationList.items.find((item) => item.id === conversation.id);
+        const updated = {...listed, ...conversation, latest_message: message};
+
+        updateConversation(updated);
+        if (listed || matchesFilters(updated)) {
+            conversationList.items = [updated, ...conversationList.items.filter((item) => item.id !== conversation.id)];
         }
 
-        const index = conversations.value.findIndex((c) => c.id === conversation.id);
-        const merged = {...(index >= 0 ? conversations.value[index] : {}), ...conversation, unread_count: isActive ? 0 : conversation.unread_count};
-
-        if (index >= 0) {
-            conversations.value.splice(index, 1);
-        }
-        conversations.value.unshift(merged);
-    }
-
-    function applyAssignmentChange(payload) {
-        const index = conversations.value.findIndex((c) => c.id === payload.id || c.id === payload.conversation_id);
-
-        if (index >= 0) {
-            conversations.value[index] = {...conversations.value[index], ...payload};
-        }
-
-        if (activeConversation.value?.id === (payload.id ?? payload.conversation_id)) {
-            activeConversation.value = {...activeConversation.value, ...payload};
-        }
+        if (document.visibilityState === "visible") markActiveAsRead();
+        refreshChannelsSoon();
     }
 
     return {
-        conversations,
-        pagination,
-        activeConversation,
-        messages,
-        messagesPagination,
+        channels,
+        activeChannel,
         filters,
-        loadingConversations,
-        loadingMessages,
-        fetchConversations,
-        fetchConversationDetails,
-        fetchMessages,
+        conversationList,
+        activeConversation,
+        messageList,
+        replyingTo,
+        drafts,
+        fetchChannels,
+        applyFilters,
+        openConversation,
+        closeConversation,
+        refresh,
+        markActiveAsRead,
         sendMessage,
         sendAttachment,
+        retryMessage,
         claim,
         assign,
         reassign,
@@ -205,8 +298,8 @@ export const useChatStore = defineStore("chat", () => {
         fetchTeams,
         fetchLabels,
         createLabel,
-        setActiveConversation,
+        updateMessage,
+        updateConversation,
         applyIncomingMessage,
-        applyAssignmentChange,
     };
 });

@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Pos\Chat;
 use App\Exceptions\GeneralException;
 use App\Http\Controllers\Controller;
 use App\Models\Pos\Chat\ChatConversation;
+use App\Models\Pos\Chat\ChatMessage;
 use App\Services\Chat\ChatService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Throwable;
+use Illuminate\Validation\Rule;
 
 class ChatMessageController extends Controller
 {
@@ -26,13 +27,17 @@ class ChatMessageController extends Controller
 
     /**
      * @throws GeneralException
-     * @throws Throwable
      */
-    public function store(Request $request, ChatConversation $chat_conversation)
+    public function store(Request $request, ChatConversation $chat_conversation): JsonResponse
     {
         $data = $request->validate([
             'type' => ['nullable', 'in:text,template,image,video,audio,document'],
-            'body' => ['nullable', 'string'],
+            'body' => ['nullable', 'string', 'max:4096'],
+            'reply_to_message_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('chat_messages', 'id')->where('conversation_id', $chat_conversation->id),
+            ],
             'template_name' => ['required_if:type,template', 'nullable', 'string'],
             'language_code' => ['nullable', 'string'],
             'body_params' => ['nullable', 'array'],
@@ -45,25 +50,25 @@ class ChatMessageController extends Controller
 
         $data['type'] ??= 'text';
 
-        if ($data['type'] === 'text' && ! $data['body']) {
+        if ($data['type'] === 'text' && blank($data['body'] ?? null)) {
             return errorResponse('A message body is required', null, 422);
         }
 
-        try {
-            DB::beginTransaction();
+        return successResponse(
+            'Message queued for delivery',
+            $this->service->sendMessage($chat_conversation, $request->user(), $data)
+        );
+    }
 
-            $message = $this->service->sendMessage($chat_conversation, $request->user(), $data);
-
-            DB::commit();
-
-            return successResponse('Message queued for delivery', $message);
-        } catch (GeneralException $e) {
-            DB::rollBack();
-            throw $e;
-        } catch (\Exception $e) {
-            DB::rollBack();
-            throw new GeneralException($e->getMessage(), 500, $e);
-        }
+    /**
+     * @throws GeneralException
+     */
+    public function retry(Request $request, ChatMessage $chat_message): JsonResponse
+    {
+        return successResponse(
+            'Message queued for delivery',
+            $this->service->retryMessage($chat_message, $request->user())
+        );
     }
 
     /**

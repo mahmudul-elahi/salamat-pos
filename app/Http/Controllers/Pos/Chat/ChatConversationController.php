@@ -7,6 +7,7 @@ use App\Filters\Pos\Chat\ChatConversationFilter;
 use App\Http\Controllers\Controller;
 use App\Models\Pos\Chat\ChatConversation;
 use App\Services\Chat\ChatService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ChatConversationController extends Controller
@@ -15,8 +16,6 @@ class ChatConversationController extends Controller
 
     public function index()
     {
-        $perPage = request('per_page', 20);
-
         return ChatConversation::query()
             ->filters($this->filter)
             ->with([
@@ -27,7 +26,8 @@ class ChatConversationController extends Controller
                 'latestMessage',
             ])
             ->orderByDesc('last_message_at')
-            ->paginate($perPage);
+            ->orderByDesc('id')
+            ->cursorPaginate(25);
     }
 
     public function show(ChatConversation $chat_conversation)
@@ -42,14 +42,19 @@ class ChatConversationController extends Controller
 
     public function messages(ChatConversation $chat_conversation)
     {
-        $perPage = request('per_page', 30);
-
-        $chat_conversation->update(['unread_count' => 0]);
+        $this->service->markAsRead($chat_conversation);
 
         return $chat_conversation->messages()
-            ->with('sender:id,name')
+            ->with(['sender:id,name', 'replyTo:id,direction,type,body'])
             ->orderByDesc('id')
-            ->paginate($perPage);
+            ->cursorPaginate(30);
+    }
+
+    public function read(ChatConversation $chat_conversation): JsonResponse
+    {
+        $this->service->markAsRead($chat_conversation);
+
+        return successResponse('Conversation marked as read');
     }
 
     /**

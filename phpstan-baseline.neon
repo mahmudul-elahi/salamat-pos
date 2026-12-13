@@ -25,54 +25,6 @@ parameters:
 			path: app/Domain/DomainTenantFinder.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assigned_agent_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Events/Chat/ChatMessageReceived.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$channel\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Events/Chat/ChatMessageReceived.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Events/Chat/ChatMessageReceived.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Events/Chat/ChatMessageReceived.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$last_message_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Events/Chat/ChatMessageReceived.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$profile_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Events/Chat/ChatMessageReceived.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Events/Chat/ChatMessageReceived.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unread_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Events/Chat/ChatMessageReceived.php
-
-		-
 			message: '#^Method App\\Filters\\BaseFilter\:\:sanitizeData\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
@@ -4255,12 +4207,6 @@ parameters:
 			path: app/Http/Controllers/Pos/Warranty/WarrantyController.php
 
 		-
-			message: '#^Call to static method query\(\) on an unknown class App\\Models\\Pos\\WhatsApp\\WhatsAppTemplate\.$#'
-			identifier: class.notFound
-			count: 2
-			path: app/Http/Controllers/Pos/WhatsApp/WhatsAppTemplateController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Ecommerce\\ProductVerify\\ProductVerify\:\:\$status\.$#'
 			identifier: property.notFound
 			count: 2
@@ -4465,18 +4411,6 @@ parameters:
 			path: app/Jobs/Hrm/Payrun/GeneratePayslipJob.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Jobs/Instagram/SendInstagramMessageJob.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Jobs/Messenger/SendMessengerMessageJob.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Pos\\ProfitLoss\\ProfitLossSummary\:\:\$grand_profit\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4553,12 +4487,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Jobs/Report/GenerateStockStatementPdfJob.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Jobs/WhatsApp/SendWhatsAppMessageJob.php
 
 		-
 			message: '#^Parameter \#3 \$value of function curl_setopt expects bool, int given\.$#'
@@ -4931,12 +4859,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Services/Auth/RegisterService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$profile_picture\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Chat/ChatService.php
 
 		-
 			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'

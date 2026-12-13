@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace App\Events\Chat;
 
-use App\Models\Pos\Chat\ChatMessage;
+use App\Models\Pos\Chat\ChatConversation;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class ChatMessageStatusUpdated implements ShouldBroadcast
+class ChatConversationUpdated implements ShouldBroadcast, ShouldDispatchAfterCommit
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public ChatMessage $message) {}
+    public function __construct(public ChatConversation $conversation) {}
 
     /**
      * @return array<int, Channel>
@@ -24,13 +25,14 @@ class ChatMessageStatusUpdated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('chat-conversation.'.$this->message->conversation_id),
+            new PrivateChannel('chat-inbox'),
+            new PrivateChannel('chat-conversation.'.$this->conversation->id),
         ];
     }
 
     public function broadcastAs(): string
     {
-        return 'message.status-updated';
+        return 'conversation.updated';
     }
 
     /**
@@ -46,10 +48,13 @@ class ChatMessageStatusUpdated implements ShouldBroadcast
     public function broadcastWith(): array
     {
         return [
-            'message_id' => $this->message->id,
-            'conversation_id' => $this->message->conversation_id,
-            'status' => $this->message->status,
-            'error_message' => $this->message->error_message,
+            'id' => $this->conversation->id,
+            'profile_name' => $this->conversation->profile_name,
+            'assigned_agent_id' => $this->conversation->assigned_agent_id,
+            'assigned_agent' => $this->conversation->assignedAgent?->only(['id', 'name']),
+            'assigned_team_id' => $this->conversation->assigned_team_id,
+            'assigned_team' => $this->conversation->assignedTeam?->only(['id', 'name', 'icon']),
+            'status' => $this->conversation->status,
         ];
     }
 }

@@ -3,7 +3,10 @@ import {computed, onMounted, ref, watch} from "vue";
 import {useToast} from "vue-toastification";
 import {Xmark, EditPencil} from "@iconoir/vue";
 import {useChatStore} from "@/stores/chat/chat.js";
-import Avatar from "@/views/global/avatar/Avatar.vue";
+import {useTimezone} from "@/utils/useTimezone.js";
+import {channelFor} from "../support/channels.js";
+import {customerName, hasCustomerName} from "../support/messages.js";
+import CustomerAvatar from "./CustomerAvatar.vue";
 import CustomerModal from "@/views/landlord/pos/people/customers/CustomerModal.vue";
 import {CUSTOMERS} from "@/services/endpoints/landlord.js";
 
@@ -11,7 +14,10 @@ const props = defineProps({
     conversation: {type: Object, default: null},
 });
 
+defineEmits(["close"]);
+
 const toast = useToast();
+const {formatDateTime} = useTimezone();
 const store = useChatStore();
 
 const teams = ref([]);
@@ -136,10 +142,13 @@ watch(() => props.conversation?.id, loadPickers, {immediate: true});
 
 <template>
     <div class="contact-info-panel h-100 overflow-auto" v-if="conversation">
+        <button type="button" class="btn-icon-round info-close" aria-label="Close the details" @click="$emit('close')">
+            <Xmark width="18" height="18" />
+        </button>
         <template v-if="contact">
             <div class="text-center panel-section contact-card">
                 <div class="d-flex justify-content-center mb-2">
-                    <Avatar :image="contact.profile_picture" :name="contact.name" />
+                    <CustomerAvatar :conversation="conversation" :show-channel="false" />
                 </div>
                 <div class="d-flex align-items-center justify-content-center gap-2">
                     <div class="fw-semibold">{{ contact.name }}</div>
@@ -159,9 +168,9 @@ watch(() => props.conversation?.id, loadPickers, {immediate: true});
 
         <div v-else class="text-center panel-section contact-card">
             <div class="d-flex justify-content-center mb-2">
-                <Avatar :image="null" :name="conversation.profile_name || conversation.external_id" />
+                <CustomerAvatar :conversation="conversation" :show-channel="false" />
             </div>
-            <div class="fw-semibold mb-2">{{ conversation.profile_name || conversation.external_id }}</div>
+            <div class="fw-semibold mb-2">{{ customerName(conversation) }}</div>
             <p class="small text-muted mb-2">Not saved to Contacts yet.</p>
             <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" @click="showAddContactModal = true">
                 + Add to Contacts
@@ -248,9 +257,9 @@ watch(() => props.conversation?.id, loadPickers, {immediate: true});
 
             <div v-if="showConversationInfo" class="small mt-2">
                 <div class="info-row"><span class="text-muted">Conversation ID</span><span>{{ conversation.id }}</span></div>
-                <div class="info-row"><span class="text-muted">Channel</span><span class="text-capitalize">{{ conversation.channel }}</span></div>
+                <div class="info-row"><span class="text-muted">Channel</span><span>{{ channelFor(conversation.channel).label }}</span></div>
                 <div class="info-row"><span class="text-muted">External ID</span><span>{{ conversation.external_id }}</span></div>
-                <div class="info-row"><span class="text-muted">Created At</span><span>{{ conversation.created_at }}</span></div>
+                <div class="info-row"><span class="text-muted">Created At</span><span>{{ formatDateTime(conversation.created_at) }}</span></div>
             </div>
         </div>
 
@@ -266,7 +275,7 @@ watch(() => props.conversation?.id, loadPickers, {immediate: true});
             v-if="showAddContactModal"
             modal-id="chat-contact-add-modal"
             table-id="chat-contact-add"
-            :name="conversation.profile_name"
+            :name="hasCustomerName(conversation) ? conversation.profile_name : ''"
             :phone-number="prefillPhone"
             @close="showAddContactModal = false"
             @created="onContactCreated"
@@ -280,6 +289,23 @@ watch(() => props.conversation?.id, loadPickers, {immediate: true});
     flex-shrink: 0;
     background: var(--white, #fff);
     border-left: 1px solid var(--border-color, #eceff1);
+    position: relative;
+
+    // Lies over the conversation when there is no room next to it.
+    @media (max-width: 1399.98px) {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 5;
+        max-width: 100%;
+        box-shadow: -6px 0 20px rgba(0, 0, 0, 0.15);
+    }
+}
+
+.info-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
 }
 
 .panel-section {

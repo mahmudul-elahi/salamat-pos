@@ -7,10 +7,14 @@ use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class ChatMessageReceived implements ShouldBroadcast
+/**
+ * A new message in a conversation, from the customer or from an agent.
+ */
+class ChatMessageReceived implements ShouldBroadcast, ShouldDispatchAfterCommit
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -48,31 +52,37 @@ class ChatMessageReceived implements ShouldBroadcast
 
         return [
             'message' => [
-                'id' => $this->message->id,
-                'conversation_id' => $this->message->conversation_id,
-                'direction' => $this->message->direction,
-                'type' => $this->message->type,
-                'body' => $this->message->body,
-                // Without these three, ChatPanel.vue's img/video/audio/document
-                // v-if chain (which requires type + media_url) never matches for
-                // a live-pushed message - it only rendered after a full page
-                // reload re-fetched the message list over HTTP, which does
-                // include them.
-                'media_id' => $this->message->media_id,
-                'media_url' => $this->message->media_url,
-                'media_mime_type' => $this->message->media_mime_type,
-                'status' => $this->message->status,
-                'created_at' => $this->message->created_at?->toDateTimeString(),
+                ...$this->message->only([
+                    'id',
+                    'conversation_id',
+                    'reply_to_message_id',
+                    'direction',
+                    'type',
+                    'body',
+                    'media_url',
+                    'media_mime_type',
+                    'template_name',
+                    'status',
+                ]),
+                'created_at' => $this->message->created_at?->toJSON(),
+                'sender' => $this->message->sender?->only(['id', 'name']),
+                'reply_to' => $this->message->replyTo?->only(['id', 'direction', 'type', 'body']),
             ],
             'conversation' => [
-                'id' => $conversation->id,
-                'channel' => $conversation->channel,
-                'external_id' => $conversation->external_id,
-                'profile_name' => $conversation->profile_name,
-                'assigned_agent_id' => $conversation->assigned_agent_id,
-                'status' => $conversation->status,
-                'unread_count' => $conversation->unread_count,
-                'last_message_at' => $conversation->last_message_at?->toDateTimeString(),
+                ...$conversation->only([
+                    'id',
+                    'channel',
+                    'external_id',
+                    'profile_name',
+                    'assigned_agent_id',
+                    'status',
+                    'priority',
+                    'unread_count',
+                ]),
+                'last_message_at' => $conversation->last_message_at?->toJSON(),
+                'last_customer_message_at' => $conversation->last_customer_message_at?->toJSON(),
+                'contact' => $conversation->contact?->only(['id', 'name', 'phone', 'profile_picture']),
+                'assigned_agent' => $conversation->assignedAgent?->only(['id', 'name']),
             ],
         ];
     }

@@ -38,36 +38,57 @@ class ChatConversation extends BaseModel
         'unread_count' => 'integer',
     ];
 
+    /**
+     * @return BelongsTo<Contact, $this>
+     */
     public function contact(): BelongsTo
     {
         return $this->belongsTo(Contact::class, 'contact_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function assignedAgent(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_agent_id');
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function assignedTeam(): BelongsTo
     {
         return $this->belongsTo(Team::class, 'assigned_team_id');
     }
 
+    /**
+     * @return BelongsToMany<ChatLabel, $this>
+     */
     public function labels(): BelongsToMany
     {
         return $this->belongsToMany(ChatLabel::class, 'chat_conversation_label', 'conversation_id', 'label_id');
     }
 
+    /**
+     * @return HasMany<ChatMessage, $this>
+     */
     public function messages(): HasMany
     {
         return $this->hasMany(ChatMessage::class, 'conversation_id');
     }
 
+    /**
+     * @return HasMany<ChatConversationAssignment, $this>
+     */
     public function assignments(): HasMany
     {
         return $this->hasMany(ChatConversationAssignment::class, 'conversation_id');
     }
 
+    /**
+     * @return HasOne<ChatMessage, $this>
+     */
     public function latestMessage(): HasOne
     {
         return $this->hasOne(ChatMessage::class, 'conversation_id')->latestOfMany();
