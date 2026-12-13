@@ -33,6 +33,10 @@ defineEmits(["toggle-info"]);
     flex-direction: column;
     min-width: 0;
     min-height: 0;
+
+    &:has(.chat-welcome) {
+        background: color-mix(in srgb, var(--primary) 5%, var(--dashboard-bg));
+    }
 }
 
 .chat-welcome {

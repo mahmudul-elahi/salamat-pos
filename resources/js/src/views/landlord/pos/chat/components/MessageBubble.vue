@@ -4,11 +4,14 @@ import {useToast} from "vue-toastification";
 import {Check, Clock, DoubleCheck, OpenNewWindow, Page, Reply, WarningCircle} from "@iconoir/vue";
 import {useChatStore} from "@/stores/chat/chat.js";
 import {useTimezone} from "@/utils/useTimezone.js";
+import CustomerAvatar from "./CustomerAvatar.vue";
 import {customerName, messagePreview, typeLabel} from "../support/messages.js";
 
 const props = defineProps({
     message: {type: Object, required: true},
     conversation: {type: Object, required: true},
+    startsGroup: {type: Boolean, default: true},
+    endsGroup: {type: Boolean, default: true},
 });
 defineEmits(["show-quoted"]);
 
@@ -52,7 +55,11 @@ async function retry() {
 </script>
 
 <template>
-    <div class="message-row" :class="{ours: isOurs}">
+    <div class="message-row" :class="{ours: isOurs, 'starts-group': startsGroup}">
+        <div v-if="isOurs && startsGroup && message.sender" class="message-sender">{{ message.sender.name }}</div>
+        <div v-if="!isOurs" class="message-avatar">
+            <CustomerAvatar v-if="endsGroup" :conversation="conversation" :show-channel="false" :size="32" />
+        </div>
         <div class="message-bubble">
             <button v-if="message.reply_to" type="button" class="message-quote" @click="$emit('show-quoted', message.reply_to.id)">
                 <strong>{{ quoteAuthor }}</strong>
@@ -81,10 +88,9 @@ async function retry() {
                 </a>
             </div>
 
-            <div v-if="message.body && !isDeleted" class="message-text">{{ message.body }}</div>
+            <span v-if="message.body && !isDeleted" class="message-text">{{ message.body }}</span>
 
-            <div class="message-meta">
-                <span v-if="isOurs && message.sender">{{ message.sender.name }}</span>
+            <span class="message-meta">
                 <time :datetime="message.created_at">{{ formatTime(message.created_at) }}</time>
                 <component
                     :is="status.icon"
@@ -96,7 +102,7 @@ async function retry() {
                     role="img"
                     :aria-label="status.label"
                 />
-            </div>
+            </span>
         </div>
 
         <button v-if="canQuote" type="button" class="quote-button" title="Reply to this message" @click="store.replyingTo = message">
@@ -116,28 +122,53 @@ async function retry() {
 .message-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 8px;
-    border-radius: 12px;
+    align-items: flex-end;
+    gap: 2px 8px;
+    border-radius: 14px;
 
     &.ours {
         flex-direction: row-reverse;
     }
+
+    &.starts-group {
+        margin-top: 10px;
+    }
 }
 
+.message-sender {
+    flex-basis: 100%;
+    padding-right: 4px;
+    font-size: 12px;
+    text-align: right;
+}
+
+.message-avatar {
+    flex-shrink: 0;
+    width: 32px;
+}
+
+// Contains the time, which sits next to the last line when there is room.
 .message-bubble {
-    max-width: min(72%, 560px);
+    display: flow-root;
+    max-width: min(75%, 100% - 84px, 580px);
     padding: 8px 12px;
-    border-radius: 4px 14px 14px 14px;
+    border-radius: 16px;
     background: var(--white);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-    font-size: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    font-size: 14.5px;
     line-height: 1.45;
 
+    .starts-group:not(.ours) & {
+        border-top-left-radius: 5px;
+    }
+
     .ours & {
-        border-radius: 14px 4px 14px 14px;
         background: var(--primary);
         color: #fff;
+    }
+
+    .starts-group.ours & {
+        border-top-right-radius: 5px;
     }
 }
 
@@ -159,7 +190,7 @@ audio.message-media {
 }
 
 .message-label {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
@@ -202,11 +233,11 @@ audio.message-media {
 }
 
 .message-meta {
-    display: flex;
+    display: inline-flex;
+    float: right;
     align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    margin-top: 2px;
+    gap: 4px;
+    margin: 6px -2px -3px 14px;
     font-size: 11px;
 }
 
@@ -216,6 +247,7 @@ audio.message-media {
 
 .quote-button {
     display: grid;
+    align-self: center;
     place-items: center;
     width: 32px;
     height: 32px;

@@ -3,12 +3,10 @@ import {onBeforeUnmount, ref, watch} from "vue";
 import {Search} from "@iconoir/vue";
 import {useChatStore} from "@/stores/chat/chat.js";
 import InfiniteLoader from "@/views/landlord/Ecommerce/mediaLibrary/InfiniteLoader.vue";
-import {ALL_CHANNELS, channelFor} from "../support/channels.js";
+import ChannelTabs from "./ChannelTabs.vue";
 import ConversationRow from "./ConversationRow.vue";
 
-const props = defineProps({
-    channel: {type: String, default: null},
-});
+const channel = defineModel("channel", {type: String, default: null});
 
 const VIEWS = [
     {key: "all", label: "All", filters: {}},
@@ -28,12 +26,12 @@ function applyFilters() {
     clearTimeout(searchTimer);
     store.applyFilters({
         ...view.value.filters,
-        ...(props.channel && {channel: props.channel}),
+        ...(channel.value && {channel: channel.value}),
         ...(search.value.trim() && {search: search.value.trim()}),
     });
 }
 
-watch([() => props.channel, view], applyFilters, {immediate: true});
+watch([channel, view], applyFilters, {immediate: true});
 watch(search, () => {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(applyFilters, 350);
@@ -44,7 +42,8 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 <template>
     <section class="conversation-list" aria-label="Conversations">
         <header class="list-header">
-            <h5 class="mb-0">{{ channel ? channelFor(channel).label : `${ALL_CHANNELS.label} messages` }}</h5>
+            <h4>Chat</h4>
+            <ChannelTabs v-model="channel" />
             <label class="list-search">
                 <Search width="17" height="17" />
                 <input v-model="search" type="search" placeholder="Search by name or phone" aria-label="Search conversations" />
@@ -90,25 +89,31 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    width: 350px;
+    width: 380px;
     min-height: 0;
     border-right: 1px solid var(--border-color);
 }
 
 .list-header {
     display: grid;
-    gap: 12px;
-    padding: 16px 14px 12px;
+    gap: 14px;
+    padding: 18px 16px 0;
     border-bottom: 1px solid var(--border-color);
+
+    h4 {
+        margin: 0 4px;
+        font-size: 20px;
+        font-weight: 700;
+    }
 }
 
 .list-search {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 12px;
+    gap: 10px;
+    padding: 0 14px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 999px;
     background: var(--dashboard-bg);
 
     &:focus-within {
@@ -118,7 +123,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
     input {
         flex: 1;
         min-width: 0;
-        height: 38px;
+        height: 40px;
         border: 0;
         outline: 0;
         background: transparent;
@@ -129,20 +134,26 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
 .list-views {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    justify-content: space-between;
+    margin: 0 4px;
 
     button {
-        padding: 5px 10px;
+        margin-bottom: -1px;
+        padding: 4px 2px 10px;
         border: 0;
-        border-radius: 999px;
-        background: var(--dashboard-bg);
+        border-bottom: 2px solid transparent;
+        background: none;
         color: var(--font-color);
-        font-size: 12px;
+        font-size: 13px;
+
+        &:hover {
+            color: var(--primary);
+        }
 
         &.active {
-            background: var(--primary);
-            color: #fff;
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
         }
     }
 }
@@ -150,7 +161,9 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 .list-rows {
     flex: 1;
     min-height: 0;
+    padding: 8px;
     overflow-y: auto;
+    scrollbar-width: thin;
 }
 
 .list-empty {
@@ -161,7 +174,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
 @media (max-width: 1399.98px) {
     .conversation-list {
-        width: 310px;
+        width: 330px;
     }
 }
 

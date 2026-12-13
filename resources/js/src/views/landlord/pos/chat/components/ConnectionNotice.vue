@@ -34,36 +34,50 @@ const lastMessageAt = computed(
 </script>
 
 <template>
-    <div v-if="offlineChannels.length" class="connection-notice" role="alert">
-        <WarningTriangle width="22" height="22" class="flex-shrink-0" />
-        <div>
-            <strong>{{ names }} {{ offlineChannels.length === 1 ? "is" : "are" }} not connected.</strong>
-            New messages don't arrive and replies can't be sent until the connection is renewed in Meta.
-            <div class="connection-details">
-                <span v-if="reasons.length">Meta says: {{ reasons.join(" ") }}</span>
-                <span v-if="lastMessageAt">Last customer message: {{ formatDateTime(lastMessageAt) }}</span>
-            </div>
-        </div>
-    </div>
+    <details v-if="offlineChannels.length" class="connection-notice">
+        <summary>
+            <WarningTriangle width="17" height="17" class="flex-shrink-0" />
+            <span>
+                <strong>{{ names }} {{ offlineChannels.length === 1 ? "is" : "are" }} disconnected.</strong>
+                New messages and replies are paused.
+            </span>
+            <span class="notice-toggle">Why?</span>
+        </summary>
+        <p>
+            The connection has to be renewed in Meta.
+            <template v-if="reasons.length">Meta says: {{ reasons.join(" ") }}</template>
+            <template v-if="lastMessageAt"> The last customer message came on {{ formatDateTime(lastMessageAt) }}.</template>
+        </p>
+    </details>
 </template>
 
 <style scoped lang="scss">
 .connection-notice {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 12px;
-    padding: 12px 16px;
-    border-radius: 10px;
-    background: #fef3c7;
-    color: #78350f;
-    font-size: 14px;
+    padding: 9px 18px;
+    background: #fff4d6;
+    color: #6b3f06;
+    font-size: 13px;
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    p {
+        margin: 4px 0 0 27px;
+    }
 }
 
-.connection-details {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 18px;
-    margin-top: 2px;
-    font-size: 13px;
+.notice-toggle {
+    flex-shrink: 0;
+    font-weight: 600;
+    text-decoration: underline;
 }
 </style>

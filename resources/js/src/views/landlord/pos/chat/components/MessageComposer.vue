@@ -1,7 +1,7 @@
 <script setup>
 import {computed, nextTick, onMounted, ref, useTemplateRef, watch} from "vue";
 import {useToast} from "vue-toastification";
-import {Attachment, Microphone, Reply, SendDiagonal, Trash, Xmark} from "@iconoir/vue";
+import {Attachment, Clock, Microphone, Reply, SendDiagonal, Trash, Xmark} from "@iconoir/vue";
 import {useChatStore} from "@/stores/chat/chat.js";
 import {useProfileStore} from "@/stores/profile/profile.js";
 import {useVoiceRecorder} from "@/composable/chat/useVoiceRecorder.js";
@@ -145,11 +145,10 @@ async function sendRecording() {
         <p v-if="blockedReason" class="composer-notice">{{ blockedReason }}</p>
 
         <div v-else-if="!isWindowOpen" class="composer-notice">
-            <span v-if="isWhatsApp">
-                The customer's last message is more than 24 hours old. WhatsApp now only allows a template message.
-            </span>
+            <Clock width="18" height="18" class="flex-shrink-0" />
+            <span v-if="isWhatsApp">More than 24 hours since the last message. WhatsApp now only allows a template message.</span>
             <span v-else>
-                The customer's last message is more than 24 hours old. {{ channel.label }} allows a reply again as soon as they write.
+                More than 24 hours since the last message. You can reply on {{ channel.label }} once the customer writes again.
             </span>
             <button v-if="isWhatsApp" type="button" class="btn btn-primary" @click="showTemplateModal = true">Send a template</button>
         </div>
@@ -238,7 +237,7 @@ async function sendRecording() {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-    padding: 12px 16px;
+    padding: 12px max(16px, (100% - 960px) / 2);
     border-top: 1px solid var(--border-color);
 }
 
@@ -250,9 +249,9 @@ async function sendRecording() {
     textarea {
         flex: 1;
         min-width: 0;
-        padding: 9px 14px;
+        padding: 9px 16px;
         border: 1px solid transparent;
-        border-radius: 10px;
+        border-radius: 20px;
         outline: 0;
         background: var(--dashboard-bg);
         color: var(--font-color);
@@ -270,13 +269,11 @@ async function sendRecording() {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
     margin: 0;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: var(--dashboard-bg);
-    font-size: 14px;
+    font-size: 13.5px;
 }
 
 .composer-hint {
@@ -317,7 +314,7 @@ async function sendRecording() {
     height: 40px;
     padding: 0;
     border: 0;
-    border-radius: 10px;
+    border-radius: 50%;
     background: transparent;
     color: var(--font-color);
 }

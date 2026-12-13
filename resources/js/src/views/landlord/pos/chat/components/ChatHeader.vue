@@ -101,7 +101,7 @@ async function run(action) {
     flex-wrap: wrap;
     align-items: center;
     gap: 10px 12px;
-    padding: 12px 16px;
+    padding: 12px 20px;
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -111,12 +111,12 @@ async function run(action) {
 }
 
 .header-name {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
 }
 
 .header-details {
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .header-actions {
@@ -129,7 +129,8 @@ async function run(action) {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 7px 14px;
+        padding: 8px 16px;
+        border-radius: 999px;
         color: #fff;
         font-size: 13px;
     }
@@ -166,7 +167,7 @@ async function run(action) {
     height: 36px;
     padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: 50%;
     background: var(--dashboard-bg);
     color: var(--font-color);
 

@@ -10,6 +10,8 @@ defineProps({
     conversation: {type: Object, required: true},
 });
 
+const GROUP_WITHIN_MS = 10 * 60 * 1000;
+
 const store = useChatStore();
 const list = store.messageList;
 const {formatDate, toUserTz} = useTimezone();
@@ -24,13 +26,26 @@ const dayLabel = (message) => {
     return formatDate(message.created_at, "EEEE, dd MMM yyyy");
 };
 
+/** Messages one side sends shortly after each other are shown as one group. */
+const belongTogether = (message, other) =>
+    Boolean(other) &&
+    message.direction === other.direction &&
+    message.sender?.id === other.sender?.id &&
+    dayOf(message) === dayOf(other) &&
+    Math.abs(new Date(message.created_at) - new Date(other.created_at)) < GROUP_WITHIN_MS;
+
 // Newest first; a day starts where the next, older message is from another day.
 const rows = computed(() =>
     list.items.map((message, index) => {
         const older = list.items[index + 1];
         const startsDay = older ? dayOf(older) !== dayOf(message) : !list.hasMore;
 
-        return {message, day: startsDay ? dayLabel(message) : null};
+        return {
+            message,
+            day: startsDay ? dayLabel(message) : null,
+            startsGroup: !belongTogether(message, older),
+            endsGroup: !belongTogether(message, list.items[index - 1]),
+        };
     })
 );
 
@@ -45,11 +60,13 @@ async function showQuoted(messageId) {
 <template>
     <!-- Turned upside down by CSS: it opens at the newest message and stays in place while older ones load. -->
     <div class="message-thread" role="log">
-        <template v-for="{message, day} in rows" :key="message.id">
+        <template v-for="{message, day, startsGroup, endsGroup} in rows" :key="message.id">
             <MessageBubble
                 :id="`chat-message-${message.id}`"
                 :message="message"
                 :conversation="conversation"
+                :starts-group="startsGroup"
+                :ends-group="endsGroup"
                 :class="{highlighted: highlightedId === message.id}"
                 @show-quoted="showQuoted"
             />
@@ -73,15 +90,19 @@ async function showQuoted(messageId) {
     display: flex;
     flex: 1;
     flex-direction: column-reverse;
-    gap: 8px;
+    gap: 3px;
     min-height: 0;
-    padding: 16px 20px;
+    // On a wide screen the conversation stays a readable column in the middle.
+    padding: 20px max(20px, (100% - 920px) / 2);
     overflow-y: auto;
-    background: var(--dashboard-bg);
+    background-color: color-mix(in srgb, var(--primary) 5%, var(--dashboard-bg));
+    background-image: radial-gradient(color-mix(in srgb, var(--primary) 12%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    scrollbar-width: thin;
 }
 
 .thread-day {
-    margin: 10px 0 4px;
+    margin: 14px 0 2px;
     text-align: center;
 
     span {
@@ -89,7 +110,9 @@ async function showQuoted(messageId) {
         padding: 4px 12px;
         border-radius: 999px;
         background: var(--white);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         font-size: 12px;
+        font-weight: 500;
     }
 }
 

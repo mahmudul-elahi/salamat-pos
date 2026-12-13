@@ -7,12 +7,10 @@ import {customerName, hasCustomerName} from "../support/messages.js";
 const props = defineProps({
     conversation: {type: Object, required: true},
     showChannel: {type: Boolean, default: true},
+    size: {type: Number, default: 46},
 });
 
-const COLORS = ["#2f6f9f", "#8a4f9e", "#b4532a", "#2b7a5d", "#a33b5e", "#5a5fb0", "#7a6a1f"];
-
 const channel = computed(() => channelFor(props.conversation.channel));
-const color = computed(() => COLORS[props.conversation.id % COLORS.length]);
 const initials = computed(() => {
     if (!hasCustomerName(props.conversation)) return null;
 
@@ -22,10 +20,10 @@ const initials = computed(() => {
 </script>
 
 <template>
-    <span class="customer-avatar" :style="{background: color}">
+    <span class="customer-avatar" :style="{'--channel': channel.color, '--size': `${size}px`}">
         <img v-if="conversation.contact?.profile_picture" :src="conversation.contact.profile_picture" alt="" />
         <template v-else-if="initials">{{ initials }}</template>
-        <User v-else width="22" height="22" />
+        <User v-else class="avatar-person" />
         <span v-if="showChannel" class="avatar-channel" :style="{background: channel.background}" :title="channel.label">
             <component :is="channel.icon" />
         </span>
@@ -38,11 +36,12 @@ const initials = computed(() => {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: var(--size);
+    height: var(--size);
     border-radius: 50%;
-    color: #fff;
-    font-size: 14px;
+    background: color-mix(in srgb, var(--channel) 14%, var(--white));
+    color: color-mix(in srgb, var(--channel) 78%, var(--font-color));
+    font-size: calc(var(--size) * 0.33);
     font-weight: 600;
 
     > img {
@@ -51,6 +50,11 @@ const initials = computed(() => {
         border-radius: 50%;
         object-fit: cover;
     }
+}
+
+.avatar-person {
+    width: 48%;
+    height: 48%;
 }
 
 .avatar-channel {
@@ -63,6 +67,7 @@ const initials = computed(() => {
     height: 20px;
     border: 2px solid var(--white);
     border-radius: 50%;
+    color: #fff;
 
     svg {
         width: 11px;

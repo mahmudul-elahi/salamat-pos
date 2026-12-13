@@ -1,5 +1,3 @@
-import {channelFor} from "./channels.js";
-
 /** Names for messages that are more than text, as shown in the list and in quotes. */
 const TYPE_LABELS = {
     image: "Photo",
@@ -21,7 +19,10 @@ const TYPE_LABELS = {
     deleted: "This message was deleted",
 };
 
-const UNSUPPORTED_LABEL = "Message can't be shown here";
+const UNSUPPORTED_LABEL = "Unsupported message";
+
+/** Whether the list shows a description instead of the customer's own words. */
+export const isDescribed = (message) => Boolean(message) && !message.body;
 
 export const typeLabel = (message) => TYPE_LABELS[message.type] ?? UNSUPPORTED_LABEL;
 
@@ -39,4 +40,4 @@ export const hasCustomerName = (conversation) =>
 export const customerName = (conversation) =>
     conversation.contact?.name ||
     (hasCustomerName(conversation) && conversation.profile_name) ||
-    `${channelFor(conversation.channel).label} customer ${String(conversation.external_id ?? "").slice(-4)}`;
+    `Customer ${String(conversation.external_id ?? "").slice(-4)}`;
