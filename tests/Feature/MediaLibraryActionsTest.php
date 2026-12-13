@@ -10,6 +10,7 @@ use App\Models\Role\Role;
 use App\Models\Setting\Setting;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -71,6 +72,7 @@ class MediaLibraryActionsTest extends TestCase
         Schema::create('media', function (Blueprint $table) {
             $table->id();
             $table->morphs('model');
+            $table->uuid()->nullable();
             $table->string('collection_name');
             $table->string('name');
             $table->string('file_name');
@@ -232,6 +234,18 @@ class MediaLibraryActionsTest extends TestCase
         $this->postJson(route('medias.move'), ['ids' => [$fileId], 'folder_id' => $to->id])->assertForbidden();
 
         $this->assertDatabaseHas('media', ['id' => $fileId, 'model_id' => $from->id]);
+    }
+
+    public function test_a_picture_uploaded_outside_any_folder_is_saved_as_webp_in_the_root_folder(): void
+    {
+        config(['media-library.disk_name' => 'public']);
+        Storage::fake('public');
+        $this->signInWithPermission('update_medias');
+
+        $this->postJson(route('medias.update'), ['files' => [UploadedFile::fake()->image('photo.jpg', 600, 400)]])
+            ->assertOk();
+
+        $this->assertDatabaseHas('media', ['model_id' => 1, 'file_name' => 'photo.webp', 'mime_type' => 'image/webp']);
     }
 
     public function test_deleting_a_file_moves_it_to_the_trash_and_keeps_the_stored_file(): void

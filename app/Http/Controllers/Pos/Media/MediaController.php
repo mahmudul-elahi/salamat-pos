@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pos\Media;
 use App\Exceptions\GeneralException;
 use App\Http\Controllers\Controller;
 use App\Models\Ecommerce\MediaFolder\MediaFolder;
+use App\Services\Upload\WebpConverter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -102,7 +103,7 @@ class MediaController extends Controller
 
     //     return successResponse('Image Upload has been successfully');
     // }
-    public function updateMedia(Request $request, $folderId = null)
+    public function updateMedia(Request $request, WebpConverter $webpConverter, $folderId = null)
     {
         $request->validate([
             'files.*' => 'required|file|max:10240',
@@ -120,8 +121,20 @@ class MediaController extends Controller
             );
 
         foreach ($request->file('files', []) as $file) {
+            $webp = $webpConverter->convert($file);
+
+            if ($webp === null) {
+                $folder->addMedia($file)->toMediaCollection('global_media');
+
+                continue;
+            }
+
+            $name = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+
             $folder
-                ->addMedia($file)
+                ->addMediaFromString($webp)
+                ->usingName($name)
+                ->usingFileName("{$name}.webp")
                 ->toMediaCollection('global_media');
         }
 
