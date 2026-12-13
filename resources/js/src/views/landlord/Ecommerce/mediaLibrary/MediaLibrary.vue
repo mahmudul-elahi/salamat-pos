@@ -553,9 +553,6 @@ const restoreFolderFromUrl = async () => {
     }
 };
 
-// ── Delete confirm handler (needed for app-delete-modal @confirmed)
-const handleDeleteConfirmed = refreshCurrentMedia;
-
 // Reload the folder list the new folder was created in.
 const handleFolderCreated = () => fetchFolders(selectedFolder.value?.id ?? null);
 
@@ -868,7 +865,7 @@ onMounted(async () => {
     <bulk-delete-modal :show="isBulkDeleteModalVisible" :selected-ids="bulkDeleteIds" @confirmed="onBulkDeleteConfirmed"
         @cancelled="isBulkDeleteModalVisible = false" />
     <app-delete-modal v-if="isDeleteModal" :selected-url="deleteUrl" @cancelled="cancelled"
-        @confirmed="handleDeleteConfirmed" />
+        call-back-emit @confirm-success="refreshCurrentMedia" />
 
     <!-- Upload progress -->
     <div v-if="uploadingFiles.length" class="upload-progress-wrapper">

@@ -2,6 +2,7 @@
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { Modal } from "bootstrap";
 import { Trash } from "@iconoir/vue";
+import { raiseStackedModal } from "@/views/global/helpers/stackedModal.js";
 
 const props = defineProps({
   modalId: { type: String, default: "bulk-delete-modal" },
@@ -30,6 +31,8 @@ const openModal = () => {
   if (el) {
     modalInstance = new Modal(el);
     modalInstance.show();
+    // Opened from the media popup it would otherwise render behind it.
+    raiseStackedModal(el);
   }
 };
 
@@ -55,6 +58,11 @@ onMounted(() => {
   if (!el) return;
 
   el.addEventListener("hidden.bs.modal", () => {
+    // Keep the scroll lock for a modal that is still open underneath.
+    if (document.querySelector(".modal.show")) {
+      document.body.classList.add("modal-open");
+    }
+
     emit("cancelled");
   });
 });
@@ -83,53 +91,56 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    class="modal fade"
-    :id="modalId"
-    tabindex="-1"
-    :aria-labelledby="`${modalId}-ModalLabel`"
-    aria-hidden="true"
-  >
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-body">
-          <div class="text-left">
-            <component
-              :is="icon || Trash"
-              :class="[modalClass || 'text-danger', 'custom-delete-icon', 'display-3']"
-            />
-          </div>
-          <br />
-          <h4 class="text-left font-weight-bold msg-white">
-            {{ title || "Are you sure you want to delete?" }}
-          </h4>
-          <p v-if="subTitle" class="text-center">{{ subTitle }}</p>
-          <p class="text-left">
-            {{ message || "This content will be deleted permanently." }}
-          </p>
+  <!-- Teleported so its Bootstrap events don't bubble into, and close, the media popup. -->
+  <Teleport to="body">
+    <div
+      class="modal fade"
+      :id="modalId"
+      tabindex="-1"
+      :aria-labelledby="`${modalId}-ModalLabel`"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-body">
+            <div class="text-left">
+              <component
+                :is="icon || Trash"
+                :class="[modalClass || 'text-danger', 'custom-delete-icon', 'display-3']"
+              />
+            </div>
+            <br />
+            <h4 class="text-left font-weight-bold msg-white">
+              {{ title || "Are you sure you want to delete?" }}
+            </h4>
+            <p v-if="subTitle" class="text-center">{{ subTitle }}</p>
+            <p class="text-left">
+              {{ message || "This content will be deleted permanently." }}
+            </p>
 
-          <div class="border-top my-4"></div>
+            <div class="border-top my-4"></div>
 
-          <div class="d-flex gap-2 justify-content-end">
-            <button
-              class="btn btn-primary-danger-outline mx-1"
-              data-dismiss="modal"
-              @click.prevent="cancelled"
-            >
-              {{ secondButtonName || "Cancel" }}
-            </button>
-            <button
-              class="btn btn-primary-danger btn-danger d-flex align-items-center gap-2"
-              data-dismiss="modal"
-              @click.prevent="confirmed"
-              :disabled="preloader"
-            >
-              <Trash />
-              {{ firstButtonName || "Delete" }}
-            </button>
+            <div class="d-flex gap-2 justify-content-end">
+              <button
+                class="btn btn-primary-danger-outline mx-1"
+                data-dismiss="modal"
+                @click.prevent="cancelled"
+              >
+                {{ secondButtonName || "Cancel" }}
+              </button>
+              <button
+                class="btn btn-primary-danger btn-danger d-flex align-items-center gap-2"
+                data-dismiss="modal"
+                @click.prevent="confirmed"
+                :disabled="preloader"
+              >
+                <Trash />
+                {{ firstButtonName || "Delete" }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </Teleport>
 </template>
