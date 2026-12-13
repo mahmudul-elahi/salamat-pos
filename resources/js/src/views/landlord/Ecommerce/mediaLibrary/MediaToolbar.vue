@@ -15,22 +15,22 @@ const canUseTrash = computed(() => canAccess("restore_medias") || canAccess("for
 
 <template>
     <div class="media-toolbar">
-        <button v-if="canUseTrash" class="btn media-toolbar-trash" type="button" @click="emit('open-trash')">
+        <button v-if="canUseTrash" class="btn btn-secondary" type="button" @click="emit('open-trash')">
             <Trash />
             Trash
         </button>
-        <button v-if="canAccess('bulk_delete_medias')" class="btn btn-primary-danger-outline" type="button"
+        <button v-if="canAccess('bulk_delete_medias')" class="btn btn-danger" type="button"
             :disabled="filesCount === 0" @click="emit('delete-all')">
             <Trash />
             Delete All ({{ filesCount }})
         </button>
-        <button v-if="canAccess('create_media_folders')" class="btn btn-primary-outline" type="button"
+        <button v-if="canAccess('create_media_folders')" class="btn btn-primary" type="button"
             @click="emit('create-folder')">
             <FolderPlus />
             {{ $t('create_folder') }}
         </button>
         <template v-if="allowVideo && canAccess('upload_medias_video')">
-            <button class="btn btn-primary-outline" type="button" @click="$refs.videoInput.click()">
+            <button class="btn btn-info" type="button" @click="$refs.videoInput.click()">
                 <VideoCamera />
                 Upload Video
             </button>

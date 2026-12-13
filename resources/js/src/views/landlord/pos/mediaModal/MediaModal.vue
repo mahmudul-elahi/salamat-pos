@@ -777,12 +777,12 @@ onMounted(async () => {
                                     <button class="btn btn-primary btn-sm" @click="emitSelectedFolderMedia">
                                         ✓ Use Selected ({{ selectedFolderMediaIds.size }})
                                     </button>
-                                    <button v-if="canAccess('move_medias')" class="btn btn-primary-outline"
+                                    <button v-if="canAccess('move_medias')" class="btn btn-primary"
                                         @click="fileIdsToMove = [...selectedFolderMediaIds]">
                                         <FolderPlus />
                                         Move Selected ({{ selectedFolderMediaIds.size }})
                                     </button>
-                                    <button class="btn btn-primary-danger-outline"
+                                    <button class="btn btn-danger"
                                         @click="showBulkDeleteModal([...selectedFolderMediaIds])">
                                         <Trash />
                                         Delete Selected ({{ selectedFolderMediaIds.size }})
@@ -846,12 +846,12 @@ onMounted(async () => {
                                 ✓ Use Selected ({{ selectedMediaIds.size }})
                             </button>
 
-                            <button v-if="canAccess('move_medias')" class="btn btn-primary-outline"
+                            <button v-if="canAccess('move_medias')" class="btn btn-primary"
                                 @click="fileIdsToMove = [...selectedMediaIds]">
                                 <FolderPlus />
                                 Move Selected ({{ selectedMediaIds.size }})
                             </button>
-                            <button class="btn btn-primary-danger-outline" @click="showBulkDeleteModal([...selectedMediaIds])">
+                            <button class="btn btn-danger" @click="showBulkDeleteModal([...selectedMediaIds])">
                                 <Trash />
                                 Delete Selected ({{ selectedMediaIds.size }})
                             </button>

@@ -71,7 +71,7 @@ onMounted(() => fetchTrash());
                 </p>
 
                 <div v-if="files.length" class="media-toolbar justify-content-start mb-3">
-                    <button class="btn media-toolbar-trash" type="button" @click="toggleAll">
+                    <button class="btn btn-secondary" type="button" @click="toggleAll">
                         {{ areAllSelected ? 'Clear selection' : `Select all (${files.length})` }}
                     </button>
                     <button v-if="canAccess('restore_medias')" class="btn btn-primary" type="button"
@@ -79,7 +79,7 @@ onMounted(() => fetchTrash());
                         <Undo />
                         Restore ({{ selectedIds.length }})
                     </button>
-                    <button v-if="canAccess('force_delete_medias')" class="btn btn-primary-danger-outline" type="button"
+                    <button v-if="canAccess('force_delete_medias')" class="btn btn-danger" type="button"
                         :disabled="!selectedIds.length || isRestoring" @click="isConfirmingDelete = true">
                         <Trash />
                         Delete permanently ({{ selectedIds.length }})

@@ -697,12 +697,12 @@ onMounted(async () => {
 
                         <!-- Bulk delete selected inside folder -->
                         <div v-if="selectedFolderMediaIds.size" class="media-toolbar justify-content-start mb-3">
-                            <button v-if="canAccess('move_medias')" class="btn btn-primary-outline"
+                            <button v-if="canAccess('move_medias')" class="btn btn-primary"
                                 @click="fileIdsToMove = [...selectedFolderMediaIds]">
                                 <FolderPlus />
                                 Move Selected ({{ selectedFolderMediaIds.size }})
                             </button>
-                            <button class="btn btn-primary-danger-outline" @click="showBulkDeleteModal([...selectedFolderMediaIds])">
+                            <button class="btn btn-danger" @click="showBulkDeleteModal([...selectedFolderMediaIds])">
                                 <Trash />
                                 Delete Selected ({{ selectedFolderMediaIds.size }})
                             </button>
@@ -744,12 +744,12 @@ onMounted(async () => {
 
                 <!-- ── Root / search: bulk delete selected ── -->
                 <div v-if="selectedMediaIds.size" class="media-toolbar justify-content-start mb-3">
-                    <button v-if="canAccess('move_medias')" class="btn btn-primary-outline"
+                    <button v-if="canAccess('move_medias')" class="btn btn-primary"
                         @click="fileIdsToMove = [...selectedMediaIds]">
                         <FolderPlus />
                         Move Selected ({{ selectedMediaIds.size }})
                     </button>
-                    <button class="btn btn-primary-danger-outline" @click="showBulkDeleteModal([...selectedMediaIds])">
+                    <button class="btn btn-danger" @click="showBulkDeleteModal([...selectedMediaIds])">
                         <Trash />
                         Delete Selected ({{ selectedMediaIds.size }})
                     </button>

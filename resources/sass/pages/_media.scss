@@ -229,13 +229,6 @@
             height: 16px;
         }
     }
-    .media-toolbar-trash {
-        border: 1px solid var(--border-color);
-        color: var(--font-color);
-        &:hover {
-            background: rgba(145, 158, 171, 0.16);
-        }
-    }
 }
 .media-trash {
     .media-trash-note {
