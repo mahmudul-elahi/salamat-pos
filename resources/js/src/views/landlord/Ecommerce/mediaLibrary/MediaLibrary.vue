@@ -712,7 +712,7 @@ onMounted(async () => {
                                         <img :src="getFileIcon(media.url)" alt="icon" />
                                     </div>
                                 </div>
-                                <div class="media-item-info">{{ media.name }}</div>
+                                <div class="media-item-info" :title="media.name">{{ media.name }}</div>
                             </div>
                         </div>
 
@@ -760,7 +760,7 @@ onMounted(async () => {
                                     <img :src="getFileIcon(media.url)" alt="icon" />
                                 </div>
                             </div>
-                            <div class="media-item-info">{{ media.name }}</div>
+                            <div class="media-item-info" :title="media.name">{{ media.name }}</div>
                         </div>
                     </div>
 

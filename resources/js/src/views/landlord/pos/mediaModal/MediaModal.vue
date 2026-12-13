@@ -275,11 +275,6 @@ const fetchMedia = async (page = 1) => {
     }
 };
 
-// The last open folder, kept for this browser tab so every media popup reopens where the user left off.
-const LAST_FOLDER_KEY = 'media-modal-folder';
-
-// True while the popup reopens the last folder, so the root view doesn't flash first.
-const isRestoringFolder = ref(Boolean(sessionStorage.getItem(LAST_FOLDER_KEY)));
 let latestFolderOpenRequest = 0;
 
 const requestFolderMedia = async (folderId, page = 1) => {
@@ -498,45 +493,6 @@ const refreshCurrentMedia = async () => {
 // Reload the folder list the new folder was created in.
 const handleFolderCreated = () => fetchFolders(selectedFolder.value?.id ?? null);
 
-/**
- * Remember the open folder's path (root → current folder ids).
- */
-const rememberFolder = (folder) => {
-    if (folder) {
-        sessionStorage.setItem(LAST_FOLDER_KEY, folderBreadcrumbs.value.map(f => f.id).join(','));
-    } else {
-        sessionStorage.removeItem(LAST_FOLDER_KEY);
-    }
-};
-
-/**
- * Reopen the remembered folder by walking its path from the root folders.
- */
-const restoreLastFolder = async () => {
-    const folderIds = (sessionStorage.getItem(LAST_FOLDER_KEY) || '')
-        .split(',')
-        .map(Number)
-        .filter(Boolean);
-    let siblings = folderMap.value['root'] || [];
-    let targetFolder = null;
-
-    for (const folderId of folderIds) {
-        const folder = siblings.find(f => f.id === folderId);
-        if (!folder) break;
-        targetFolder = folder;
-        if (!folderMap.value[folderId]) {
-            await fetchFolders(folderId);
-        }
-        siblings = folderMap.value[folderId] || [];
-    }
-
-    if (targetFolder) {
-        await openFolderPanel(targetFolder);
-    } else {
-        rememberFolder(null);
-    }
-};
-
 const emitSelectedMedia = () => {
     const selectedUrls = mediaList.value
         .filter(media => selectedMediaIds.value.has(media.id))
@@ -627,8 +583,7 @@ const handleClickSelectFolderMedia = (media, event) => {
         emitSelectedFolderMedia();
     }
 };
-watch(selectedFolder, (folder) => {
-    rememberFolder(folder);
+watch(selectedFolder, () => {
     folderFormData.value.images = [];
     folderAttachments.value = [];
     folderErrors.value = {};
@@ -651,14 +606,9 @@ const closeNewModal = () => {
     emit('close')
 }
 // ✅ Fetch media on mount
-onMounted(async () => {
+onMounted(() => {
     fetchMedia(1);
-    await fetchFolders();
-    try {
-        await restoreLastFolder();
-    } finally {
-        isRestoringFolder.value = false;
-    }
+    fetchFolders();
 });
 </script>
 <template>
@@ -686,8 +636,6 @@ onMounted(async () => {
                                 @open-trash="isTrashOpen = true" @create-folder="folderCreateName" @upload="handleHeaderUpload"
                                 @delete-all="showBulkDeleteModal((selectedFolder ? folderMediaList : mediaList).map(media => media.id))" />
                         </div>
-                        <p v-if="isRestoringFolder" class="text-muted text-center mt-4">Loading...</p>
-                        <template v-else>
                         <!-- ── Search result: matching folders across all levels ── -->
                         <template v-if="searchQuery.trim() && filteredFolders !== null">
                             <div v-if="filteredFolders.length" class="mb-3">
@@ -802,7 +750,7 @@ onMounted(async () => {
                                         </div>
 
                                         <!-- Name -->
-                                        <div class="media-item-info">
+                                        <div class="media-item-info" :title="media.name">
                                             {{ media.name }}
                                         </div>
 
@@ -866,7 +814,7 @@ onMounted(async () => {
                                             <img :src="getFileIcon(media.url)" alt="icon" />
                                         </div>
                                     </div>
-                                    <div class="media-item-info">{{ media.name }}</div>
+                                    <div class="media-item-info" :title="media.name">{{ media.name }}</div>
                                 </div>
                             </div>
                             <p v-if="!loadingMore && !mediaList.length" class="text-muted text-center mt-4">
@@ -878,7 +826,6 @@ onMounted(async () => {
                                     {{ loadingMore ? 'Loading...' : 'Load More' }}
                                 </button>
                             </div>
-                        </template>
                         </template>
                     </div>
                 </div>
