@@ -30,15 +30,16 @@ Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission'], funct
 
     $router->apiResource('news', NewsController::class);
     $router->apiResource('blogs', BlogController::class);
-    $router->apiResource('sliders', SliderController::class);
-    $router->patch('sliders/status-update/{slider}', [SliderController::class, 'statusUpdate'])
-        ->name('sliders.status_update');
 
     /*
-     * TEKZO website pages and SEO are website content, not shop data: access is
+     * Website sliders, TEKZO pages and SEO are website content, not shop data: access is
      * governed by permissions alone, so shop membership (tenant.check) is not required.
      */
     $router->withoutMiddleware('tenant.check')->group(function (Router $router): void {
+        $router->apiResource('sliders', SliderController::class);
+        $router->patch('sliders/status-update/{slider}', [SliderController::class, 'statusUpdate'])
+            ->name('sliders.status_update');
+
         $router->apiResource('tekzo-pages', TekzoPageController::class);
 
         $router->get('pre-owned-product-seos', [PreOwnedProductSeoController::class, 'index'])
