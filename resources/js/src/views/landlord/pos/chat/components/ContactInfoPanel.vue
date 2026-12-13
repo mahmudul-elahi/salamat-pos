@@ -1,276 +1,192 @@
 <script setup>
-import {computed, onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref} from "vue";
 import {useToast} from "vue-toastification";
-import {Xmark, EditPencil} from "@iconoir/vue";
+import {Building, EditPencil, Mail, MapPin, Phone, UserPlus, Xmark} from "@iconoir/vue";
+import {CUSTOMERS} from "@/services/endpoints/landlord.js";
 import {useChatStore} from "@/stores/chat/chat.js";
+import {useProfileStore} from "@/stores/profile/profile.js";
 import {useTimezone} from "@/utils/useTimezone.js";
+import usePermission from "@/composable/permission/usePermission.js";
+import CustomerModal from "@/views/landlord/pos/people/customers/CustomerModal.vue";
 import {channelFor} from "../support/channels.js";
 import {customerName, hasCustomerName} from "../support/messages.js";
+import ConversationLabels from "./ConversationLabels.vue";
 import CustomerAvatar from "./CustomerAvatar.vue";
-import CustomerModal from "@/views/landlord/pos/people/customers/CustomerModal.vue";
-import {CUSTOMERS} from "@/services/endpoints/landlord.js";
 
 const props = defineProps({
-    conversation: {type: Object, default: null},
+    conversation: {type: Object, required: true},
 });
-
 defineEmits(["close"]);
 
+const PRIORITIES = [
+    {value: null, label: "None", color: "#637381"},
+    {value: "low", label: "Low", color: "#2b7a5d"},
+    {value: "medium", label: "Medium", color: "#2563a8"},
+    {value: "high", label: "High", color: "#b45309"},
+    {value: "urgent", label: "Urgent", color: "#c02636"},
+];
+
 const toast = useToast();
-const {formatDateTime} = useTimezone();
 const store = useChatStore();
+const profileStore = useProfileStore();
+const {canAccess, isSupperAdmin} = usePermission();
+const {formatDateTime} = useTimezone();
 
 const teams = ref([]);
-const labels = ref([]);
-const showLabelPicker = ref(false);
-const newLabelName = ref("");
-const showConversationInfo = ref(false);
+const isSaving = ref(false);
 const showEditContactModal = ref(false);
 const showAddContactModal = ref(false);
 
-const contact = computed(() => props.conversation?.contact ?? null);
+const contact = computed(() => props.conversation.contact ?? null);
+const channel = computed(() => channelFor(props.conversation.channel));
+// Like replying, changes are for the assigned agent and admins.
+const canEdit = computed(() => isSupperAdmin() || props.conversation.assigned_agent_id === profileStore.profileData?.id);
 
-// WhatsApp's external_id is the customer's actual phone number; Messenger/
-// Instagram's is an opaque per-app scoped id (PSID/IGSID), not a phone.
-const prefillPhone = computed(() => (props.conversation?.channel === 'whatsapp' ? props.conversation.external_id : null));
+const contactDetails = computed(() => {
+    if (!contact.value) return [];
 
-const location = computed(() => {
-    if (!contact.value) return null;
-    return [contact.value.district?.name, contact.value.area?.name, contact.value.address].filter(Boolean).join(", ") || null;
+    const {phone, email, business_name: company, district, area, address} = contact.value;
+    return [
+        {icon: Phone, label: "Phone", value: phone, href: `tel:${phone}`},
+        {icon: Mail, label: "Email", value: email, href: `mailto:${email}`},
+        {icon: Building, label: "Company", value: company},
+        {icon: MapPin, label: "Address", value: [address, area?.name, district?.name].filter(Boolean).join(", ")},
+    ].filter(({value}) => value);
 });
 
-const attachedLabelIds = computed(() => (props.conversation?.labels ?? []).map((l) => l.id));
+// Only WhatsApp's customer id is a phone number.
+const prefillPhone = computed(() => (props.conversation.channel === "whatsapp" ? props.conversation.external_id : null));
 
-const priorityOptions = [
-    {value: "", label: "None"},
-    {value: "low", label: "Low"},
-    {value: "medium", label: "Medium"},
-    {value: "high", label: "High"},
-    {value: "urgent", label: "Urgent"},
-];
+const facts = computed(() => [
+    {label: "App", value: channel.value.label},
+    {label: "First contact", value: formatDateTime(props.conversation.created_at)},
+    {label: "Last customer message", value: formatDateTime(props.conversation.last_customer_message_at)},
+    {label: "Customer ID", value: props.conversation.external_id},
+]);
 
-function priorityDotClass(priority) {
-    if (priority === "urgent") return "bg-danger";
-    if (priority === "high") return "bg-warning";
-    if (priority === "medium") return "bg-info";
-    if (priority === "low") return "bg-secondary";
-    return "bg-light border";
-}
-
-async function loadPickers() {
+async function save(action) {
+    isSaving.value = true;
     try {
-        teams.value = await store.fetchTeams();
+        await action();
     } catch (error) {
-        teams.value = [];
-    }
-
-    try {
-        labels.value = await store.fetchLabels();
-    } catch (error) {
-        labels.value = [];
+        toast.error(error?.response?.data?.message || "The change could not be saved.");
+    } finally {
+        isSaving.value = false;
     }
 }
 
-async function changeTeam(event) {
-    const teamId = event.target.value || null;
-    if (!props.conversation) return;
-
-    try {
-        if (teamId) {
-            await store.assignTeam(props.conversation.id, teamId);
-            toast.success("Team assigned");
-        }
-    } catch (error) {
-        toast.error(error?.response?.data?.message || "Failed to assign team");
-    }
-}
-
-async function changePriority(event) {
-    if (!props.conversation) return;
-
-    try {
-        await store.setPriority(props.conversation.id, event.target.value || null);
-        toast.success("Priority updated");
-    } catch (error) {
-        toast.error(error?.response?.data?.message || "Failed to update priority");
-    }
-}
-
-async function toggleLabel(labelId) {
-    if (!props.conversation) return;
-
-    const current = attachedLabelIds.value;
-    const updated = current.includes(labelId) ? current.filter((id) => id !== labelId) : [...current, labelId];
-
-    try {
-        await store.syncLabels(props.conversation.id, updated);
-    } catch (error) {
-        toast.error(error?.response?.data?.message || "Failed to update labels");
-    }
-}
-
-async function removeLabel(labelId) {
-    await toggleLabel(labelId);
-}
-
-async function createAndAttachLabel() {
-    if (!newLabelName.value.trim()) return;
-
-    try {
-        const label = await store.createLabel({name: newLabelName.value.trim()});
-        labels.value.push(label);
-        newLabelName.value = "";
-        await toggleLabel(label.id);
-    } catch (error) {
-        toast.error(error?.response?.data?.message || "Failed to create label");
-    }
-}
-
-async function onContactCreated(createdContact) {
+const linkContact = (created) => {
     showAddContactModal.value = false;
+    return save(() => store.attachContact(props.conversation.id, created.id));
+};
 
-    try {
-        await store.attachContact(props.conversation.id, createdContact.id);
-        toast.success("Contact added");
-    } catch (error) {
-        toast.error(error?.response?.data?.message || "Failed to link the new contact to this conversation");
-    }
-}
+const closeEditContact = () => {
+    showEditContactModal.value = false;
+    store.fetchConversationDetails(props.conversation.id);
+};
 
-watch(() => props.conversation?.id, loadPickers, {immediate: true});
+onMounted(async () => {
+    if (!isSupperAdmin()) return;
+    teams.value = await store.fetchTeams().catch(() => []);
+});
 </script>
 
 <template>
-    <div class="contact-info-panel h-100 overflow-auto" v-if="conversation">
-        <button type="button" class="btn-icon-round info-close" aria-label="Close the details" @click="$emit('close')">
-            <Xmark width="18" height="18" />
-        </button>
-        <template v-if="contact">
-            <div class="text-center panel-section contact-card">
-                <div class="d-flex justify-content-center mb-2">
-                    <CustomerAvatar :conversation="conversation" :show-channel="false" />
-                </div>
-                <div class="d-flex align-items-center justify-content-center gap-2">
-                    <div class="fw-semibold">{{ contact.name }}</div>
-                    <button type="button" class="btn btn-sm btn-icon-round" title="Edit contact" @click="showEditContactModal = true">
-                        <EditPencil width="15" height="15" />
-                    </button>
-                </div>
-            </div>
-
-            <div class="small panel-section">
-                <div v-if="contact.business_name" class="info-row"><span class="text-muted">Company</span><span>{{ contact.business_name }}</span></div>
-                <div v-if="contact.phone" class="info-row"><span class="text-muted">Phone</span><span>{{ contact.phone }}</span></div>
-                <div v-if="contact.email" class="info-row"><span class="text-muted">Email</span><span>{{ contact.email }}</span></div>
-                <div v-if="location" class="info-row"><span class="text-muted">Location</span><span>{{ location }}</span></div>
-            </div>
-        </template>
-
-        <div v-else class="text-center panel-section contact-card">
-            <div class="d-flex justify-content-center mb-2">
-                <CustomerAvatar :conversation="conversation" :show-channel="false" />
-            </div>
-            <div class="fw-semibold mb-2">{{ customerName(conversation) }}</div>
-            <p class="small text-muted mb-2">Not saved to Contacts yet.</p>
-            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" @click="showAddContactModal = true">
-                + Add to Contacts
+    <aside class="info-panel" aria-label="Customer details">
+        <header class="info-header">
+            <h6>Customer details</h6>
+            <button type="button" class="round-button" aria-label="Close the details" @click="$emit('close')">
+                <Xmark width="20" height="20" />
             </button>
-        </div>
+        </header>
 
-        <div class="panel-section">
-            <div class="section-title">Conversation Actions</div>
-
-            <div class="mb-3">
-                <label class="field-label">Assigned Agent</label>
-                <div class="small">{{ conversation.assigned_agent?.name || "Unassigned" }}</div>
+        <section class="info-profile">
+            <CustomerAvatar :conversation="conversation" :size="76" />
+            <div class="profile-name">{{ customerName(conversation) }}</div>
+            <div class="profile-status">
+                {{ contact ? "Saved in Contacts" : "Not saved in Contacts" }}
             </div>
-
-            <div class="mb-3">
-                <label class="field-label">Assigned Team</label>
-                <select class="form-select form-select-sm rounded-pill-select" :value="conversation.assigned_team_id ?? ''" @change="changeTeam">
-                    <option value="">Unassigned</option>
-                    <option v-for="team in teams" :key="team.id" :value="team.id">
-                        {{ team.icon }} {{ team.name }}
-                    </option>
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="field-label d-flex align-items-center gap-1">
-                    <span class="priority-dot" :class="priorityDotClass(conversation.priority)"></span>
-                    Priority
-                </label>
-                <select class="form-select form-select-sm rounded-pill-select" :value="conversation.priority ?? ''" @change="changePriority">
-                    <option v-for="option in priorityOptions" :key="option.value" :value="option.value">
-                        {{ option.label }}
-                    </option>
-                </select>
-            </div>
-
-            <div>
-                <label class="field-label d-block">Conversation Labels</label>
-                <div class="d-flex flex-wrap gap-1 mb-2">
-                    <span
-                        v-for="label in conversation.labels ?? []"
-                        :key="label.id"
-                        class="label-chip"
-                        :style="{ backgroundColor: label.color || '#6c757d' }"
-                    >
-                        {{ label.name }}
-                        <Xmark width="12" height="12" class="label-remove" @click="removeLabel(label.id)" />
-                    </span>
-                    <button type="button" class="btn-add-label" @click="showLabelPicker = !showLabelPicker">
-                        + Add Labels
-                    </button>
-                </div>
-
-                <div v-if="showLabelPicker" class="label-picker">
-                    <div v-for="label in labels" :key="label.id" class="form-check">
-                        <input
-                            type="checkbox"
-                            class="form-check-input"
-                            :id="`label-${label.id}`"
-                            :checked="attachedLabelIds.includes(label.id)"
-                            @change="toggleLabel(label.id)"
-                        />
-                        <label class="form-check-label small" :for="`label-${label.id}`">{{ label.name }}</label>
-                    </div>
-
-                    <div class="d-flex gap-1 mt-2">
-                        <input
-                            type="text"
-                            class="form-control form-control-sm"
-                            placeholder="New label name"
-                            v-model="newLabelName"
-                            @keydown.enter.prevent="createAndAttachLabel"
-                        />
-                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" @click="createAndAttachLabel">Add</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="panel-section">
-            <button type="button" class="section-title toggle-btn" @click="showConversationInfo = !showConversationInfo">
-                Conversation Information <span class="toggle-icon">{{ showConversationInfo ? '−' : '+' }}</span>
+            <button v-if="contact" type="button" class="btn btn-primary" @click="showEditContactModal = true">
+                <EditPencil width="17" height="17" /> Edit contact
             </button>
+            <button v-else-if="canEdit" type="button" class="btn btn-primary" @click="showAddContactModal = true">
+                <UserPlus width="17" height="17" /> Add to Contacts
+            </button>
+        </section>
 
-            <div v-if="showConversationInfo" class="small mt-2">
-                <div class="info-row"><span class="text-muted">Conversation ID</span><span>{{ conversation.id }}</span></div>
-                <div class="info-row"><span class="text-muted">Channel</span><span>{{ channelFor(conversation.channel).label }}</span></div>
-                <div class="info-row"><span class="text-muted">External ID</span><span>{{ conversation.external_id }}</span></div>
-                <div class="info-row"><span class="text-muted">Created At</span><span>{{ formatDateTime(conversation.created_at) }}</span></div>
+        <section v-if="contactDetails.length" class="info-card">
+            <div v-for="detail in contactDetails" :key="detail.label" class="contact-detail">
+                <component :is="detail.icon" width="18" height="18" :aria-label="detail.label" />
+                <a v-if="detail.href" :href="detail.href">{{ detail.value }}</a>
+                <span v-else>{{ detail.value }}</span>
             </div>
-        </div>
+        </section>
+
+        <section class="info-card">
+            <div class="info-field">
+                <div class="field-name">Agent</div>
+                <div class="field-agent">
+                    <span v-if="conversation.assigned_agent" class="agent-initial">{{ [...conversation.assigned_agent.name][0] }}</span>
+                    {{ conversation.assigned_agent?.name ?? "Nobody yet" }}
+                </div>
+            </div>
+
+            <div class="info-field">
+                <label class="field-name" for="chat-team">Team</label>
+                <select
+                    v-if="isSupperAdmin() && teams.length"
+                    id="chat-team"
+                    class="form-select"
+                    :value="conversation.assigned_team_id ?? ''"
+                    :disabled="isSaving"
+                    @change="save(() => store.assignTeam(conversation.id, $event.target.value))"
+                >
+                    <option value="" disabled>Choose a team</option>
+                    <option v-for="team in teams" :key="team.id" :value="team.id">{{ team.icon }} {{ team.name }}</option>
+                </select>
+                <div v-else>{{ conversation.assigned_team?.name ?? "No team" }}</div>
+            </div>
+        </section>
+
+        <section class="info-card">
+            <div class="field-name">Priority</div>
+            <div class="priority-options" role="group" aria-label="Priority">
+                <button
+                    v-for="priority in PRIORITIES"
+                    :key="priority.label"
+                    type="button"
+                    :class="{active: (conversation.priority ?? null) === priority.value}"
+                    :style="{'--color': priority.color}"
+                    :aria-pressed="(conversation.priority ?? null) === priority.value"
+                    :disabled="isSaving || !canEdit || !canAccess('priority_chat_conversations')"
+                    @click="save(() => store.setPriority(conversation.id, priority.value))"
+                >
+                    {{ priority.label }}
+                </button>
+            </div>
+
+            <div class="field-name mt-3">Labels</div>
+            <ConversationLabels :conversation="conversation" :can-edit="canEdit && canAccess('labels_chat_conversations')" />
+
+            <p v-if="!canEdit" class="info-hint">Claim this conversation to change its priority and labels.</p>
+        </section>
+
+        <section class="info-card">
+            <dl class="info-facts">
+                <template v-for="fact in facts" :key="fact.label">
+                    <dt>{{ fact.label }}</dt>
+                    <dd>{{ fact.value }}</dd>
+                </template>
+            </dl>
+        </section>
 
         <CustomerModal
             v-if="showEditContactModal && contact"
             modal-id="chat-contact-edit-modal"
             table-id="chat-contact-edit"
             :selected-url="`${CUSTOMERS}/${contact.id}`"
-            @close="showEditContactModal = false"
+            @close="closeEditContact"
         />
-
         <CustomerModal
             v-if="showAddContactModal"
             modal-id="chat-contact-add-modal"
@@ -278,152 +194,226 @@ watch(() => props.conversation?.id, loadPickers, {immediate: true});
             :name="hasCustomerName(conversation) ? conversation.profile_name : ''"
             :phone-number="prefillPhone"
             @close="showAddContactModal = false"
-            @created="onContactCreated"
+            @created="linkContact"
         />
-    </div>
+    </aside>
 </template>
 
 <style scoped lang="scss">
-.contact-info-panel {
-    width: 300px;
+.info-panel {
+    display: flex;
+    flex-direction: column;
     flex-shrink: 0;
-    background: var(--white, #fff);
-    border-left: 1px solid var(--border-color, #eceff1);
-    position: relative;
+    gap: 12px;
+    width: 340px;
+    padding: 0 14px 16px;
+    overflow-y: auto;
+    border-left: 1px solid var(--border-color);
+    background: var(--dashboard-bg);
+    font-size: 14px;
+    scrollbar-width: thin;
 
     // Lies over the conversation when there is no room next to it.
     @media (max-width: 1399.98px) {
         position: absolute;
-        top: 0;
-        right: 0;
+        inset: 0 0 0 auto;
         z-index: 5;
         max-width: 100%;
-        box-shadow: -6px 0 20px rgba(0, 0, 0, 0.15);
+        box-shadow: -6px 0 20px rgba(15, 23, 42, 0.18);
+    }
+
+    @media (max-width: 575.98px) {
+        width: 100%;
     }
 }
 
-.info-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
+.info-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 -14px;
+    padding: 0 14px 0 20px;
+    height: 70px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--white);
+
+    h6 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+    }
 }
 
-.panel-section {
-    padding: 16px 18px;
-    border-bottom: 1px solid var(--border-color, #f1f1f1);
-}
-
-.section-title {
-    font-size: 0.8125rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted-color, #8a8a8a);
-    margin-bottom: 12px;
-}
-
-.toggle-btn {
-    border: none;
-    background: none;
+.round-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
     padding: 0;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--dashboard-bg);
+    color: var(--font-color);
 }
 
-.toggle-icon {
-    font-size: 1rem;
+.info-profile,
+.info-card {
+    flex-shrink: 0;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--white);
 }
 
-.field-label {
-    display: block;
-    font-size: 0.75rem;
-    color: var(--muted-color, #8a8a8a);
-    margin-bottom: 4px;
-}
+.info-profile {
+    display: grid;
+    justify-items: center;
+    padding: 22px 16px 18px;
 
-.info-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 5px 0;
-
-    span:last-child {
-        text-align: right;
-        font-weight: 500;
+    .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 16px;
+        padding: 9px;
+        border-radius: 999px;
+        font-size: 14px;
     }
 }
 
-.rounded-pill-select {
-    border-radius: 999px;
-    border: 1px solid var(--border-color, #dfe3e8);
+.profile-name {
+    margin-top: 14px;
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-align: center;
 }
 
-.priority-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+.profile-status {
+    font-size: 13px;
 }
 
-.label-chip {
-    display: inline-flex;
+.contact-detail {
+    display: flex;
+    gap: 12px;
+    overflow-wrap: anywhere;
+
+    & + & {
+        margin-top: 12px;
+    }
+
+    svg {
+        flex-shrink: 0;
+        margin-top: 2px;
+        color: var(--primary);
+    }
+
+    a {
+        color: inherit;
+
+        &:hover {
+            color: var(--primary);
+        }
+    }
+}
+
+.info-field {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
     align-items: center;
-    gap: 4px;
+    min-height: 38px;
+
+    & + & {
+        margin-top: 8px;
+    }
+
+    .form-select {
+        border-radius: 10px;
+        font-size: 14px;
+    }
+}
+
+.field-name {
+    font-weight: 600;
+}
+
+.field-agent {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.agent-initial {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: 13px;
     font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
+    text-transform: uppercase;
 }
 
-.label-remove {
-    cursor: pointer;
-    opacity: 0.85;
+.priority-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 10px;
 
-    &:hover {
-        opacity: 1;
+    button {
+        flex: 1 0 auto;
+        padding: 6px 7px;
+        border: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--color) 13%, var(--white));
+        color: color-mix(in srgb, var(--color) 70%, var(--font-color));
+        font-size: 12px;
+        font-weight: 600;
+
+        &:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--color) 26%, var(--white));
+        }
+
+        &:disabled:not(.active) {
+            opacity: 0.55;
+        }
+
+        &.active {
+            background: var(--color);
+            color: #fff;
+        }
     }
 }
 
-.btn-add-label {
-    border: 1px dashed var(--border-color, #dfe3e8);
-    background: transparent;
-    color: var(--primary);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
+.info-hint {
+    margin: 14px 0 0;
+    font-size: 13px;
+}
 
-    &:hover {
-        background: rgba(var(--primary-rgb, 43, 135, 104), 0.06);
+.info-facts {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: 13px;
+
+    dt {
+        font-weight: 600;
     }
-}
 
-.label-picker {
-    border: 1px solid var(--border-color, #eceff1);
-    border-radius: 10px;
-    padding: 10px;
-    background: rgba(0, 0, 0, 0.015);
-}
+    dd {
+        margin: 0 0 10px;
+        overflow-wrap: anywhere;
 
-.btn-icon-round {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    color: var(--muted-color, #8a8a8a);
-
-    &:hover {
-        background: rgba(0, 0, 0, 0.05);
-        color: var(--font-color, #333);
+        &:last-child {
+            margin: 0;
+        }
     }
 }
 </style>

@@ -30,7 +30,12 @@ onBeforeUnmount(store.closeConversation);
                     :show-info-panel="showInfoPanel"
                     @toggle-info="showInfoPanel = !showInfoPanel"
                 />
-                <ContactInfoPanel v-if="showInfoPanel && conversation" :conversation="conversation" @close="showInfoPanel = false" />
+                <ContactInfoPanel
+                    v-if="showInfoPanel && conversation"
+                    :key="conversation.id"
+                    :conversation="conversation"
+                    @close="showInfoPanel = false"
+                />
             </div>
         </div>
     </div>

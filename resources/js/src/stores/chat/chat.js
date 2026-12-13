@@ -278,6 +278,7 @@ export const useChatStore = defineStore("chat", () => {
         replyingTo,
         drafts,
         fetchChannels,
+        fetchConversationDetails,
         applyFilters,
         openConversation,
         closeConversation,
