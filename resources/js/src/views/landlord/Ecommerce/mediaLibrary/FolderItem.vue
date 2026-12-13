@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from "vue";
-import { Folder, MoreVert } from "@iconoir/vue";
+import { Folder, MoreVert, Trash } from "@iconoir/vue";
 import usePermission from "@/composable/permission/usePermission.js";
 
 // Uploads made outside any folder are stored in the root folder, so it can't be deleted.
@@ -24,13 +24,16 @@ const openFolder = (event) => {
 <template>
     <li class="folder-item flex items-center gap-2" style="cursor: pointer;" @click="openFolder">
         <div v-if="canDelete" class="dropdown folder-dropdown">
-            <button class="btn btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+            <button class="btn folder-menu-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"
                 aria-label="Folder options">
                 <MoreVert />
             </button>
-            <ul class="dropdown-menu">
+            <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                    <button class="dropdown-item text-danger" type="button" @click="emit('delete', folder)">Delete</button>
+                    <button class="dropdown-item folder-menu-delete" type="button" @click="emit('delete', folder)">
+                        <Trash />
+                        Delete
+                    </button>
                 </li>
             </ul>
         </div>

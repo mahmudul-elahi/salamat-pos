@@ -156,22 +156,53 @@
             }
             .folder-dropdown {
                 position: absolute;
-                top: 8px;
-                right: 5px;
+                top: 6px;
+                right: 6px;
                 opacity: 0;
-                .btn {
-                    background: var(--border-color);
+                .folder-menu-btn {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 28px;
+                    height: 28px;
+                    padding: 0;
                     border: none;
-                    padding: 5px;
+                    border-radius: 8px;
+                    color: var(--font-color);
+                    &:hover,
+                    &.show {
+                        background: rgba(145, 158, 171, 0.16);
+                    }
                     svg {
-                        display: block;
-                        width: 14px;
-                        height: 14px;
+                        width: 18px;
+                        height: 18px;
                     }
                 }
-                .dropdown-item {
-                    padding: 4px 12px;
-                    font-size: 13px;
+                .dropdown-menu {
+                    min-width: 120px;
+                    padding: 5px;
+                    border: 1px solid rgba(145, 158, 171, 0.12);
+                }
+                .folder-menu-delete {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 7px 10px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    color: var(--bs-danger);
+                    &:hover,
+                    &:focus {
+                        background: rgba(var(--bs-danger-rgb), 0.08);
+                        color: var(--bs-danger);
+                    }
+                    svg {
+                        flex-shrink: 0;
+                        width: 16px;
+                        height: 16px;
+                        margin: 0;
+                        color: inherit !important; // the app-wide menu style greys icons out
+                    }
                 }
             }
             > li:hover .folder-dropdown,
