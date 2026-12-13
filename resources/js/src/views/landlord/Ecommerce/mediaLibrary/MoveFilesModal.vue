@@ -1,6 +1,6 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
-import { Folder, NavArrowRight } from "@iconoir/vue";
+import { computed, onMounted, ref, watch } from "vue";
+import { Folder, NavArrowDown, NavArrowRight } from "@iconoir/vue";
 import { useToast } from "vue-toastification";
 import { useSubmitForm } from "@/composable/submit/useSubmitForm.js";
 import Axios from "@/services/axios/index.js";
@@ -34,6 +34,21 @@ const visibleFolders = computed(() => {
 });
 
 const folderLabel = (folder) => (folder.id === ROOT_FOLDER_ID ? "No folder (root)" : folder.name);
+
+// The list hides its scrollbar, so an arrow shows when there are more folders below.
+const folderList = ref(null);
+const hasMoreBelow = ref(false);
+
+const updateHasMoreBelow = () => {
+    const list = folderList.value;
+    hasMoreBelow.value = Boolean(list) && list.scrollTop + list.clientHeight < list.scrollHeight - 4;
+};
+
+const scrollDown = () => {
+    folderList.value.scrollBy({ top: folderList.value.clientHeight * 0.8, behavior: "smooth" });
+};
+
+watch(visibleFolders, updateHasMoreBelow, { flush: "post" });
 
 /**
  * Open the last folder of the given path, which also makes it the destination.
@@ -95,20 +110,27 @@ onMounted(() => openPath([]));
                 <input v-if="folders.length > 8" v-model="folderFilter" type="text" class="form-control mb-2"
                     placeholder="Find a folder" aria-label="Find a folder" autocomplete="off" />
 
-                <ul class="move-files-list" :class="{ 'is-loading': isLoading }">
-                    <li v-for="folder in visibleFolders" :key="folder.id">
-                        <button type="button" class="move-files-folder" @click="openPath([...folderPath, folder])">
-                            <Folder />
-                            <span>{{ folderLabel(folder) }}</span>
-                            <NavArrowRight />
-                        </button>
-                    </li>
-                    <li v-if="!visibleFolders.length" class="move-files-empty">
-                        <template v-if="isLoading">Loading...</template>
-                        <template v-else-if="folderFilter.trim()">No folders found.</template>
-                        <template v-else>No more folders inside this one.</template>
-                    </li>
-                </ul>
+                <div class="move-files-box">
+                    <ul ref="folderList" class="move-files-list" :class="{ 'is-loading': isLoading }"
+                        @scroll.passive="updateHasMoreBelow">
+                        <li v-for="folder in visibleFolders" :key="folder.id">
+                            <button type="button" class="move-files-folder" @click="openPath([...folderPath, folder])">
+                                <Folder />
+                                <span>{{ folderLabel(folder) }}</span>
+                                <NavArrowRight />
+                            </button>
+                        </li>
+                        <li v-if="!visibleFolders.length" class="move-files-empty">
+                            <template v-if="isLoading">Loading...</template>
+                            <template v-else-if="folderFilter.trim()">No folders found.</template>
+                            <template v-else>No more folders inside this one.</template>
+                        </li>
+                    </ul>
+                    <button v-if="hasMoreBelow" type="button" class="move-files-more" aria-label="Show more folders"
+                        title="Show more folders" @click="scrollDown">
+                        <NavArrowDown />
+                    </button>
+                </div>
 
                 <p class="move-files-target mb-0">
                     <template v-if="isCurrentFolder">The files are already in this folder.</template>
