@@ -12,7 +12,11 @@ use App\Http\Controllers\Pos\Page\TekzoPageController;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission'], function (Router $router) {
+/*
+ * Website pages, news, blogs, sliders and SEO are website content, not shop data: access is
+ * governed by permissions alone, so shop membership (tenant.check) is not required.
+ */
+Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission', 'excluded_middleware' => 'tenant.check'], function (Router $router) {
 
     $router->apiResource('pages', PageController::class);
 
@@ -30,25 +34,18 @@ Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission'], funct
 
     $router->apiResource('news', NewsController::class);
     $router->apiResource('blogs', BlogController::class);
+    $router->apiResource('sliders', SliderController::class);
+    $router->patch('sliders/status-update/{slider}', [SliderController::class, 'statusUpdate'])
+        ->name('sliders.status_update');
 
-    /*
-     * Website sliders, TEKZO pages and SEO are website content, not shop data: access is
-     * governed by permissions alone, so shop membership (tenant.check) is not required.
-     */
-    $router->withoutMiddleware('tenant.check')->group(function (Router $router): void {
-        $router->apiResource('sliders', SliderController::class);
-        $router->patch('sliders/status-update/{slider}', [SliderController::class, 'statusUpdate'])
-            ->name('sliders.status_update');
+    $router->apiResource('tekzo-pages', TekzoPageController::class);
 
-        $router->apiResource('tekzo-pages', TekzoPageController::class);
+    $router->get('pre-owned-product-seos', [PreOwnedProductSeoController::class, 'index'])
+        ->name('pre_owned_product_seos.index');
 
-        $router->get('pre-owned-product-seos', [PreOwnedProductSeoController::class, 'index'])
-            ->name('pre_owned_product_seos.index');
+    $router->get('pre-owned-product-seos/{product}', [PreOwnedProductSeoController::class, 'show'])
+        ->name('pre_owned_product_seos.show');
 
-        $router->get('pre-owned-product-seos/{product}', [PreOwnedProductSeoController::class, 'show'])
-            ->name('pre_owned_product_seos.show');
-
-        $router->patch('pre-owned-product-seos/{product}', [PreOwnedProductSeoController::class, 'update'])
-            ->name('pre_owned_product_seos.update');
-    });
+    $router->patch('pre-owned-product-seos/{product}', [PreOwnedProductSeoController::class, 'update'])
+        ->name('pre_owned_product_seos.update');
 });
