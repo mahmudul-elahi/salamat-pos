@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Ecommerce\MediaFolder\MediaFolder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -44,6 +45,11 @@ class MediaController extends Controller
                 $q->where('name', 'like', "%{$seacrh}%");
             })
             ->whereNotIn('collection_name', ['review_images', 'customer_profile_picture'])
+            ->when(
+                $request->boolean('trashed'),
+                fn ($q) => $q->whereNotNull('trashed_at')->orderByDesc('trashed_at'),
+                fn ($q) => $q->whereNull('trashed_at'),
+            )
             ->orderByDesc('id');
 
         if ($folderId) {
@@ -199,54 +205,47 @@ class MediaController extends Controller
     }
 
     /**
-     * @throws GeneralException
+     * Files are only marked as trashed: they keep working wherever they are used
+     * until they are permanently deleted from the trash.
      */
-    public function delete(Media $media)
+    public function delete(Media $media): JsonResponse
     {
-        try {
-            // Get the disk and file path
-            $disk = $media->disk;
-            // Delete the file from disk manually
-            if (Storage::disk($disk)->exists($media->id.'/'.$media->file_name)) {
-                Storage::disk($disk)->delete($media->id.'/'.$media->file_name);
-            }
+        $this->moveToTrash([$media->id]);
 
-            // Delete the DB record
-            $media->delete();
-
-            return successResponse('Media deleted has been successfully');
-        } catch (\Exception $e) {
-
-            if (app()->environment('production')) {
-                throw new GeneralException('Media deleted has been failed', 500, $e);
-            }
-            throw new GeneralException($e->getMessage(), 500, $e);
-        }
+        return successResponse('File moved to the trash');
     }
 
-    public function bulkDelete(Request $request)
+    public function bulkDelete(Request $request): JsonResponse
     {
-        $ids = $request->input('ids', []);
+        $movedCount = $this->moveToTrash($this->validatedIds($request));
 
-        try {
-            $mediaItems = Media::whereIn('id', $ids)->get();
+        return successResponse("{$movedCount} file(s) moved to the trash");
+    }
 
-            foreach ($mediaItems as $media) {
-                $disk = $media->disk;
-                if (Storage::disk($disk)->exists($media->id.'/'.$media->file_name)) {
-                    Storage::disk($disk)->delete($media->id.'/'.$media->file_name);
-                }
-                $media->delete();
-            }
+    public function restoreMedia(Request $request): JsonResponse
+    {
+        $restoredCount = Media::query()
+            ->whereIn('id', $this->validatedIds($request))
+            ->whereNotNull('trashed_at')
+            ->update(['trashed_at' => null]);
 
-            return response()->json(['message' => 'Media items deleted successfully.'], 200);
-        } catch (\Exception $e) {
-            if (app()->environment('production')) {
-                return response()->json(['message' => 'Failed to delete media items.'], 500);
-            }
+        return successResponse("{$restoredCount} file(s) restored");
+    }
 
-            return response()->json(['message' => $e->getMessage()], 500);
-        }
+    /**
+     * Permanently delete files, together with the stored file itself. Only files
+     * that are already in the trash can be deleted this way.
+     */
+    public function forceDeleteMedia(Request $request): JsonResponse
+    {
+        $trashedFiles = Media::query()
+            ->whereIn('id', $this->validatedIds($request))
+            ->whereNotNull('trashed_at')
+            ->get();
+
+        $trashedFiles->each(fn (Media $media) => $media->delete());
+
+        return successResponse("{$trashedFiles->count()} file(s) permanently deleted");
     }
 
     public function folderCreate(Request $request)
@@ -329,7 +328,8 @@ class MediaController extends Controller
 
     /**
      * Delete a folder and its sub-folders. Products, sliders and pages link to
-     * uploaded files directly, so a folder that still holds files is kept.
+     * uploaded files directly, so a folder that still holds files is kept. Files that
+     * are already in the trash move to the root folder, so they can still be restored.
      *
      * @throws GeneralException
      */
@@ -339,18 +339,44 @@ class MediaController extends Controller
             throw new GeneralException('This folder cannot be deleted.');
         }
 
-        $filesCount = Media::query()
+        $folderFiles = Media::query()
             ->where('model_type', $folder->getMorphClass())
-            ->whereIn('model_id', $this->folderTreeIds($folder))
-            ->count();
+            ->whereIn('model_id', $this->folderTreeIds($folder));
+
+        $filesCount = $folderFiles->clone()->whereNull('trashed_at')->count();
 
         if ($filesCount > 0) {
             throw new GeneralException("This folder still has {$filesCount} file(s) in it or its sub-folders. Delete the files first.");
         }
 
-        $folder->delete();
+        DB::transaction(function () use ($folderFiles, $folder): void {
+            $folderFiles->whereNotNull('trashed_at')->update(['model_id' => self::ROOT_FOLDER_ID]);
+            $folder->delete();
+        });
 
         return successResponse('Folder deleted successfully');
+    }
+
+    /**
+     * @param  array<int, int>  $ids
+     */
+    private function moveToTrash(array $ids): int
+    {
+        return Media::query()
+            ->whereIn('id', $ids)
+            ->whereNull('trashed_at')
+            ->update(['trashed_at' => now()]);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function validatedIds(Request $request): array
+    {
+        return $request->validate([
+            'ids' => ['required', 'array', 'max:2000'],
+            'ids.*' => ['integer', 'distinct'],
+        ])['ids'];
     }
 
     /**

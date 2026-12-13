@@ -12,9 +12,11 @@ import FolderCreateModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderCre
 import FolderItem from "@/views/landlord/Ecommerce/mediaLibrary/FolderItem.vue";
 import FolderRenameModal from "@/views/landlord/Ecommerce/mediaLibrary/FolderRenameModal.vue";
 import MediaItemMenu from "@/views/landlord/Ecommerce/mediaLibrary/MediaItemMenu.vue";
+import MediaToolbar from "@/views/landlord/Ecommerce/mediaLibrary/MediaToolbar.vue";
 import MoveFilesModal from "@/views/landlord/Ecommerce/mediaLibrary/MoveFilesModal.vue";
+import TrashModal from "@/views/landlord/Ecommerce/mediaLibrary/TrashModal.vue";
 import BulkDeleteModal from "@/views/landlord/Ecommerce/mediaLibrary/BulkDeleteModal.vue";
-import { Xmark, Search } from '@iconoir/vue';
+import { FolderPlus, Search, Trash, Xmark } from '@iconoir/vue';
 import usePermission from "@/composable/permission/usePermission.js";
 import { useToast } from "vue-toastification";
 
@@ -35,6 +37,7 @@ const folderFormData = ref({ images: [] });
 const isBulkDeleteModalVisible = ref(false);
 const bulkDeleteIds = ref([]);
 const fileIdsToMove = ref([]);
+const isTrashOpen = ref(false);
 
 // ✅ Search
 const searchQuery = ref('');
@@ -81,8 +84,8 @@ const onBulkDeleteConfirmed = async () => {
     }
     try {
         preloader.value = true;
-        await Axios.post(`${MEDIAS_BULK_DELETE}`, { ids: bulkDeleteIds.value });
-        toast.success(`${bulkDeleteIds.value.length} files deleted successfully.`);
+        const { data } = await Axios.post(MEDIAS_BULK_DELETE, { ids: bulkDeleteIds.value });
+        toast.success(data.message);
         selectedMediaIds.value.clear();
         selectedFolderMediaIds.value.clear();
         bulkDeleteIds.value = [];
@@ -626,39 +629,10 @@ onMounted(async () => {
                             class="form-control form-control-sm bg-card border-transparent rounded-default" />
                     </div>
 
-                    <div class="d-flex align-items-center gap-2">
-                        <!-- Bulk delete all -->
-                        <div class="bulk-actions" v-if="canAccess('bulk_delete_medias')">
-                            <button class="btn btn-danger" @click="showBulkDeleteModal(
-                                selectedFolder
-                                    ? folderMediaList.map(m => m.id)
-                                    : mediaList.map(m => m.id)
-                            )" :disabled="(selectedFolder ? folderMediaList.length : mediaList.length) === 0">
-                                Delete All ({{ selectedFolder ? folderMediaList.length : mediaList.length }})
-                            </button>
-                        </div>
-
-                        <button class="btn btn-primary" @click="folderCreateName"
-                            v-if="canAccess('create_media_folders')">
-                            {{ $t('create_folder') }}
-                        </button>
-
-                        <div v-if="canAccess('update_medias')">
-                            <button class="btn btn-primary" @click="$refs.headerFileInput.click()">Upload Files</button>
-                            <input type="file" multiple ref="headerFileInput" style="display: none;"
-                                @change="handleHeaderUpload" />
-                        </div>
-
-                        <div v-if="canAccess('upload_medias_video')">
-                            <button class="btn btn-info" @click="$refs.videoInput.click()">Upload Video</button>
-                            <input type="file" ref="videoInput" style="display: none;" accept="video/*"
-                                @change="handleVideoUpload" />
-                        </div>
-
-                        <div v-if="selectedFolder">
-                            <button class="btn btn-secondary" @click="selectedFolder = null">Back to All Media</button>
-                        </div>
-                    </div>
+                    <media-toolbar :files-count="selectedFolder ? folderMediaList.length : mediaList.length" allow-video
+                        @open-trash="isTrashOpen = true" @create-folder="folderCreateName" @upload="handleHeaderUpload"
+                        @upload-video="handleVideoUpload"
+                        @delete-all="showBulkDeleteModal((selectedFolder ? folderMediaList : mediaList).map(media => media.id))" />
                 </div>
 
                 <p v-if="isRestoringFolder" class="text-muted text-center mt-4">Loading...</p>
@@ -722,12 +696,14 @@ onMounted(async () => {
                         </div>
 
                         <!-- Bulk delete selected inside folder -->
-                        <div v-if="selectedFolderMediaIds.size" class="bulk-actions mb-3">
-                            <button v-if="canAccess('move_medias')" class="btn btn-primary me-2"
+                        <div v-if="selectedFolderMediaIds.size" class="media-toolbar justify-content-start mb-3">
+                            <button v-if="canAccess('move_medias')" class="btn btn-primary-outline"
                                 @click="fileIdsToMove = [...selectedFolderMediaIds]">
+                                <FolderPlus />
                                 Move Selected ({{ selectedFolderMediaIds.size }})
                             </button>
-                            <button class="btn btn-danger" @click="showBulkDeleteModal([...selectedFolderMediaIds])">
+                            <button class="btn btn-primary-danger-outline" @click="showBulkDeleteModal([...selectedFolderMediaIds])">
+                                <Trash />
                                 Delete Selected ({{ selectedFolderMediaIds.size }})
                             </button>
                         </div>
@@ -767,12 +743,14 @@ onMounted(async () => {
                 </div>
 
                 <!-- ── Root / search: bulk delete selected ── -->
-                <div v-if="selectedMediaIds.size" class="bulk-actions mb-3">
-                    <button v-if="canAccess('move_medias')" class="btn btn-primary me-2"
+                <div v-if="selectedMediaIds.size" class="media-toolbar justify-content-start mb-3">
+                    <button v-if="canAccess('move_medias')" class="btn btn-primary-outline"
                         @click="fileIdsToMove = [...selectedMediaIds]">
+                        <FolderPlus />
                         Move Selected ({{ selectedMediaIds.size }})
                     </button>
-                    <button class="btn btn-danger" @click="showBulkDeleteModal([...selectedMediaIds])">
+                    <button class="btn btn-primary-danger-outline" @click="showBulkDeleteModal([...selectedMediaIds])">
+                        <Trash />
                         Delete Selected ({{ selectedMediaIds.size }})
                     </button>
                 </div>
@@ -823,10 +801,17 @@ onMounted(async () => {
         modal-id="folder-create-modal" @submit="handleFolderCreated" @close="closeModal" />
     <media-info-modal v-if="isModalActive && modalType === 'view-image-info'" modal-id="view-image-info-modal"
         :media="selectedData" :showFooter="false" @copy-url="copyUrl" @close="closeModal" />
-    <bulk-delete-modal :show="isBulkDeleteModalVisible" :selected-ids="bulkDeleteIds" @confirmed="onBulkDeleteConfirmed"
+    <bulk-delete-modal :show="isBulkDeleteModalVisible" :selected-ids="bulkDeleteIds"
+        :title="`Move ${bulkDeleteIds.length} file${bulkDeleteIds.length === 1 ? '' : 's'} to the trash?`"
+        message="You can restore them from the trash, or delete them permanently there."
+        first-button-name="Move to trash" @confirmed="onBulkDeleteConfirmed"
         @cancelled="isBulkDeleteModalVisible = false" />
-    <app-delete-modal v-if="isDeleteModal" :selected-url="deleteUrl" @cancelled="cancelled"
+    <app-delete-modal v-if="isDeleteModal" title="Move this file to the trash?"
+        message="You can restore it from the trash, or delete it permanently there."
+        first-button-name="Move to trash" :selected-url="deleteUrl" @cancelled="cancelled"
         call-back-emit @confirm-success="refreshCurrentMedia" />
+    <trash-modal v-if="isTrashOpen" modal-id="trash-modal" @restored="refreshCurrentMedia"
+        @close="isTrashOpen = false" />
     <move-files-modal v-if="fileIdsToMove.length" modal-id="move-files-modal" :media-ids="fileIdsToMove"
         :current-folder="selectedFolder" @moved="refreshCurrentMedia" @close="fileIdsToMove = []" />
     <folder-rename-modal v-if="folderToRename" modal-id="folder-rename-modal" :folder="folderToRename"

@@ -1437,6 +1437,16 @@ class PermissionSeeder extends Seeder
                 'group_name' => 'medias',
             ],
             [
+                'name' => 'restore_medias',
+                'label' => 'Can restore media files from the trash',
+                'group_name' => 'medias',
+            ],
+            [
+                'name' => 'force_delete_medias',
+                'label' => 'Can permanently delete media files from the trash',
+                'group_name' => 'medias',
+            ],
+            [
                 'name' => 'create_media_folders',
                 'label' => 'Can create media folders',
                 'group_name' => 'medias',

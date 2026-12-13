@@ -46,6 +46,7 @@ class MediaLibraryTest extends TestCase
             $table->json('responsive_images');
             $table->unsignedInteger('order_column')->nullable();
             $table->nullableTimestamps();
+            $table->timestamp('trashed_at')->nullable();
         });
     }
 

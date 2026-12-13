@@ -12,11 +12,12 @@ use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Tests\TestCase;
 
-class MediaFolderActionsTest extends TestCase
+class MediaLibraryActionsTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -73,10 +74,17 @@ class MediaFolderActionsTest extends TestCase
             $table->string('collection_name');
             $table->string('name');
             $table->string('file_name');
+            $table->string('mime_type')->nullable();
+            $table->json('custom_properties')->default('[]');
+            $table->json('manipulations')->default('[]');
+            $table->json('generated_conversions')->default('[]');
+            $table->json('responsive_images')->default('[]');
             $table->string('disk');
+            $table->string('conversions_disk')->nullable();
             $table->unsignedBigInteger('size');
             $table->unsignedInteger('order_column')->nullable();
             $table->nullableTimestamps();
+            $table->timestamp('trashed_at')->nullable();
         });
 
         MediaFolder::query()->create(['id' => 1, 'name' => 'root']);
@@ -226,6 +234,102 @@ class MediaFolderActionsTest extends TestCase
         $this->assertDatabaseHas('media', ['id' => $fileId, 'model_id' => $from->id]);
     }
 
+    public function test_deleting_a_file_moves_it_to_the_trash_and_keeps_the_stored_file(): void
+    {
+        $this->signInWithPermission('delete_medias');
+        $file = $this->storeFile();
+
+        $this->deleteJson(route('medias.delete', $file))->assertOk();
+
+        $this->assertNotNull(DB::table('media')->where('id', $file->id)->value('trashed_at'));
+        Storage::disk('public')->assertExists($file->getPathRelativeToRoot());
+    }
+
+    public function test_bulk_deleting_moves_only_the_given_files_to_the_trash(): void
+    {
+        $this->signInWithPermission('bulk_delete_medias');
+        $folder = MediaFolder::query()->create(['name' => 'Test']);
+        $deletedId = $this->insertFile($folder);
+        $keptId = $this->insertFile($folder);
+
+        $this->postJson(route('delete_medias.bulk'), ['ids' => [$deletedId]])
+            ->assertOk()
+            ->assertJsonPath('message', '1 file(s) moved to the trash');
+
+        $this->assertDatabaseMissing('media', ['id' => $deletedId, 'trashed_at' => null]);
+        $this->assertDatabaseHas('media', ['id' => $keptId, 'trashed_at' => null]);
+    }
+
+    public function test_the_library_hides_trashed_files_and_the_trash_lists_only_them(): void
+    {
+        $this->signInWithPermission('view_medias');
+        $folder = MediaFolder::query()->create(['name' => 'Test']);
+        $keptId = $this->insertFile($folder);
+        $trashedId = $this->insertFile($folder, trashed: true);
+
+        $this->getJson(route('medias.index'))->assertOk()->assertJsonPath('data.*.id', [$keptId]);
+        $this->getJson(route('medias.index', ['folder_id' => $folder->id]))->assertJsonPath('data.*.id', [$keptId]);
+        $this->getJson(route('medias.index', ['trashed' => 1]))->assertJsonPath('data.*.id', [$trashedId]);
+    }
+
+    public function test_it_restores_a_trashed_file_to_its_folder(): void
+    {
+        $this->signInWithPermission('restore_medias');
+        $folder = MediaFolder::query()->create(['name' => 'Test']);
+        $fileId = $this->insertFile($folder, trashed: true);
+
+        $this->postJson(route('medias.restore'), ['ids' => [$fileId]])->assertOk();
+
+        $this->assertDatabaseHas('media', ['id' => $fileId, 'model_id' => $folder->id, 'trashed_at' => null]);
+    }
+
+    public function test_permanent_delete_removes_the_record_and_the_stored_file(): void
+    {
+        $this->signInWithPermission('force_delete_medias');
+        $file = $this->storeFile(trashed: true);
+
+        $this->postJson(route('medias.force_delete'), ['ids' => [$file->id]])->assertOk();
+
+        $this->assertDatabaseMissing('media', ['id' => $file->id]);
+        Storage::disk('public')->assertMissing($file->getPathRelativeToRoot());
+    }
+
+    public function test_permanent_delete_never_touches_a_file_that_is_not_in_the_trash(): void
+    {
+        $this->signInWithPermission('force_delete_medias');
+        $file = $this->storeFile();
+
+        $this->postJson(route('medias.force_delete'), ['ids' => [$file->id]])->assertOk();
+
+        $this->assertDatabaseHas('media', ['id' => $file->id]);
+        Storage::disk('public')->assertExists($file->getPathRelativeToRoot());
+    }
+
+    public function test_it_returns_403_for_trash_actions_when_the_user_can_only_delete(): void
+    {
+        $this->signInWithPermission('delete_medias');
+        $fileId = $this->insertFile(MediaFolder::query()->create(['name' => 'Test']), trashed: true);
+
+        $this->postJson(route('medias.restore'), ['ids' => [$fileId]])->assertForbidden();
+        $this->postJson(route('medias.force_delete'), ['ids' => [$fileId]])->assertForbidden();
+
+        $this->assertDatabaseMissing('media', ['id' => $fileId, 'trashed_at' => null]);
+        $this->assertDatabaseCount('media', 1);
+    }
+
+    public function test_deleting_a_folder_keeps_its_trashed_files_restorable(): void
+    {
+        $this->signInWithPermission('delete_media_folders');
+        $folder = MediaFolder::query()->create(['name' => 'Products']);
+        $subFolder = MediaFolder::query()->create(['name' => 'Bags', 'parent_id' => $folder->id]);
+        $fileId = $this->insertFile($subFolder, trashed: true);
+
+        $this->deleteJson(route('media_folders.delete', $folder))->assertOk();
+
+        $this->assertDatabaseMissing('media_folders', ['id' => $folder->id]);
+        $this->assertDatabaseHas('media', ['id' => $fileId, 'model_id' => 1]);
+    }
+
     private function signInWithPermission(string $permissionName): void
     {
         $role = Role::query()->create(['name' => 'Employee']);
@@ -246,7 +350,7 @@ class MediaFolderActionsTest extends TestCase
         Sanctum::actingAs($user);
     }
 
-    private function insertFile(MediaFolder $folder, ?string $modelType = null, ?int $modelId = null): int
+    private function insertFile(MediaFolder $folder, ?string $modelType = null, ?int $modelId = null, bool $trashed = false): int
     {
         return DB::table('media')->insertGetId([
             'model_type' => $modelType ?? $folder->getMorphClass(),
@@ -256,6 +360,18 @@ class MediaFolderActionsTest extends TestCase
             'file_name' => 'photo.png',
             'disk' => 'public',
             'size' => 100,
+            'created_at' => now(),
+            'trashed_at' => $trashed ? now() : null,
         ]);
+    }
+
+    private function storeFile(bool $trashed = false): Media
+    {
+        Storage::fake('public');
+        $folder = MediaFolder::query()->create(['name' => 'Stored']);
+        $file = Media::query()->findOrFail($this->insertFile($folder, trashed: $trashed));
+        Storage::disk('public')->put($file->getPathRelativeToRoot(), 'content');
+
+        return $file;
     }
 }

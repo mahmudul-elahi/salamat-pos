@@ -23,6 +23,12 @@ Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission'], funct
     $router->post('medias/bulk-delete', [MediaController::class, 'bulkDelete'])
         ->name('delete_medias.bulk');
 
+    $router->post('medias/restore', [MediaController::class, 'restoreMedia'])
+        ->name('medias.restore');
+
+    $router->post('medias/force-delete', [MediaController::class, 'forceDeleteMedia'])
+        ->name('medias.force_delete');
+
     $router->post('medias/move', [MediaController::class, 'moveMedia'])
         ->name('medias.move');
 
