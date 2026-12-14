@@ -3,22 +3,13 @@
 namespace App\Filters\Landlord\Product;
 
 use App\Filters\BaseFilter;
+use App\Filters\Common\Traits\ProductNameSearchTrait;
 use App\Filters\Landlord\Traits\CategoryFilterTrait;
 use Illuminate\Database\Eloquent\Builder;
 
 class ProductFilter extends BaseFilter
 {
-    use CategoryFilterTrait;
-
-    public function search($search = null): void
-    {
-        $this->builder->when($search, function ($query, $search) {
-            $words = array_filter(explode(' ', trim($search)));
-            foreach ($words as $word) {
-                $query->where('product_name', 'LIKE', '%'.$word.'%');
-            }
-        });
-    }
+    use CategoryFilterTrait, ProductNameSearchTrait;
 
     public function unit($ids = null): void
     {

@@ -3,19 +3,12 @@
 namespace App\Filters\Pos\Product;
 
 use App\Filters\BaseFilter;
+use App\Filters\Common\Traits\ProductNameSearchTrait;
 use App\Models\Landlord\Category\Category;
 
 class ProductFilter extends BaseFilter
 {
-    public function search($search = null): void
-    {
-        $this->builder->when($search, function ($query, $search) {
-            $words = array_filter(explode(' ', trim($search)));
-            foreach ($words as $word) {
-                $query->where('product_name', 'LIKE', '%'.$word.'%');
-            }
-        });
-    }
+    use ProductNameSearchTrait;
 
     /**
      * Matches products directly on any of the selected categories plus
@@ -56,8 +49,10 @@ class ProductFilter extends BaseFilter
         $status = array_map(intval(...), explode(',', $status));
 
         $this->builder->when($status, function ($query, $status) {
-            $query->whereIn('status', $status)
-                ->orWhereIn('a_status', $status);
+            $query->where(function ($query) use ($status) {
+                $query->whereIn('status', $status)
+                    ->orWhereIn('a_status', $status);
+            });
         });
     }
 
