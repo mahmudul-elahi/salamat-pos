@@ -14,6 +14,7 @@ import {storeToRefs} from "pinia";
 
 // Utilities and composable
 import {getToken} from "@/utils/token.js";
+import {getListQueryToRestore, trackListOrigin} from "@/utils/listPageMemory.js";
 import usePermission from "@/composable/permission/usePermission.js";
 import PosRoutes from "./PosRoutes";
 
@@ -56,7 +57,18 @@ router.beforeEach(async (to, from, next) => {
         }
     }
 
+    const listQuery = getListQueryToRestore(to, from);
+    if (listQuery) {
+        return next({path: to.path, query: listQuery, hash: to.hash});
+    }
+
     return next();
+});
+
+router.afterEach((to, from, failure) => {
+    if (!failure) {
+        trackListOrigin(to, from);
+    }
 });
 
 export default router;

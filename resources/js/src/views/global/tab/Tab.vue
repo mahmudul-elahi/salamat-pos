@@ -1,5 +1,6 @@
 <script setup>
 import { objectToQueryString } from "@/utils/queryHelper.js";
+import { replaceUrlQuery } from "@/utils/listPageMemory.js";
 import { ref, onMounted, computed } from "vue";
 import { useCoreAppFunction } from "@/views/global/helpers/CoreLibrary";
 import router from "@/router/index.js";
@@ -58,14 +59,16 @@ const setActiveTab = (tab) => {
         qObj[tabName] = tab.key;
         activeTab.value = tab.key;
     } else {
-        const queryTab = router.currentRoute.value.query[tabName];
+        const { [tabName]: queryTab, page, per_page } = router.currentRoute.value.query;
         qObj[tabName] = queryTab || tab.key;
+        // Keep the page of a table inside the tab when coming back to it
+        if (queryTab) Object.assign(qObj, { page, per_page });
         activeTab.value = queryTab || tab.key;
         i.value++;
     }
 
     const query = objectToQueryString(qObj);
-    history.replaceState({ ...history.state }, document.title, `?${query}`);
+    replaceUrlQuery(query);
 };
 
 const headerBtnClicked = (activeTabKey) => {

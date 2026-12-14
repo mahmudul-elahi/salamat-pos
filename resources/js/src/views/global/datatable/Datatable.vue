@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, computed, onMounted, onBeforeMount, onBeforeUnmount } from "vue";
 import { objectToQueryString, queryStringToObject } from "@/utils/queryHelper.js";
+import { rememberListQuery, replaceUrlQuery } from "@/utils/listPageMemory.js";
 import { numberWithCurrencySymbol } from "@/utils/helper.js";
 import useEmitter from "@/composable/emitter/useEmitter.js";
 import { debounce as _debounce } from "lodash";
@@ -171,14 +172,14 @@ const getServerData = () => {
                 : filterValues.value.date;
     }
 
-    let query = objectToQueryString(filter),
-        pageTitle = document.title;
+    const query = objectToQueryString(filter);
     requestData.params = filter;
     requestData.signal = activeRequest.signal;
     // Don't change URL while searching or filtering — page stays visible in address bar
     const isFiltering = filterValues.value.filter === 'open';
     if (!searchValue.value && !isFiltering) {
-        history.replaceState({ ...history.state }, pageTitle, `?${query}`);
+        replaceUrlQuery(query);
+        rememberListQuery(query);
     }
     loading.value = true;
     Axios.get(URL, requestData)
@@ -311,9 +312,9 @@ const updateQuery = () => {
         filterValues.value.filter = "close";
     }
 
-    let query = objectToQueryString(filterValues.value),
-        pageTitle = document.title;
-    history.replaceState({ ...history.state }, pageTitle, `?${query}`);
+    const query = objectToQueryString(filterValues.value);
+    replaceUrlQuery(query);
+    rememberListQuery(query);
 };
 
 const buttonAction = () => {
