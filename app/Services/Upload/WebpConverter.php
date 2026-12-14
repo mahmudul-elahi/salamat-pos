@@ -11,9 +11,10 @@ use Illuminate\Support\Facades\Image;
  */
 class WebpConverter
 {
-    private const int MAX_WIDTH = 2000;
+    /** Wide enough for full-width banners on large (4K) screens. */
+    private const int MAX_WIDTH = 3840;
 
-    private const int QUALITY = 100;
+    private const int QUALITY = 90;
 
     /** Larger pictures need more memory than one upload request should use. */
     private const int MAX_PIXELS = 24_000_000;
