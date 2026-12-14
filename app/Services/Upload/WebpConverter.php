@@ -13,7 +13,7 @@ class WebpConverter
 {
     private const int MAX_WIDTH = 2000;
 
-    private const int QUALITY = 80;
+    private const int QUALITY = 100;
 
     /** Larger pictures need more memory than one upload request should use. */
     private const int MAX_PIXELS = 24_000_000;
