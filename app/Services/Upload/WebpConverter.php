@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Image;
  */
 class WebpConverter
 {
-    /** Wide enough for full-width banners on large (4K) screens. */
-    private const int MAX_WIDTH = 3840;
+    /** Wide enough for full-width banners on most desktop screens. */
+    private const int MAX_WIDTH = 2560;
 
     private const int QUALITY = 90;
 

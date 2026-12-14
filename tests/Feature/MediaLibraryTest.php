@@ -113,16 +113,16 @@ class MediaLibraryTest extends TestCase
         $this->assertSame('image/webp', $media->mime_type);
 
         $stored = Storage::disk('public')->get($media->getPathRelativeToRoot());
-        $this->assertSame([3840, 768], array_slice(getimagesizefromstring($stored), 0, 2));
+        $this->assertSame([2560, 512], array_slice(getimagesizefromstring($stored), 0, 2));
     }
 
     public function test_a_full_width_banner_keeps_its_resolution(): void
     {
-        $media = $this->uploadFile($this->picture('banner.png', 3840, 900));
+        $media = $this->uploadFile($this->picture('banner.png', 2560, 600));
 
         $this->assertSame('image/webp', $media->mime_type);
         $stored = Storage::disk('public')->get($media->getPathRelativeToRoot());
-        $this->assertSame([3840, 900], array_slice(getimagesizefromstring($stored), 0, 2));
+        $this->assertSame([2560, 600], array_slice(getimagesizefromstring($stored), 0, 2));
     }
 
     public function test_a_small_picture_is_never_made_bigger(): void
