@@ -1775,6 +1775,23 @@ class PermissionSeeder extends Seeder
                 'group_name' => 'emi_banks',
             ],
 
+            // ===== Contact Messages =====
+            [
+                'name' => 'view_contact_messages',
+                'label' => 'Can view contact messages',
+                'group_name' => 'contact_messages',
+            ],
+            [
+                'name' => 'update_contact_messages',
+                'label' => 'Can update contact messages',
+                'group_name' => 'contact_messages',
+            ],
+            [
+                'name' => 'delete_contact_messages',
+                'label' => 'Can delete contact messages',
+                'group_name' => 'contact_messages',
+            ],
+
             // ===== Careers =====
             [
                 'name' => 'view_careers',

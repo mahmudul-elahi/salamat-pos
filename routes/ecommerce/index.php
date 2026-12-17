@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Ecommerce\Career\CareerController;
+use App\Http\Controllers\Ecommerce\ContactMessage\ContactMessageController;
 use App\Http\Controllers\Ecommerce\Elite\EliteController;
 use App\Http\Controllers\Ecommerce\Emi\EmiBankController;
 use App\Http\Controllers\Ecommerce\OurTeam\OurTeamController;
@@ -63,4 +64,16 @@ Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission'], funct
 
     $router->delete('sell-device-requests/{sellDeviceRequest}', [SellDeviceRequestController::class, 'destroy'])
         ->name('sell_device_requests.destroy');
+
+    $router->get('contact-messages', [ContactMessageController::class, 'index'])
+        ->name('contact_messages.index');
+
+    $router->get('contact-messages/{contactMessage}', [ContactMessageController::class, 'show'])
+        ->name('contact_messages.show');
+
+    $router->patch('contact-messages/{contactMessage}', [ContactMessageController::class, 'update'])
+        ->name('contact_messages.update');
+
+    $router->delete('contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])
+        ->name('contact_messages.destroy');
 });

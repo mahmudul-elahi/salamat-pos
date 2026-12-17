@@ -37,6 +37,7 @@ export const MEDIA_FOLDER = "/admin/ecommerce/media-folders";
 export const MEDIA_ALT_TEXT = "/admin/ecommerce/medias/alt-text";
 export const REVIEWS = "/admin/ecommerce/reviews";
 export const SELL_DEVICE_REQUESTS = "/admin/ecommerce/sell-device-requests";
+export const CONTACT_MESSAGES = "/admin/ecommerce/contact-messages";
 export const OUR_TEAMS = "/admin/ecommerce/our-teams";
 export const CAREERS = "/admin/ecommerce/careers";
 export const CAREERS_STATUS = "/admin/ecommerce/careers/status";

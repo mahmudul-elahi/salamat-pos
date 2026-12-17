@@ -214,6 +214,14 @@ export default [
                 },
             },
             {
+                path: "/contact-messages",
+                name: "contactMessages",
+                component: () => import("@/views/landlord/Ecommerce/ContactMessage/ContactMessage.vue"),
+                meta: {
+                    permissions: ["view_contact_messages"],
+                },
+            },
+            {
                 path: "/our-teams",
                 name: "ourTeams",
                 component: () => import("@/views/landlord/Ecommerce/ourTeam/OurTeam.vue"),

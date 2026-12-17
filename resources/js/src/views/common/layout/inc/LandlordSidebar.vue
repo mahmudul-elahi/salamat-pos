@@ -42,6 +42,7 @@ import {
     Calendar,
     DeliveryTruck,
     SmartphoneDevice,
+    MailIn,
     PhoneOutcome,
     Cart,
 } from '@iconoir/vue';
@@ -654,6 +655,12 @@ const sidebarData = ref([
         icon: markRaw(SmartphoneDevice),
         name: 'Sell Device Requests',
         permission: canAccess('view_sell_device_requests'),
+    },
+    {
+        url: '/contact-messages',
+        icon: markRaw(MailIn),
+        name: t('contact_messages'),
+        permission: canAccess('view_contact_messages'),
     },
     {
         url: '/our-teams',

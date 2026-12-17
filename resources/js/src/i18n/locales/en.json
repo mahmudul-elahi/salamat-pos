@@ -1776,6 +1776,10 @@
     "share_icon" : "Share Icon",
     "total_sale_price": "Total Sale Price",
     "offline_customers": "Offline Customers",
-    "offline_customer": "Offline Customer"
+    "offline_customer": "Offline Customer",
+    "contact_messages": "Contact Messages",
+    "contact_message": "Contact Message",
+    "mark_as_unread": "Mark as unread",
+    "read": "Read"
 
 }
