@@ -314,6 +314,11 @@ class PermissionSeeder extends Seeder
                 'group_name' => 'purchases',
             ],
             [
+                'name' => 'create_used_purchases',
+                'label' => 'Can add used purchases',
+                'group_name' => 'purchases',
+            ],
+            [
                 'name' => 'update_purchases',
                 'label' => 'Can update purchases',
                 'group_name' => 'purchases',

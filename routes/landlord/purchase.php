@@ -16,9 +16,9 @@ Route::group(['prefix' => 'pos', 'middleware' => 'auth.permission'], function (R
 
     $router->apiResource('purchases', PurchaseController::class);
 
-    // Named purchases.create so it needs the same create_purchases permission.
+    // Named used_purchases.create so it needs its own create_used_purchases permission.
     $router->post('used-purchases', [UsedPurchaseController::class, 'store'])
-        ->name('purchases.create');
+        ->name('used_purchases.create');
 
     // $router->get('purchase-invoice-download/{purchase}', [PurchaseDownloadController::class, 'download'])
     //     ->name('purchase_details.download');

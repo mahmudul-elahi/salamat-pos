@@ -157,7 +157,7 @@ const sidebarData = ref([
     {
         icon: markRaw(ShoppingBag),
         name: t('purchases'),
-        permission: canAccess('view_purchases') || canAccess('create_purchases') || canAccess('view_purchase_returns'),
+        permission: canAccess('view_purchases') || canAccess('create_purchases') || canAccess('create_used_purchases') || canAccess('view_purchase_returns'),
         id: 'purchases',
         submenu: [
             {
@@ -173,7 +173,7 @@ const sidebarData = ref([
             {
                 url: '/create-used-purchase',
                 name: t('add_used_purchase'),
-                permission: canAccess('create_purchases'),
+                permission: canAccess('create_used_purchases'),
             },
             {
                 url: '/purchase-return',

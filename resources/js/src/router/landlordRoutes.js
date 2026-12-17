@@ -258,7 +258,7 @@ export default [
                 component: () =>
                     import("@/views/landlord/pos/purchases/CreateUsedPurchase.vue"),
                 meta: {
-                    permissions: ["create_purchases"],
+                    permissions: ["create_used_purchases"],
                 },
             },
             {
