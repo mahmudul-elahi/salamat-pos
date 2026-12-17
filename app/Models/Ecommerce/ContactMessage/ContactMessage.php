@@ -22,6 +22,7 @@ class ContactMessage extends Model
     #[\Override]
     protected $fillable = [
         'name',
+        'phone',
         'email',
         'subject',
         'message',

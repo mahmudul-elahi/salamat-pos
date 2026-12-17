@@ -85,6 +85,7 @@ class ContactMessageControllerTest extends TestCase
             $table->string('status')->default('1');
             $table->timestamps();
             $table->softDeletes();
+            $table->string('phone', 20)->nullable();
         });
     }
 
@@ -114,6 +115,11 @@ class ContactMessageControllerTest extends TestCase
             ->assertJsonPath('data.0.subject', 'New question')
             ->assertJsonPath('data.0.status_label', 'New')
             ->assertJsonPath('data.1.status_label', 'Read');
+
+        $this->getJson(route('contact_messages.index', ['search' => '01711']))
+            ->assertOk()
+            ->assertJsonPath('total', 2)
+            ->assertJsonPath('data.0.phone', '+8801711223344');
 
         $this->getJson(route('contact_messages.index', ['status' => '1']))
             ->assertOk()
@@ -186,6 +192,7 @@ class ContactMessageControllerTest extends TestCase
     {
         return DB::table('contact_us')->insertGetId([
             'name' => 'Customer',
+            'phone' => '+8801711223344',
             'email' => 'customer@example.test',
             'subject' => $subject,
             'message' => 'Full message body',

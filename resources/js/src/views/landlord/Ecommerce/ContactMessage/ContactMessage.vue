@@ -47,7 +47,8 @@ const options = ref({
             key: 'name',
             modifier: (name, row) => {
                 const weight = row.status === STATUS_NEW ? 'fw-bold' : '';
-                return `<span class="${weight}">${escapeHtml(name)}</span><br><span class="text-muted small">${escapeHtml(row.email)}</span>`;
+                const contact = [row.phone, row.email].filter(Boolean).map(escapeHtml).join(' · ');
+                return `<span class="${weight}">${escapeHtml(name)}</span><br><span class="text-muted small">${contact || '-'}</span>`;
             },
         },
         {

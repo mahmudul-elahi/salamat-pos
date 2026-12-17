@@ -21,6 +21,7 @@ class ContactMessageController extends Controller
             ->when($request->search, function ($query, string $search): void {
                 $query->where(function ($q) use ($search): void {
                     $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
                         ->orWhere('subject', 'like', "%{$search}%");
                 });
@@ -34,6 +35,7 @@ class ContactMessageController extends Controller
             ->through(fn (ContactMessage $contactMessage): array => [
                 'id' => $contactMessage->id,
                 'name' => $contactMessage->name,
+                'phone' => $contactMessage->phone,
                 'email' => $contactMessage->email,
                 'subject' => $contactMessage->subject,
                 'excerpt' => Str::limit((string) $contactMessage->message, 80),
@@ -57,6 +59,7 @@ class ContactMessageController extends Controller
         return [
             'id' => $contactMessage->id,
             'name' => $contactMessage->name,
+            'phone' => $contactMessage->phone,
             'email' => $contactMessage->email,
             'subject' => $contactMessage->subject,
             'message' => $contactMessage->message,

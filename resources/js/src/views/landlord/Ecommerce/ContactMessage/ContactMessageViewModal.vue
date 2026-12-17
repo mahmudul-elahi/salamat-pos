@@ -33,6 +33,13 @@ onMounted(async () => {
                         <p class="fw-semibold mb-0">{{ contactMessage.name }}</p>
                     </div>
                     <div class="col-md-6">
+                        <p class="text-muted mb-1 small">{{ $t('phone') }}</p>
+                        <a v-if="contactMessage.phone" class="fw-semibold" :href="`tel:${contactMessage.phone}`">
+                            {{ contactMessage.phone }}
+                        </a>
+                        <p v-else class="fw-semibold mb-0">-</p>
+                    </div>
+                    <div class="col-md-6">
                         <p class="text-muted mb-1 small">{{ $t('email') }}</p>
                         <a v-if="contactMessage.email" class="fw-semibold"
                             :href="`mailto:${contactMessage.email}?subject=${encodeURIComponent('Re: ' + (contactMessage.subject ?? ''))}`">
