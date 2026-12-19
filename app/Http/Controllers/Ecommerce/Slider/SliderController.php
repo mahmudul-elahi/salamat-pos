@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Ecommerce\Slider;
 
-use App\Filters\Landlord\Common\NameFilter;
+use App\Filters\Ecommerce\Slider\SliderFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Landlord\Slider\SliderRequest;
 use App\Models\Ecommerce\Slider\Slider;
@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 
 class SliderController extends Controller
 {
-    public function __construct(protected NameFilter $filter) {}
+    public function __construct(protected SliderFilter $filter) {}
 
     public function index()
     {
