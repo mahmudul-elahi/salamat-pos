@@ -36,6 +36,7 @@ import useEmitter from "@/composable/emitter/useEmitter.js";
 import ProductAttachment from "@/views/landlord/pos/product/ProductAttachment.vue";
 import VariantModal from "@/views/landlord/pos/product/VariantModal.vue";
 import CareModal from "@/views/landlord/pos/product/CareModal.vue";
+import ComingSoonModal from "@/views/landlord/pos/product/ComingSoonModal.vue";
 import ProductSpecScrapeModal from "@/views/landlord/pos/product/ProductSpecScrapeModal.vue";
 import ProductSpecManageModal from "@/views/landlord/pos/product/ProductSpecManageModal.vue";
 
@@ -228,6 +229,13 @@ const options = ref({
             )),
         },
         {
+            title: 'Edit Coming Soon Details',
+            type: 'edit_coming_soon',
+            key: 7,
+            icon: markRaw(BubbleIncome),
+            modifier: (row => canAccess('update_product_status') && row.type_status?.name === "Comming"),
+        },
+        {
             title: 'Remove Coming Soon',
             type: 'remove_coming_soon',
             key: 1,
@@ -345,6 +353,11 @@ const closeVariantModal = () => {
     isVariantModal.value = false
     selectedData.value = null
 }
+const isComingSoonModal = ref(false)
+const closeComingSoonModal = () => {
+    isComingSoonModal.value = false
+    selectedData.value = null
+}
 const isScrapeModal = ref(false)
 const closeScrapeModal = () => {
     isScrapeModal.value = false
@@ -372,7 +385,10 @@ const actionTiger = (row, action) => {
     } else if (action.type === 'care') {
         selectedData.value = row;
         isCareModal.value = true;
-    } else if (action.type === 'inactive' || action.type === 'active' || action.type === 'feature' || action.type === 'unfeature' || action.type === 'coming_soon' || action.type === 'remove_coming_soon' || action.type === 'for_arrival' || action.type === 'remove_arrival') {
+    } else if (action.type === 'coming_soon' || action.type === 'edit_coming_soon') {
+        selectedData.value = row;
+        isComingSoonModal.value = true;
+    } else if (action.type === 'inactive' || action.type === 'active' || action.type === 'feature' || action.type === 'unfeature' || action.type === 'remove_coming_soon' || action.type === 'for_arrival' || action.type === 'remove_arrival') {
         manageStatus(row, action)
     } else if (action.type === 'manage_specs') {
         selectedData.value = row;
@@ -463,6 +479,9 @@ const manageStatus = (row, action) => {
 
         <VariantModal v-if="isVariantModal" modal-id="variant-modal" :product-id="selectedData?.id" :table-id="tableId"
             @close="closeVariantModal" />
+
+        <ComingSoonModal v-if="isComingSoonModal" modal-id="coming-soon-modal" :product-id="selectedData?.id"
+            :table-id="tableId" @close="closeComingSoonModal" />
 
         <CareModal v-if="isCareModal" modal-id="care-modal" :product-id="selectedData?.id" :table-id="tableId"
             @close="closeCareModal" />

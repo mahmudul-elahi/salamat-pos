@@ -553,17 +553,52 @@ class ProductController extends Controller
             return successResponse('Product status updated successfully');
         }
 
+        if ($request->type === 'coming_soon') {
+            return $this->markComingSoon($request, $product);
+        }
+
         if ($product->a_status == $request->status) {
             throw new GeneralException('Product status is already in use');
         }
+
+        $wasComingSoon = (int) $product->a_status === ProductStatusEnum::Comming->value;
 
         $product->update([
             'a_status' => $request->status,
         ]);
 
+        if ($wasComingSoon && in_array($request->type, ['for_arrival', 'remove_coming_soon'], true)) {
+            $this->service->setModel($product)->leaveComingSoon($request->type === 'for_arrival');
+        }
+
         $this->service->setModel($product)->revalidate();
 
         return successResponse('Product status updated successfully');
+    }
+
+    /**
+     * Mark a product as coming soon, or change its coming soon details when it already is.
+     */
+    private function markComingSoon(Request $request, Product $product)
+    {
+        $data = $request->validate([
+            'variants' => ['required', 'array', 'min:1'],
+            'variants.*.id' => ['required', 'integer', Rule::exists('product_variants', 'id')->where('product_id', $product->id)->whereNull('deleted_at')],
+            'variants.*.expected_price' => ['required', 'numeric', 'gt:0'],
+            'is_prebook' => ['required', 'boolean'],
+            'booking_amount' => ['nullable', 'required_if:is_prebook,true,1', 'numeric', 'gt:0'],
+        ], [
+            'variants.*.expected_price.required' => 'Every variant needs an expected price.',
+            'variants.*.expected_price.gt' => 'Every variant needs an expected price above 0.',
+            'booking_amount.required_if' => 'Booking money is required when pre-booking is allowed.',
+        ]);
+
+        $this->service->setModel($product)->markComingSoon([
+            ...$data,
+            'is_prebook' => (bool) $data['is_prebook'],
+        ])->revalidate();
+
+        return successResponse('Product marked as coming soon');
     }
 
     public function toggleOfficialWarranty(Product $product)

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -44,6 +45,8 @@ class ProductControllerTest extends TestCase
             $table->unsignedBigInteger('brand_id')->nullable();
             $table->unsignedBigInteger('category_id')->nullable();
             $table->string('status')->default('1');
+            $table->integer('a_status')->default(1);
+            $table->integer('booking_amount')->nullable();
             $table->boolean('is_ecommerce')->default(true);
             $table->boolean('is_refurbished')->default(false);
             $table->timestamps();
@@ -140,5 +143,87 @@ class ProductControllerTest extends TestCase
 
         $this->assertStringContainsString('switched off for online sale', $response->json('message'));
         $this->assertDatabaseHas('products', ['id' => 1, 'is_refurbished' => true]);
+    }
+
+    public function test_marking_coming_soon_sets_expected_prices_and_pre_booking(): void
+    {
+        DB::table('product_variants')->where('id', 1)->update(['stock' => true]);
+        DB::table('variant_prices')->insert(['product_variant_id' => 1, 'max_retail_price' => 26000, 'discount_fixed' => 1000]);
+
+        $this->markComingSoon([
+            'variants' => [['id' => 1, 'expected_price' => 25000]],
+            'is_prebook' => true,
+            'booking_amount' => 2000,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('products', ['id' => 1, 'a_status' => 7, 'booking_amount' => 2000]);
+        $this->assertDatabaseHas('product_variants', ['id' => 1, 'stock' => false, 'is_prebook' => true]);
+        $this->assertDatabaseHas('variant_prices', ['product_variant_id' => 1, 'max_retail_price' => 25000, 'discount_fixed' => 0]);
+    }
+
+    public function test_coming_soon_details_can_be_changed_while_coming_soon(): void
+    {
+        DB::table('products')->where('id', 1)->update(['a_status' => 7]);
+
+        $this->markComingSoon(['variants' => [['id' => 1, 'expected_price' => 24000]], 'is_prebook' => false])->assertOk();
+
+        $this->assertDatabaseHas('variant_prices', ['product_variant_id' => 1, 'max_retail_price' => 24000]);
+    }
+
+    public function test_pre_booking_requires_booking_money(): void
+    {
+        $this->markComingSoon(['variants' => [['id' => 1, 'expected_price' => 25000]], 'is_prebook' => true])
+            ->assertJsonValidationErrors(['booking_amount']);
+
+        $this->assertDatabaseHas('products', ['id' => 1, 'a_status' => 1]);
+    }
+
+    public function test_coming_soon_rejects_a_variant_of_another_product(): void
+    {
+        DB::table('products')->insert(['id' => 2, 'product_name' => 'Galaxy S26', 'slug' => 'galaxy-s26']);
+        DB::table('product_variants')->insert(['id' => 2, 'product_id' => 2]);
+
+        $this->markComingSoon(['variants' => [['id' => 2, 'expected_price' => 25000]], 'is_prebook' => false])
+            ->assertJsonValidationErrors(['variants.0.id']);
+    }
+
+    public function test_arrival_ends_pre_booking_and_puts_priced_variants_in_stock(): void
+    {
+        $this->givenComingSoonWithPreBooking();
+
+        $this->postJson(route('product_status.update', 1), ['status' => 6, 'type' => 'for_arrival'])->assertOk();
+
+        $this->assertDatabaseHas('products', ['id' => 1, 'a_status' => 6]);
+        $this->assertDatabaseHas('product_variants', ['id' => 1, 'stock' => true, 'is_prebook' => false]);
+        $this->assertDatabaseHas('product_variants', ['id' => 3, 'stock' => false, 'is_prebook' => false]);
+    }
+
+    public function test_removing_coming_soon_ends_pre_booking_without_adding_stock(): void
+    {
+        $this->givenComingSoonWithPreBooking();
+
+        $this->postJson(route('product_status.update', 1), ['status' => 1, 'type' => 'remove_coming_soon'])->assertOk();
+
+        $this->assertDatabaseHas('products', ['id' => 1, 'a_status' => 1]);
+        $this->assertDatabaseHas('product_variants', ['id' => 1, 'stock' => false, 'is_prebook' => false]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function markComingSoon(array $payload): TestResponse
+    {
+        return $this->postJson(route('product_status.update', 1), ['status' => 7, 'type' => 'coming_soon', ...$payload]);
+    }
+
+    /**
+     * Product 1 is coming soon with pre-booking on: variant 1 has a price, variant 3 has none.
+     */
+    private function givenComingSoonWithPreBooking(): void
+    {
+        DB::table('products')->where('id', 1)->update(['a_status' => 7]);
+        DB::table('product_variants')->where('id', 1)->update(['is_prebook' => true]);
+        DB::table('product_variants')->insert(['id' => 3, 'product_id' => 1, 'is_prebook' => true]);
+        DB::table('variant_prices')->insert(['product_variant_id' => 1, 'max_retail_price' => 25000, 'discount_fixed' => 0]);
     }
 }

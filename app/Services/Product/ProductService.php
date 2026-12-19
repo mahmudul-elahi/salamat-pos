@@ -2,6 +2,7 @@
 
 namespace App\Services\Product;
 
+use App\Enums\ProductStatusEnum;
 use App\Exceptions\GeneralException;
 use App\Models\Pos\Product\AttributeValue;
 use App\Models\Pos\Product\Product;
@@ -515,6 +516,60 @@ class ProductService extends BaseService
         }
 
         return array_map(intval(...), (array) $values);
+    }
+
+    /**
+     * Mark the product as coming soon: each variant's expected price becomes its price (no discount),
+     * nothing is in stock yet, and pre-booking with its booking money is switched for every variant.
+     *
+     * @param  array{variants: list<array{id: int, expected_price: int|float|string}>, is_prebook: bool, booking_amount?: int|float|string|null}  $data
+     */
+    public function markComingSoon(array $data): static
+    {
+        DB::transaction(function () use ($data): void {
+            $this->model->update([
+                'a_status' => ProductStatusEnum::Comming->value,
+                'booking_amount' => $data['is_prebook'] ? $data['booking_amount'] : $this->model->booking_amount,
+            ]);
+
+            $this->model->variants()->where('status', '1')->update([
+                'stock' => 0,
+                'is_prebook' => $data['is_prebook'],
+            ]);
+
+            foreach ($data['variants'] as $variant) {
+                VariantPrice::query()->updateOrCreate(
+                    ['product_variant_id' => $variant['id']],
+                    [
+                        'max_retail_price' => $variant['expected_price'],
+                        'discount_percent' => null,
+                        'discount_fixed' => 0,
+                    ]
+                );
+            }
+        });
+
+        return $this;
+    }
+
+    /**
+     * Take the product out of coming soon: pre-booking ends.
+     * When it has arrived, every variant with a price goes in stock.
+     */
+    public function leaveComingSoon(bool $hasArrived): static
+    {
+        DB::transaction(function () use ($hasArrived): void {
+            $variants = $this->model->variants()->where('status', '1');
+            $variants->clone()->update(['is_prebook' => false]);
+
+            if ($hasArrived) {
+                $variants->clone()
+                    ->whereHas('price', fn ($query) => $query->where('max_retail_price', '>', 0))
+                    ->update(['stock' => 1]);
+            }
+        });
+
+        return $this;
     }
 
     public function revalidate()
