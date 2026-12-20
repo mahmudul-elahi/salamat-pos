@@ -67,9 +67,11 @@ return [
         'client_secret' => env('CARRYBEE_CLIENT_SECRET'),
         'client_context' => env('CARRYBEE_CLIENT_CONTEXT'),
         'store_id' => env('CARRYBEE_STORE_ID'),
-        // Shown on CarryBee's Webhook Integration page; sent in the
-        // X-CB-Webhook-Integration-Header of every webhook call.
+        // CarryBee's fixed account value (shown as "Expected HeaderValue" on
+        // its Webhook Integration page); echoed in X-CB-Webhook-Integration-Header.
         'webhook_secret' => env('CARRYBEE_WEBHOOK_SECRET'),
+        // The secret typed into that form; signs X-Carrybee-Webhook-Signature.
+        'webhook_signing_secret' => env('CARRYBEE_WEBHOOK_SIGNING_SECRET'),
     ],
 
     'bdcourier' => [

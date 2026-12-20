@@ -372,9 +372,29 @@ class CarryBeeControllerTest extends TestCase
     {
         config(['services.carrybee.webhook_secret' => 'cb-secret']);
 
-        $this->postJson(route('carrybee.webhook'), [], ['X-CB-Webhook-Integration-Header' => 'cb-secret'])
+        // What CarryBee really sends: only the event and a signature header.
+        $this->postJson(route('carrybee.webhook'), ['event' => 'webhook.integration'], ['X-Carrybee-Webhook-Signature' => 'abc'])
             ->assertStatus(202)
             ->assertHeader('X-CB-Webhook-Integration-Header', 'cb-secret');
+    }
+
+    public function test_webhook_accepts_events_signed_with_the_form_secret(): void
+    {
+        config(['services.carrybee.webhook_secret' => 'cb-secret', 'services.carrybee.webhook_signing_secret' => 'form-secret']);
+        $order = $this->makeOrder(['consignment_id' => 'C1', 'status' => 'pending']);
+        $body = json_encode(['event' => 'order.picked', 'consignment_id' => 'C1']);
+        $send = fn (string $signature) => $this->call('POST', route('carrybee.webhook'), [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_CARRYBEE_WEBHOOK_SIGNATURE' => $signature,
+        ], $body);
+
+        $send('not-a-signature')->assertUnauthorized();
+        $this->assertSame('pending', $order->fresh()->status);
+
+        $send(hash_hmac('sha256', $body, 'form-secret'))->assertStatus(202);
+        $this->assertSame('Picked', $order->fresh()->status);
+
+        $send(base64_encode(hash_hmac('sha256', $body, 'form-secret', true)))->assertStatus(202);
     }
 
     public function test_webhook_updates_status_and_amounts_from_events(): void

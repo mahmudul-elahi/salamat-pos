@@ -476,32 +476,47 @@ class CarryBeeController extends Controller
     }
 
     /**
-     * Status pushes from CarryBee. Every call carries the secret from their
-     * Webhook Integration page in X-CB-Webhook-Integration-Header, and CarryBee
-     * expects a 202 that echoes the same header back.
+     * Status pushes from CarryBee.
+     *
+     * - The integration check ({"event":"webhook.integration"}) carries no
+     *   secret; CarryBee only wants a 202 that sends back its fixed account
+     *   value in X-CB-Webhook-Integration-Header (CARRYBEE_WEBHOOK_SECRET).
+     * - Real events are signed in X-Carrybee-Webhook-Signature with the secret
+     *   typed into CarryBee's Webhook Integration form
+     *   (CARRYBEE_WEBHOOK_SIGNING_SECRET): HMAC-SHA256 of the raw body.
      */
     public function webhook(Request $request)
     {
-        $secret = (string) config('services.carrybee.webhook_secret');
-        $given = (string) $request->header('X-CB-Webhook-Integration-Header');
+        $integrationValue = (string) config('services.carrybee.webhook_secret');
 
-        // Fails closed: without a configured secret a real call cannot be
-        // told apart from anyone who found the URL.
-        if ($secret === '' || $given === '' || ! hash_equals($secret, $given)) {
-            // Values masked: enough to see what CarryBee sends, not to reuse it.
-            Log::warning('CarryBee webhook rejected', [
-                'headers' => array_keys($request->headers->all()),
-                'given' => $given === '' ? null : substr($given, 0, 8).'…',
-                'payload_keys' => array_keys($request->all()),
-                'event' => $request->input('event'),
-            ]);
-
+        // Fails closed: not configured means nothing is accepted.
+        if ($integrationValue === '') {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
         $reply = fn (string $message) => response()
             ->json(['message' => $message], 202)
-            ->header('X-CB-Webhook-Integration-Header', $secret);
+            ->header('X-CB-Webhook-Integration-Header', $integrationValue);
+
+        // Answering the check changes nothing, so it needs no verification.
+        if ($request->input('event') === 'webhook.integration') {
+            Log::info('CarryBee webhook integration check', [
+                'signature' => $request->header('X-Carrybee-Webhook-Signature'),
+                'body' => $request->getContent(),
+            ]);
+
+            return $reply('Webhook integrated');
+        }
+
+        if (! $this->webhookIsAuthentic($request, $integrationValue)) {
+            Log::warning('CarryBee webhook rejected', [
+                'headers' => array_keys($request->headers->all()),
+                'signature' => $request->header('X-Carrybee-Webhook-Signature'),
+                'event' => $request->input('event'),
+            ]);
+
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
 
         $payload = $request->all();
         $event = (string) ($payload['event'] ?? '');
@@ -569,6 +584,30 @@ class CarryBeeController extends Controller
     /**
      * "order.at-the-sorting-hub" → "At The Sorting Hub".
      */
+    /**
+     * Accepts the signature header (HMAC-SHA256 of the raw body with the form
+     * secret, as hex or base64, optionally "sha256=" prefixed), or the
+     * integration header if CarryBee sends it on events.
+     */
+    private function webhookIsAuthentic(Request $request, string $integrationValue): bool
+    {
+        $header = (string) $request->header('X-CB-Webhook-Integration-Header');
+        if ($header !== '' && hash_equals($integrationValue, $header)) {
+            return true;
+        }
+
+        $signingSecret = (string) config('services.carrybee.webhook_signing_secret');
+        $signature = preg_replace('/^sha256=/i', '', trim((string) $request->header('X-Carrybee-Webhook-Signature')));
+        if ($signingSecret === '' || $signature === '') {
+            return false;
+        }
+
+        $raw = hash_hmac('sha256', $request->getContent(), $signingSecret, true);
+
+        return hash_equals(bin2hex($raw), strtolower($signature))
+            || hash_equals(base64_encode($raw), $signature);
+    }
+
     private function statusFromEvent(string $event): string
     {
         $slug = str_starts_with($event, 'order.') ? substr($event, 6) : $event;
