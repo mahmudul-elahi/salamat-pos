@@ -2770,5 +2770,11 @@
     "normal_delivery": "Normal Delivery",
     "express_delivery": "Express Delivery",
     "normal": "Normal",
-    "express": "Express"
+    "express": "Express",
+    "search_menu": "Search menu",
+    "no_pages_found": "No pages found",
+    "search_pages": "Search pages…",
+    "to_navigate": "to navigate",
+    "to_open": "to open",
+    "to_close": "to close"
 }

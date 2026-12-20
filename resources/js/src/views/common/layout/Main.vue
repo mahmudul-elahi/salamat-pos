@@ -5,6 +5,7 @@ import {useProfileStore} from "@/stores/profile/profile.js";
 import {storeToRefs} from "pinia";
 import {useSettingStore} from "@/stores/setting/setting.js";
 import LandlordSidebar from "@/views/common/layout/inc/LandlordSidebar.vue";
+import CommandPalette from "@/views/common/layout/inc/CommandPalette.vue";
 
 // Reactive variable to track scroll position
 const scrollTop = ref(0);
@@ -64,6 +65,9 @@ const sidebarOffCanvas = () => {
         <landlord-sidebar v-click-outside="sidebarOffCanvas" :setting-data="settings"/>
 
         <div class="sidebar-overlay"></div>
+        <div class="content-corner" aria-hidden="true"></div>
+        <!-- Hidden page search: Ctrl+K / Win+K (⌘K on Mac). No button on purpose. -->
+        <command-palette/>
         <!-- Main content area where router views will be rendered -->
         <div class="main-panel">
             <!-- The wrapper div gives <transition> one element to animate, whatever

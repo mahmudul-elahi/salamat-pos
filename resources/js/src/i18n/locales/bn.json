@@ -2755,5 +2755,11 @@
     "normal_delivery": "নরমাল ডেলিভারি",
     "express_delivery": "এক্সপ্রেস ডেলিভারি",
     "normal": "নরমাল",
-    "express": "এক্সপ্রেস"
+    "express": "এক্সপ্রেস",
+    "search_menu": "মেনু খুঁজুন",
+    "no_pages_found": "কোনো পেজ পাওয়া যায়নি",
+    "search_pages": "পেজ খুঁজুন…",
+    "to_navigate": "নেভিগেট করতে",
+    "to_open": "খুলতে",
+    "to_close": "বন্ধ করতে"
 }
