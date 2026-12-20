@@ -12,24 +12,44 @@ html {
     overflow-y: scroll;
 }
 
-// Bootstrap locks the page behind an open modal with an inline
-// `overflow: hidden; padding-right: <scrollbar>` on body. With html set to
-// overflow-y: scroll above, that would make body its own scroll box (the page
-// jumps to the top) and the padding would shift everything sideways. The
-// scrollbar is always there anyway, so neutralise both: body keeps its normal
-// overflow and no padding, and the modal layer itself stops wheel/touch
-// scrolling from reaching the page (overscroll-behavior on .modal below).
+// While a Bootstrap modal is open the page scrollbar is hidden, without the
+// page jumping or shifting:
+// - Bootstrap's lock is an inline `overflow: hidden` on body. With html at
+//   overflow-y: scroll above, that would make body its own scroll box and
+//   the page would jump to the top, so the lock goes on html instead (keyed
+//   on the inline style too: Bootstrap measures before adding .modal-open).
+// - Bootstrap's inline `padding-right: <scrollbar>` on body keeps the page
+//   content in place; the fixed header (right: 7px, see _navbar.scss) gets
+//   the same 7px added below.
+html:has(> body.modal-open),
+html:has(> body[style*="overflow: hidden"]) {
+    overflow-y: hidden;
+}
+
 body.modal-open,
 body[style*="overflow: hidden"] {
     overflow-x: clip !important;
     overflow-y: visible !important;
-    padding-right: 0 !important;
+
+    .header-top {
+        right: 14px;
+
+        // Below 992px the header normally spans to the edge (right: 0); phones
+        // and tablets have overlay scrollbars, so only mice need the 7px.
+        @media (max-width: 991px) {
+            right: 0;
+        }
+
+        @media (max-width: 991px) and (pointer: fine) {
+            right: 7px;
+        }
+    }
 }
 
 .modal {
     overscroll-behavior: contain;
-    // Bootstrap pads the modal by the scrollbar width when it hides the
-    // scrollbar; ours stays, so that padding would just push the dialog off-centre.
+    // Bootstrap pads the modal by the scrollbar width; the modal covers the
+    // whole window, so that padding would just push the dialog off-centre.
     padding-left: 0 !important;
     padding-right: 0 !important;
 }
