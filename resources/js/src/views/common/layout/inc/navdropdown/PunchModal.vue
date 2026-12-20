@@ -2,8 +2,8 @@
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useToast } from "vue-toastification";
-import { format } from "date-fns";
-import { LogIn, LogOut, MapPin, WarningTriangle, Camera, EditPencil, ArrowRight, Home } from "@iconoir/vue";
+import { format, parse, isToday, isValid } from "date-fns";
+import { LogIn, LogOut, MapPin, WarningTriangle, Camera, EditPencil, Clock, Home } from "@iconoir/vue";
 import Axios from "@/services/axios";
 import { HRM_ATTENDANCES } from "@/services/endpoints/hrm.js";
 import SelfieCapture from "./SelfieCapture.vue";
@@ -41,6 +41,28 @@ const geoProvider = computed(() => props.todayStatus?.geo_provider ?? 'none');
 const geoApiKey   = computed(() => props.todayStatus?.geo_api_key  ?? null);
 
 const isPunchOut = computed(() => props.mode === 'out');
+
+/* ── Punch-out summary: punch-in date and time worked so far ── */
+const punchInStart = computed(() => {
+    const { in_date: d, in_time: tm } = props.todayStatus ?? {};
+    if (!d || !tm) return null;
+    const start = parse(`${d} ${tm}`, 'yyyy-MM-dd h:mm a', new Date());
+    return isValid(start) ? start : null;
+});
+
+const inDateLabel = computed(() => {
+    const raw = props.todayStatus?.in_date;
+    const d = raw ? parse(raw, 'yyyy-MM-dd', new Date()) : null;
+    if (!d || !isValid(d)) return raw ?? '';
+    return isToday(d) ? `${t('today')} · ${format(d, 'dd-MM-yyyy')}` : format(d, 'dd-MM-yyyy');
+});
+
+const workedLabel = computed(() => {
+    if (!punchInStart.value) return null;
+    const mins = Math.floor((now.value - punchInStart.value) / 60000);
+    if (mins < 0 || mins > 24 * 60) return null;
+    return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+});
 
 /* ── Static map image URL ───────────────────────────── */
 const mapImageUrl = computed(() => {
@@ -214,21 +236,27 @@ const submit = () => {
                         <div>
                             <p class="punch-time__label">{{ $t('punch_in_date_time') }}</p>
                             <p class="punch-time__value">{{ todayStatus.in_time }}</p>
-                            <p class="punch-time__date">{{ todayStatus.in_date }}</p>
+                            <p class="punch-time__date">{{ inDateLabel }}</p>
+                            <span v-if="todayStatus.work_from_home" class="punch-tag">
+                                <Home width="12" height="12" /> {{ $t('work_from_home') }}
+                            </span>
                         </div>
                     </div>
-                    <ArrowRight class="punch-summary__arrow" />
+
+                    <div v-if="workedLabel" class="punch-duration">
+                        <span class="punch-duration__pill"><Clock width="14" height="14" /> {{ workedLabel }}</span>
+                        <span class="punch-duration__label">{{ $t('total_worked') }}</span>
+                    </div>
+                    <div v-else class="punch-duration punch-duration--empty"></div>
+
                     <div class="punch-time">
                         <div class="punch-icon punch-icon--out"><LogOut /></div>
                         <div>
                             <p class="punch-time__label">{{ $t('punch_out_date_time') }}</p>
                             <p class="punch-time__value">{{ format(now, 'h:mm a') }}</p>
-                            <p class="punch-time__date">Today · {{ format(now, 'dd-MM-yyyy') }}</p>
+                            <p class="punch-time__date">{{ $t('today') }} · {{ format(now, 'dd-MM-yyyy') }}</p>
                         </div>
                     </div>
-                    <span v-if="todayStatus.work_from_home" class="punch-wfh punch-wfh--on ms-auto">
-                        <Home width="15" height="15" /> {{ $t('work_from_home') }}
-                    </span>
                 </template>
 
                 <template v-else>
@@ -237,7 +265,7 @@ const submit = () => {
                         <div>
                             <p class="punch-time__label">{{ $t('punch_in_date_time') }}</p>
                             <p class="punch-time__value">{{ format(now, 'h:mm a') }}</p>
-                            <p class="punch-time__date">Today · {{ format(now, 'dd-MM-yyyy') }}</p>
+                            <p class="punch-time__date">{{ $t('today') }} · {{ format(now, 'dd-MM-yyyy') }}</p>
                         </div>
                     </div>
                     <label for="punch_work_from_home" class="punch-wfh ms-auto"
@@ -338,14 +366,69 @@ p { margin: 0; }
     border: 1px solid rgba(var(--tone), 0.2);
     background: rgba(var(--tone), 0.06);
 
-    &--out { --tone: 220, 38, 38; }
+    /* Punch out: neutral card, in-time | worked | out-time */
+    &--out {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        border-color: var(--border-color);
+        background: color-mix(in srgb, var(--font-color) 3%, transparent);
 
-    &__arrow {
-        width: 18px;
-        height: 18px;
-        color: var(--secondary-font-color, #9ca3af);
-        flex-shrink: 0;
+        .punch-time:last-child { justify-self: end; }
     }
+}
+
+.punch-duration {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 150px;
+    position: relative;
+
+    /* thin line running through the pill toward both times */
+    &::before {
+        content: '';
+        position: absolute;
+        top: 14px;
+        left: 0;
+        right: 0;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__pill {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background: var(--white);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--font-color);
+
+        svg { color: var(--secondary-font-color, #6b7280); }
+    }
+
+    &__label {
+        font-size: 11px;
+        color: var(--secondary-font-color, #6b7280);
+    }
+}
+
+.punch-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(16, 160, 112, 0.1);
+    color: #059669;
+    font-size: 11px;
+    font-weight: 600;
 }
 
 .punch-time {
@@ -523,7 +606,18 @@ p { margin: 0; }
 }
 
 @media (max-width: 575px) {
-    .punch-summary__arrow { display: none; }
+    .punch-summary--out {
+        grid-template-columns: 1fr;
+
+        .punch-time:last-child { justify-self: start; }
+    }
+    .punch-duration {
+        align-items: center;
+        flex-direction: row;
+        gap: 8px;
+        &::before { display: none; }
+    }
+    .punch-duration--empty { display: none; }
     .punch-wfh { margin-left: 0 !important; }
 }
 </style>
