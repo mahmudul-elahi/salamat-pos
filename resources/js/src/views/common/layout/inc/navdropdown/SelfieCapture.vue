@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onBeforeUnmount } from "vue";
-import { Camera, VideoCameraOff, RefreshDouble } from "@iconoir/vue";
+import { VideoCameraOff, RefreshDouble } from "@iconoir/vue";
 
 const props = defineProps({
     modelValue: { type: [Blob, null], default: null },
@@ -13,6 +13,7 @@ const stream         = ref(null);
 const previewUrl     = ref(null);
 const cameraError    = ref(null);
 const starting       = ref(false);
+const flash          = ref(false);
 
 const stopStream = () => {
     stream.value?.getTracks().forEach((track) => track.stop());
@@ -52,6 +53,9 @@ const startCamera = async () => {
 
 const capture = () => {
     if (!videoEl.value) return;
+
+    flash.value = true;
+    setTimeout(() => { flash.value = false; }, 350);
 
     const canvas = document.createElement("canvas");
     canvas.width  = videoEl.value.videoWidth;
@@ -96,13 +100,18 @@ startCamera();
                 <span>{{ cameraError }}</span>
             </div>
 
+            <div v-if="flash" class="selfie-capture__flash"></div>
+
             <template v-if="!cameraError">
-                <button v-if="!previewUrl" type="button" class="selfie-capture__action"
-                    :disabled="starting" @click="capture">
-                    <Camera width="16" height="16" /> {{ $t('take_selfie') }}
+                <!-- iPhone-style shutter -->
+                <button v-if="!previewUrl" type="button" class="selfie-capture__shutter"
+                    :disabled="starting" :title="$t('take_selfie')" :aria-label="$t('take_selfie')"
+                    @click="capture">
+                    <span></span>
                 </button>
-                <button v-else type="button" class="selfie-capture__action" @click="retake">
-                    <RefreshDouble width="16" height="16" /> {{ $t('retake_selfie') }}
+                <button v-else type="button" class="selfie-capture__retake"
+                    :title="$t('retake_selfie')" :aria-label="$t('retake_selfie')" @click="retake">
+                    <RefreshDouble width="18" height="18" />
                 </button>
             </template>
         </div>
@@ -134,30 +143,66 @@ startCamera();
         transform: scaleX(-1);
     }
 
-    /* Capture / retake button floating over the bottom of the picture */
-    &__action {
+    /* Round shutter, like the iPhone camera */
+    &__shutter {
         position: absolute;
         left: 50%;
-        bottom: 10px;
+        bottom: 12px;
         transform: translateX(-50%);
-        display: inline-flex;
+        width: 56px;
+        height: 56px;
+        padding: 0;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        background: transparent;
+        display: flex;
         align-items: center;
-        gap: 6px;
-        height: 32px;
-        padding: 0 12px;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+
+        span {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        &:hover span { background: #f1f1f1; }
+        &:active span { transform: scale(0.86); }
+        &:disabled { opacity: 0.5; cursor: default; }
+    }
+
+    /* Small round retake button after the photo is taken */
+    &__retake {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        width: 40px;
+        height: 40px;
+        padding: 0;
         border: none;
-        border-radius: 6px;
-        background: rgba(17, 24, 39, 0.62);
+        border-radius: 50%;
+        background: rgba(17, 24, 39, 0.55);
         backdrop-filter: blur(6px);
         color: #fff;
-        font-size: 12.5px;
-        font-weight: 600;
-        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
         transition: background-color 0.2s ease;
 
         &:hover { background: rgba(17, 24, 39, 0.8); }
-        &:disabled { opacity: 0.6; cursor: default; }
+    }
+
+    /* Quick white flash when the photo is taken */
+    &__flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        pointer-events: none;
+        animation: selfie-flash 0.35s ease-out forwards;
     }
 
     &__error {
@@ -170,5 +215,10 @@ startCamera();
         text-align: center;
         padding: 8px;
     }
+}
+
+@keyframes selfie-flash {
+    from { opacity: 0.85; }
+    to   { opacity: 0; }
 }
 </style>
