@@ -10,6 +10,7 @@ import Paginate from "@/views/global/datatable/Paginate.vue";
 import EmptyMessage from "@/views/global/datatable/EmptyMessage.vue";
 import DropdownAction from "@/views/global/datatable/DropdownAction.vue";
 import Axios from "@/services/axios";
+import vDragScroll from "@/directives/dragScroll.js";
 import { Download, Filter, Upload, ViewGrid, List, Search, CheckCircle, Circle, Table2Columns } from "@iconoir/vue";
 import { useToast } from "vue-toastification";
 
@@ -463,7 +464,7 @@ onBeforeUnmount(() => {
             </p>
         </div>
         <div class="data-wrapper">
-            <div class="table-responsive position-relative rounded-default" :style="[
+            <div v-drag-scroll class="table-responsive position-relative rounded-default" :style="[
                 !isUndefined(options.boxShadow) &&
                     options.boxShadow === false
                     ? 'box-shadow:none'
@@ -737,6 +738,16 @@ onBeforeUnmount(() => {
     .dt-skeleton,
     .dt-row-in {
         animation: none;
+    }
+}
+
+// Drag-to-scroll (v-drag-scroll): grabbing hand and no text selection while dragging.
+.table-responsive.is-drag-scrolling {
+    cursor: grabbing;
+    user-select: none;
+
+    * {
+        cursor: grabbing !important;
     }
 }
 
