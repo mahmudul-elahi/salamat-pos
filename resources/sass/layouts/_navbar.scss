@@ -114,8 +114,8 @@
         }
 
         .nav-profile-img img {
-            width: 36px;
-            height: 36px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
         }
 
@@ -144,47 +144,34 @@
                 height: 20px;
             }
         }
-        // Theme, notification and language buttons: same height and corner
-        // as the punch/shop buttons, with a soft hover.
         .nav-toggle-icon {
-            width: 36px;
-            height: 36px;
+            width: 35px;
+            height: 35px;
             display: flex;
             justify-content: center;
             align-items: center;
-            border-radius: 6px;
+            border-radius: 10px;
             border: 1px solid var(--border-color);
-            transition: background-color 0.2s ease, border-color 0.2s ease;
-
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
             svg {
                 color: var(--menu-font-title-color);
-                width: 19px;
-                height: 19px;
+                width: 20px;
+                height: 20px;
                 transition: color 0.2s ease;
             }
         }
 
+        // Soft hover for the theme, notification and language boxes.
         .nav-link:hover .nav-toggle-icon,
         .nav-link[aria-expanded="true"] .nav-toggle-icon,
         .nav-link.nav-toggle-icon:hover,
         .nav-link.nav-toggle-icon[aria-expanded="true"] {
-            background-color: #2b876811;
-            border-color: #2b876840;
+            background-color: #2b876810;
+            border-color: #2b876845;
+            transform: translateY(-1px);
 
             svg {
-                color: var(--primary);
-            }
-        }
-
-        // Profile: avatar + name get a soft highlight on hover / when open.
-        .nav-profile > .nav-link {
-            padding: 3px 4px 3px 10px !important;
-            border-radius: 6px;
-            transition: background-color 0.2s ease;
-
-            &:hover,
-            &[aria-expanded="true"] {
-                background-color: #2b876811;
+                color: #2b8768;
             }
         }
         .multi-list-wrapper {
@@ -203,7 +190,7 @@
         .divider {
             background-color: var(--border-color);
             width: 1px;
-            height: 24px;
+            height: 28px;
         }
     }
 }

@@ -90,38 +90,37 @@ onMounted(fetchShops);
 }
 
 /* ── Trigger Button ── */
-// Same soft tinted style as the punch/break buttons, in indigo.
 .shop-trigger {
-    --tone: 99, 102, 241;
     display: flex;
     align-items: center;
     gap: 7px;
     height: 36px;
-    padding: 0 10px 0 6px;
-    background: rgba(var(--tone), 0.1);
-    border: 1px solid rgba(var(--tone), 0.28);
-    border-radius: 6px;
-    color: rgb(var(--tone)) !important;
+    padding: 0 12px 0 6px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 50px;
+    color: #fff !important;
     text-decoration: none;
     font-size: 0.8rem;
     font-weight: 600;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(99, 102, 241, 0.25);
+    transition: all 0.2s ease;
+    border: none;
 
     &::after { display: none; } // remove default bootstrap caret
 
-    &:hover,
-    &[aria-expanded="true"] {
-        background: rgba(var(--tone), 0.16);
-        border-color: rgba(var(--tone), 0.45);
-        color: rgb(var(--tone)) !important;
+    &:hover {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(99, 102, 241, 0.35);
+        transform: translateY(-1px);
+        color: #fff !important;
     }
 
     .shop-icon-wrap {
         width: 24px;
         height: 24px;
-        background: rgb(var(--tone));
-        color: #fff;
-        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -147,7 +146,7 @@ onMounted(fetchShops);
     }
 
     @media (max-width: 575px) {
-        padding: 0 6px 0 5px;
+        padding: 0 8px 0 5px;
         gap: 4px;
     }
 
