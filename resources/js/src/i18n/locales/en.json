@@ -2776,5 +2776,7 @@
     "search_pages": "Search pages…",
     "to_navigate": "to navigate",
     "to_open": "to open",
-    "to_close": "to close"
+    "to_close": "to close",
+    "optional": "Optional",
+    "ip_address": "IP address"
 }

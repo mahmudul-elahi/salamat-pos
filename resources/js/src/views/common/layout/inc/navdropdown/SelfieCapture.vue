@@ -86,9 +86,7 @@ startCamera();
 </script>
 
 <template>
-    <div class="selfie-capture mb-4">
-        <p class="text-muted mb-2">{{ $t('selfie_hint') }}</p>
-
+    <div class="selfie-capture">
         <div class="selfie-capture__frame">
             <img v-if="previewUrl" :src="previewUrl" alt="Selfie preview" class="selfie-capture__media" />
             <video v-else-if="!cameraError" ref="videoEl" autoplay muted playsinline
@@ -97,16 +95,16 @@ startCamera();
                 <VideoCameraOff width="28" height="28" />
                 <span>{{ cameraError }}</span>
             </div>
-        </div>
 
-        <div v-if="!cameraError" class="mt-2">
-            <button v-if="!previewUrl" type="button" class="btn btn-sm btn-outline-primary"
-                :disabled="starting" @click="capture">
-                <Camera width="16" height="16" class="me-1" /> {{ $t('take_selfie') }}
-            </button>
-            <button v-else type="button" class="btn btn-sm btn-outline-secondary" @click="retake">
-                <RefreshDouble width="16" height="16" class="me-1" /> {{ $t('retake_selfie') }}
-            </button>
+            <template v-if="!cameraError">
+                <button v-if="!previewUrl" type="button" class="selfie-capture__action"
+                    :disabled="starting" @click="capture">
+                    <Camera width="16" height="16" /> {{ $t('take_selfie') }}
+                </button>
+                <button v-else type="button" class="selfie-capture__action" @click="retake">
+                    <RefreshDouble width="16" height="16" /> {{ $t('retake_selfie') }}
+                </button>
+            </template>
         </div>
     </div>
 </template>
@@ -114,11 +112,12 @@ startCamera();
 <style scoped lang="scss">
 .selfie-capture {
     &__frame {
-        width: 200px;
-        height: 150px;
-        border-radius: 10px;
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 6px;
         overflow: hidden;
-        background: #000;
+        background: #111827;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -133,6 +132,32 @@ startCamera();
 
     &__media--mirrored {
         transform: scaleX(-1);
+    }
+
+    /* Capture / retake button floating over the bottom of the picture */
+    &__action {
+        position: absolute;
+        left: 50%;
+        bottom: 10px;
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(17, 24, 39, 0.62);
+        backdrop-filter: blur(6px);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+
+        &:hover { background: rgba(17, 24, 39, 0.8); }
+        &:disabled { opacity: 0.6; cursor: default; }
     }
 
     &__error {

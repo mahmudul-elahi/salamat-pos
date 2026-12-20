@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useToast } from "vue-toastification";
 import { format } from "date-fns";
-import { LogIn, LogOut } from "@iconoir/vue";
+import { LogIn, LogOut, MapPin, WarningTriangle, Camera, EditPencil, ArrowRight, Home } from "@iconoir/vue";
 import Axios from "@/services/axios";
 import { HRM_ATTENDANCES } from "@/services/endpoints/hrm.js";
 import SelfieCapture from "./SelfieCapture.vue";
@@ -206,71 +206,77 @@ const submit = () => {
         :preloader="submitting" @submit="submit" @close="$emit('close')">
         <template #body>
 
-            <!-- Time row -->
-            <div class="row g-4 mb-4">
-                <div class="col-md-6 d-flex gap-3 align-items-start">
-                    <div class="punch-icon"
-                        :class="isPunchOut ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-                        <component :is="isPunchOut ? LogOut : LogIn" />
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1">
-                            {{ isPunchOut ? $t('punch_out_date_time') : $t('punch_in_date_time') }}
-                        </p>
-                        <p class="fw-bold mb-1">Today ({{ format(now, 'h:mm a') }})</p>
-                        <p class="text-muted mb-0">{{ format(now, 'dd-MM-yyyy') }}</p>
-                    </div>
-                </div>
-
-                <div v-if="isPunchOut" class="col-md-6 d-flex gap-3 align-items-start">
-                    <div class="punch-icon bg-success-subtle text-success">
-                        <LogIn />
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1">{{ $t('punch_in_date_time') }}</p>
-                        <p class="fw-bold mb-1">Today ({{ todayStatus.in_time }})</p>
-                        <p class="text-muted mb-2">{{ todayStatus.in_date }}</p>
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" disabled
-                                :checked="todayStatus.work_from_home" />
-                            <label class="form-check-label">{{ $t('work_from_home') }}</label>
+            <!-- Time summary -->
+            <div class="punch-summary mb-3" :class="isPunchOut ? 'punch-summary--out' : 'punch-summary--in'">
+                <template v-if="isPunchOut">
+                    <div class="punch-time">
+                        <div class="punch-icon punch-icon--in"><LogIn /></div>
+                        <div>
+                            <p class="punch-time__label">{{ $t('punch_in_date_time') }}</p>
+                            <p class="punch-time__value">{{ todayStatus.in_time }}</p>
+                            <p class="punch-time__date">{{ todayStatus.in_date }}</p>
                         </div>
                     </div>
-                </div>
-
-                <div v-else class="col-md-6">
-                    <div class="form-check form-switch mt-2">
-                        <input id="punch_work_from_home" class="form-check-input" type="checkbox"
-                            v-model="workFromHome" />
-                        <label class="form-check-label" for="punch_work_from_home">
-                            {{ $t('work_from_home') }}
-                        </label>
+                    <ArrowRight class="punch-summary__arrow" />
+                    <div class="punch-time">
+                        <div class="punch-icon punch-icon--out"><LogOut /></div>
+                        <div>
+                            <p class="punch-time__label">{{ $t('punch_out_date_time') }}</p>
+                            <p class="punch-time__value">{{ format(now, 'h:mm a') }}</p>
+                            <p class="punch-time__date">Today · {{ format(now, 'dd-MM-yyyy') }}</p>
+                        </div>
                     </div>
-                </div>
+                    <span v-if="todayStatus.work_from_home" class="punch-wfh punch-wfh--on ms-auto">
+                        <Home width="15" height="15" /> {{ $t('work_from_home') }}
+                    </span>
+                </template>
 
-                <div v-if="multipleShifts" class="col-md-12">
-                    <label class="form-label mb-1 fw-semibold">{{ $t('work_shift') }} <span class="text-danger">*</span></label>
-                    <select class="form-select" v-model="selectedShiftId" required>
-                        <option :value="null" disabled>{{ $t('select_work_shift') }}</option>
-                        <option v-for="shift in availableWorkShifts" :key="shift.id" :value="shift.id">
-                            {{ shift.name }}
-                        </option>
-                    </select>
-                </div>
+                <template v-else>
+                    <div class="punch-time">
+                        <div class="punch-icon punch-icon--in"><LogIn /></div>
+                        <div>
+                            <p class="punch-time__label">{{ $t('punch_in_date_time') }}</p>
+                            <p class="punch-time__value">{{ format(now, 'h:mm a') }}</p>
+                            <p class="punch-time__date">Today · {{ format(now, 'dd-MM-yyyy') }}</p>
+                        </div>
+                    </div>
+                    <label for="punch_work_from_home" class="punch-wfh ms-auto"
+                        :class="{ 'punch-wfh--on': workFromHome }">
+                        <Home width="15" height="15" />
+                        {{ $t('work_from_home') }}
+                        <span class="form-check form-switch mb-0 ms-1">
+                            <input id="punch_work_from_home" class="form-check-input" type="checkbox"
+                                v-model="workFromHome" />
+                        </span>
+                    </label>
+                </template>
             </div>
 
-            <!-- Location info card -->
-            <div class="punch-location mb-4">
+            <div v-if="multipleShifts" class="mb-3">
+                <label class="form-label mb-1 fw-semibold">{{ $t('work_shift') }} <span class="text-danger">*</span></label>
+                <select class="form-select" v-model="selectedShiftId" required>
+                    <option :value="null" disabled>{{ $t('select_work_shift') }}</option>
+                    <option v-for="shift in availableWorkShifts" :key="shift.id" :value="shift.id">
+                        {{ shift.name }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- Location card -->
+            <div class="punch-card punch-location mb-3">
+                <div class="punch-card__head">
+                    <MapPin width="16" height="16" /> {{ $t('location') }}
+                </div>
+
                 <div v-if="locationLoading" class="punch-location__loading">
                     <div class="spinner-border spinner-border-sm text-secondary me-2"></div>
                     {{ $t('detecting_location') }}
                 </div>
 
                 <template v-else>
-                    <!-- Info row -->
                     <div class="punch-location__info">
                         <div class="punch-location__row">
-                            <span class="punch-location__label">IP</span>
+                            <span class="punch-location__label">{{ $t('ip_address') }}</span>
                             <span class="punch-location__value">{{ ip ?? '—' }}</span>
                         </div>
                         <div v-if="latitude && longitude" class="punch-location__row">
@@ -283,53 +289,154 @@ const submit = () => {
                             <span class="punch-location__label">{{ $t('address') }}</span>
                             <span class="punch-location__value">{{ address }}</span>
                         </div>
+                        <div v-if="locationError" class="punch-location__error">
+                            <WarningTriangle width="15" height="15" /> {{ locationError }}
+                        </div>
                     </div>
 
-                    <!-- Map -->
                     <div v-if="mapImageUrl" class="punch-location__map">
                         <img :src="mapImageUrl" alt="Location map" loading="lazy" />
-                    </div>
-
-                    <!-- Error -->
-                    <div v-if="locationError" class="alert alert-warning py-2 mb-0 mt-2">
-                        {{ locationError }}
                     </div>
                 </template>
             </div>
 
-            <!-- Selfie -->
-            <selfie-capture v-model="selfieBlob" />
-
-            <!-- Note -->
-            <p class="text-muted mb-2">
-                {{ isPunchOut ? $t('punch_out_note_hint') : $t('punch_in_note_hint') }}
-            </p>
-            <textarea class="form-control" rows="3" v-model="note" :placeholder="$t('note')"></textarea>
+            <!-- Selfie + note -->
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="punch-section-title">
+                        <Camera width="16" height="16" /> {{ $t('selfie') }}
+                        <span class="punch-optional">{{ $t('optional') }}</span>
+                    </div>
+                    <selfie-capture v-model="selfieBlob" />
+                </div>
+                <div class="col-md-7 d-flex flex-column">
+                    <div class="punch-section-title">
+                        <EditPencil width="16" height="16" /> {{ $t('note') }}
+                        <span class="punch-optional">{{ $t('optional') }}</span>
+                    </div>
+                    <textarea class="form-control punch-note" rows="4" v-model="note"
+                        :placeholder="isPunchOut ? $t('punch_out_note_hint') : $t('punch_in_note_hint')"></textarea>
+                </div>
+            </div>
 
         </template>
     </app-modal>
 </template>
 
 <style scoped lang="scss">
+p { margin: 0; }
+
+/* Time summary strip */
+.punch-summary {
+    --tone: 16, 160, 112;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 18px;
+    padding: 14px 16px;
+    border-radius: 6px;
+    border: 1px solid rgba(var(--tone), 0.2);
+    background: rgba(var(--tone), 0.06);
+
+    &--out { --tone: 220, 38, 38; }
+
+    &__arrow {
+        width: 18px;
+        height: 18px;
+        color: var(--secondary-font-color, #9ca3af);
+        flex-shrink: 0;
+    }
+}
+
+.punch-time {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    &__label {
+        font-size: 12px;
+        color: var(--secondary-font-color, #6b7280);
+    }
+
+    &__value {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--font-color);
+    }
+
+    &__date {
+        font-size: 12px;
+        color: var(--secondary-font-color, #6b7280);
+    }
+}
+
 .punch-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    color: #fff;
+
+    &--in  { background: linear-gradient(135deg, #10b981, #059669); }
+    &--out { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+    svg { width: 20px; height: 20px; }
 }
 
-/* Location card */
-.punch-location {
+/* Work-from-home toggle as a small pill */
+.punch-wfh {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 6px;
     border: 1px solid var(--border-color);
-    border-radius: 10px;
+    background: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--font-color);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+
+    &--on {
+        border-color: rgba(16, 160, 112, 0.45);
+        color: #059669;
+    }
+
+    .form-switch { padding-left: 2.25em; min-height: 0; }
+    .form-check-input { cursor: pointer; margin-top: 0; }
+}
+
+/* Shared card */
+.punch-card {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
     overflow: hidden;
     background: var(--white);
 
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--font-color);
+
+        svg { color: var(--secondary-font-color, #6b7280); }
+    }
+}
+
+.punch-location {
     &__loading {
-        padding: 16px;
+        padding: 14px 16px;
         display: flex;
         align-items: center;
         font-size: 13px;
@@ -337,10 +444,10 @@ const submit = () => {
     }
 
     &__info {
-        padding: 14px 16px;
+        padding: 12px 16px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 8px;
     }
 
     &__row {
@@ -351,10 +458,9 @@ const submit = () => {
     }
 
     &__label {
-        width: 90px;
+        width: 100px;
         flex-shrink: 0;
         color: var(--secondary-font-color, #6b7280);
-        font-weight: 500;
     }
 
     &__value {
@@ -363,14 +469,61 @@ const submit = () => {
         word-break: break-all;
     }
 
+    &__error {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 10px;
+        border-radius: 6px;
+        background: rgba(217, 119, 6, 0.08);
+        color: #b45309;
+        font-size: 13px;
+
+        svg { flex-shrink: 0; }
+    }
+
     &__map {
         border-top: 1px solid var(--border-color);
         img {
             display: block;
             width: 100%;
-            height: 240px;
+            height: 220px;
             object-fit: cover;
         }
     }
+}
+
+/* Selfie / note headings */
+.punch-section-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--font-color);
+
+    svg { color: var(--secondary-font-color, #6b7280); }
+}
+
+.punch-optional {
+    margin-left: 2px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--font-color) 7%, transparent);
+    color: var(--secondary-font-color, #6b7280);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.punch-note {
+    flex: 1;
+    min-height: 120px;
+    resize: vertical;
+}
+
+@media (max-width: 575px) {
+    .punch-summary__arrow { display: none; }
+    .punch-wfh { margin-left: 0 !important; }
 }
 </style>

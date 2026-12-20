@@ -2761,5 +2761,7 @@
     "search_pages": "পেজ খুঁজুন…",
     "to_navigate": "নেভিগেট করতে",
     "to_open": "খুলতে",
-    "to_close": "বন্ধ করতে"
+    "to_close": "বন্ধ করতে",
+    "optional": "ঐচ্ছিক",
+    "ip_address": "আইপি ঠিকানা"
 }
