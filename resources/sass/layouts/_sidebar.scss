@@ -282,11 +282,11 @@
     position: fixed;
     top: 70px;
     left: 260px;
-    width: 18px;
-    height: 18px;
+    width: 10px;
+    height: 10px;
     z-index: 999;
     pointer-events: none;
-    background: radial-gradient(circle at 100% 100%, transparent 17.5px, var(--white) 18px);
+    background: radial-gradient(circle at 100% 100%, transparent 9.5px, var(--white) 10px);
     transition: vars.$transition;
 
     @media (max-width: 991px) {
