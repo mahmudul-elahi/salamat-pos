@@ -488,6 +488,14 @@ class CarryBeeController extends Controller
         // Fails closed: without a configured secret a real call cannot be
         // told apart from anyone who found the URL.
         if ($secret === '' || $given === '' || ! hash_equals($secret, $given)) {
+            // Values masked: enough to see what CarryBee sends, not to reuse it.
+            Log::warning('CarryBee webhook rejected', [
+                'headers' => array_keys($request->headers->all()),
+                'given' => $given === '' ? null : substr($given, 0, 8).'…',
+                'payload_keys' => array_keys($request->all()),
+                'event' => $request->input('event'),
+            ]);
+
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
