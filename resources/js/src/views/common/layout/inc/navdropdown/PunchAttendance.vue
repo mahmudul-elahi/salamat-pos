@@ -101,46 +101,48 @@ onMounted(fetchStatus);
 }
 
 .punch-btn {
+    // Soft tinted buttons: each keeps its colour (--tone) as text, icon and
+    // a light fill instead of a solid gradient with a glow.
+    --tone: 16, 185, 129;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border: none;
-    border-radius: 50px;
-    font-size: 0.78rem;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px 0 6px;
+    border: 1px solid rgba(var(--tone), 0.28);
+    border-radius: 6px;
+    background: rgba(var(--tone), 0.1);
+    color: rgb(var(--tone));
+    font-size: 0.8rem;
     font-weight: 600;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.1px;
     cursor: pointer;
-    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    overflow: hidden;
     white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 
-    &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: rgba(255, 255, 255, 0.15);
-        opacity: 0;
-        transition: opacity 0.2s;
-    }
-
-    &:hover::before {
-        opacity: 1;
+    &:hover {
+        background: rgba(var(--tone), 0.16);
+        border-color: rgba(var(--tone), 0.45);
     }
 
     &:active {
-        transform: scale(0.96);
+        background: rgba(var(--tone), 0.22);
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgba(var(--tone), 0.5);
+        outline-offset: 2px;
     }
 
     &__icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.25);
+        width: 24px;
+        height: 24px;
+        border-radius: 5px;
+        background: rgb(var(--tone));
+        color: #fff;
         flex-shrink: 0;
     }
 
@@ -148,52 +150,20 @@ onMounted(fetchStatus);
         line-height: 1;
     }
 
-    /* Punch In — green gradient */
     &--in {
-        background: linear-gradient(135deg, #10b981, #059669);
-        color: #fff;
-        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
-
-        &:hover {
-            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.5);
-            transform: translateY(-1px);
-        }
+        --tone: 16, 160, 112;
     }
 
-    /* Punch Out — red gradient */
     &--out {
-        background: linear-gradient(135deg, #ef4444, #dc2626);
-        color: #fff;
-        box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
-
-        &:hover {
-            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.5);
-            transform: translateY(-1px);
-        }
+        --tone: 220, 38, 38;
     }
 
-    /* Take Break — amber gradient */
     &--break {
-        background: linear-gradient(135deg, #f59e0b, #d97706);
-        color: #fff;
-        box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
-
-        &:hover {
-            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45);
-            transform: translateY(-1px);
-        }
+        --tone: 217, 119, 6;
     }
 
-    /* End Break — indigo gradient */
     &--break-active {
-        background: linear-gradient(135deg, #6366f1, #4f46e5);
-        color: #fff;
-        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
-
-        &:hover {
-            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.5);
-            transform: translateY(-1px);
-        }
+        --tone: 79, 70, 229;
     }
 }
 </style>

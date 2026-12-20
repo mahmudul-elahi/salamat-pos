@@ -90,35 +90,38 @@ onMounted(fetchShops);
 }
 
 /* ── Trigger Button ── */
+// Same soft tinted style as the punch/break buttons, in indigo.
 .shop-trigger {
+    --tone: 99, 102, 241;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px 5px 6px;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    border-radius: 50px;
-    color: #fff !important;
+    gap: 7px;
+    height: 36px;
+    padding: 0 10px 0 6px;
+    background: rgba(var(--tone), 0.1);
+    border: 1px solid rgba(var(--tone), 0.28);
+    border-radius: 6px;
+    color: rgb(var(--tone)) !important;
     text-decoration: none;
     font-size: 0.8rem;
     font-weight: 600;
-    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
-    transition: all 0.2s ease;
-    border: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 
     &::after { display: none; } // remove default bootstrap caret
 
-    &:hover {
-        background: linear-gradient(135deg, #4f46e5, #7c3aed);
-        box-shadow: 0 4px 16px rgba(99, 102, 241, 0.55);
-        transform: translateY(-1px);
-        color: #fff !important;
+    &:hover,
+    &[aria-expanded="true"] {
+        background: rgba(var(--tone), 0.16);
+        border-color: rgba(var(--tone), 0.45);
+        color: rgb(var(--tone)) !important;
     }
 
     .shop-icon-wrap {
         width: 24px;
         height: 24px;
-        background: rgba(255, 255, 255, 0.25);
-        border-radius: 50%;
+        background: rgb(var(--tone));
+        color: #fff;
+        border-radius: 5px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -144,7 +147,7 @@ onMounted(fetchShops);
     }
 
     @media (max-width: 575px) {
-        padding: 5px 8px 5px 5px;
+        padding: 0 6px 0 5px;
         gap: 4px;
     }
 
@@ -153,6 +156,11 @@ onMounted(fetchShops);
         height: 13px;
         opacity: 0.8;
         flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    &[aria-expanded="true"] .shop-arrow {
+        transform: rotate(180deg);
     }
 }
 
