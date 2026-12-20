@@ -196,7 +196,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         height: 34px;
         flex-shrink: 0;
         border-radius: 6px;
-        background: var(--base-color);
+        background: color-mix(in srgb, var(--font-color) 6%, transparent);
         color: var(--menu-font-title-color);
 
         :deep(svg) {
@@ -289,7 +289,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
     margin-right: 3px;
     border-radius: 4px;
     border: 1px solid var(--dropdown-border-color);
-    background: var(--base-color);
+    background: color-mix(in srgb, var(--font-color) 6%, transparent);
     color: var(--menu-font-title-color);
     font-family: inherit;
     font-size: 11px;
