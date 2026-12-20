@@ -22,7 +22,7 @@ select {
     font-size: 14px;
     -moz-appearance: none;
     -webkit-appearance: none;
-    border-radius: 10px;
+    border-radius: 6px;
     color: var(--font-color);
     border: 1px solid var(--border-color);
     padding: 0px 36px 0px 14px;
@@ -86,7 +86,7 @@ select {
         height: 42px;
         cursor: pointer;
         user-select: none;
-        border-radius: 10px;
+        border-radius: 6px;
         border: 1px solid var(--border-color);
         background-color: var(--white);
         transition: all vars.$transition-duration ease-in-out;

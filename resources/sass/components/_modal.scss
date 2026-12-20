@@ -3,6 +3,9 @@
 -----------------------------------------------*/
 
 .modal {
+    // Same corner as cards, tables and inputs.
+    --bs-modal-border-radius: 6px;
+    --bs-modal-inner-border-radius: 5px;
     background-color: #0000006b;
     backdrop-filter: blur(10px);
     opacity: 0;

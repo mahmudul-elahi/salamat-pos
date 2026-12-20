@@ -12,7 +12,7 @@ label {
     opacity: 1;
 }
 .input-group {
-    border-radius: 10px;
+    border-radius: 6px;
     .input-group-text {
         border-top-left-radius: 10px;
         border-bottom-left-radius: 10px;
@@ -25,7 +25,7 @@ label {
     padding: 10px 15px;
     color: var(--font-color);
     font-size: vars.$default-font-size;
-    border-radius: 10px;
+    border-radius: 6px;
     border-color: var(--border-color);
     background-color: var(--white);
     transition: all vars.$transition-duration ease-in-out;
@@ -90,7 +90,7 @@ label {
 }
 
 .dp__input {
-    border-radius: 10px !important;
+    border-radius: 6px !important;
     height: 42px;
     font-size: 14px;
 }

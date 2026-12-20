@@ -173,7 +173,7 @@
             height: 40px;
             padding: 0 34px 0 38px;
             border: 1px solid var(--dropdown-border-color);
-            border-radius: 12px;
+            border-radius: 6px;
             background: var(--base-color);
             color: var(--font-color);
             font-size: 14px;
@@ -282,11 +282,11 @@
     position: fixed;
     top: 70px;
     left: 260px;
-    width: 10px;
-    height: 10px;
+    width: 6px;
+    height: 6px;
     z-index: 999;
     pointer-events: none;
-    background: radial-gradient(circle at 100% 100%, transparent 9.5px, var(--white) 10px);
+    background: radial-gradient(circle at 100% 100%, transparent 5.5px, var(--white) 6px);
     transition: vars.$transition;
 
     @media (max-width: 991px) {
