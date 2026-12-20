@@ -3,53 +3,15 @@
 -----------------------------------------------*/
 @use "variables" as vars;
 
-// Always show the page scrollbar. Otherwise, whenever a page is shorter than
-// the screen (e.g. mid page-change), the scrollbar vanishes, the page widens by
-// 7px and the fixed header (right: 7px, see _navbar.scss) jumps sideways.
-// (scrollbar-gutter would be neater, but Chrome ignores it for the custom
-// ::-webkit-scrollbar styled below.)
+// The page's own scrollbar is hidden (zero width) and replaced by a floating
+// one (PageScrollbar.vue). With no width to appear, vanish or be taken away by
+// a modal's scroll lock, the page and the fixed header never shift sideways.
 html {
-    overflow-y: scroll;
-}
-
-// While a Bootstrap modal is open the page scrollbar is hidden, without the
-// page jumping or shifting:
-// - Bootstrap's lock is an inline `overflow: hidden` on body. With html at
-//   overflow-y: scroll above, that would make body its own scroll box and
-//   the page would jump to the top, so the lock goes on html instead (keyed
-//   on the inline style too: Bootstrap measures before adding .modal-open).
-// - Bootstrap's inline `padding-right: <scrollbar>` on body keeps the page
-//   content in place; the fixed header (right: 7px, see _navbar.scss) gets
-//   the same 7px added below.
-html:has(> body.modal-open),
-html:has(> body[style*="overflow: hidden"]) {
-    overflow-y: hidden;
-}
-
-body.modal-open,
-body[style*="overflow: hidden"] {
-    overflow-x: clip !important;
-    overflow-y: visible !important;
-
-    .header-top {
-        right: 14px;
-
-        // Below 992px the header normally spans to the edge (right: 0); phones
-        // and tablets have overlay scrollbars, so only mice need the 7px.
-        @media (max-width: 991px) {
-            right: 0;
-        }
-
-        @media (max-width: 991px) and (pointer: fine) {
-            right: 7px;
-        }
-    }
+    scrollbar-width: none;
 }
 
 .modal {
-    overscroll-behavior: contain;
-    // Bootstrap pads the modal by the scrollbar width; the modal covers the
-    // whole window, so that padding would just push the dialog off-centre.
+    // Bootstrap pads the modal by the scrollbar width; it's always 0 now.
     padding-left: 0 !important;
     padding-right: 0 !important;
 }
@@ -62,17 +24,11 @@ html {
     background-color: var(--base-color);
     -webkit-font-smoothing: antialiased;
 
+    // Hidden: see PageScrollbar.vue.
     &::-webkit-scrollbar {
-        width: 7px;
-    }
-
-    &::-webkit-scrollbar-track {
-        background: lighten(#5e4fff, 50%);
-    }
-
-    &::-webkit-scrollbar-thumb {
-        border-radius: 5px;
-        background: var(--scroll-bg);
+        width: 0;
+        height: 0;
+        display: none;
     }
 }
 

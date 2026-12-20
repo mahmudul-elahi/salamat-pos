@@ -9,8 +9,9 @@
     position: fixed;
     background-color: var(--white);
     left: 260px;
-    // Fill the space beside the sidebar; 7px leaves the content scrollbar visible.
-    right: 7px;
+    // The page scrollbar floats over the content (PageScrollbar.vue), so the
+    // header can run to the edge.
+    right: 0;
     transition: vars.$transition;
     z-index: 1000;
 
@@ -251,7 +252,7 @@
     @media (min-width: 992px) {
         .header-top {
             left: 0px;
-            width: calc(100vw - 0px - 7px);
+            width: 100vw;
         }
     }
 }

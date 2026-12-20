@@ -6,6 +6,7 @@ import {storeToRefs} from "pinia";
 import {useSettingStore} from "@/stores/setting/setting.js";
 import LandlordSidebar from "@/views/common/layout/inc/LandlordSidebar.vue";
 import CommandPalette from "@/views/common/layout/inc/CommandPalette.vue";
+import PageScrollbar from "@/views/common/layout/inc/PageScrollbar.vue";
 
 // Reactive variable to track scroll position
 const scrollTop = ref(0);
@@ -68,6 +69,8 @@ const sidebarOffCanvas = () => {
         <div class="content-corner" aria-hidden="true"></div>
         <!-- Hidden page search: Ctrl+K / Win+K (⌘K on Mac). No button on purpose. -->
         <command-palette/>
+        <!-- Floating page scrollbar; the browser's own is hidden (no width = no shake). -->
+        <page-scrollbar/>
         <!-- Main content area where router views will be rendered -->
         <div class="main-panel">
             <!-- The wrapper div gives <transition> one element to animate, whatever

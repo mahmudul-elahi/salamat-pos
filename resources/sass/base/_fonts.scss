@@ -8,7 +8,7 @@
 $inter: "Inter", "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", serif;
 body {
     font-family: $inter;
-    // clip, not hidden: with html set to overflow-y: scroll (see _global.scss),
-    // hidden would turn body into its own scroll box and break position: sticky.
+    // clip, not hidden: hidden can turn body into its own scroll box, which
+    // breaks position: sticky.
     overflow-x: clip;
 }
