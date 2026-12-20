@@ -152,7 +152,7 @@
             align-items: center;
             border-radius: 10px;
             border: 1px solid var(--border-color);
-            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
             svg {
                 color: var(--menu-font-title-color);
                 width: 20px;
@@ -168,7 +168,6 @@
         .nav-link.nav-toggle-icon[aria-expanded="true"] {
             background-color: #2b876810;
             border-color: #2b876845;
-            transform: translateY(-1px);
 
             svg {
                 color: #2b8768;

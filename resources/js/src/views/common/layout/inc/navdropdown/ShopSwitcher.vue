@@ -111,7 +111,6 @@ onMounted(fetchShops);
     &:hover {
         background: linear-gradient(135deg, #4f46e5, #7c3aed);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(99, 102, 241, 0.35);
-        transform: translateY(-1px);
         color: #fff !important;
     }
 

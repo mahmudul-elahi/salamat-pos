@@ -163,7 +163,6 @@ onMounted(fetchStatus);
 
         &:hover {
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(16, 185, 129, 0.35);
-            transform: translateY(-1px);
         }
     }
 
@@ -175,7 +174,6 @@ onMounted(fetchStatus);
 
         &:hover {
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(239, 68, 68, 0.35);
-            transform: translateY(-1px);
         }
     }
 
@@ -187,7 +185,6 @@ onMounted(fetchStatus);
 
         &:hover {
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(245, 158, 11, 0.35);
-            transform: translateY(-1px);
         }
     }
 
@@ -199,7 +196,6 @@ onMounted(fetchStatus);
 
         &:hover {
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(99, 102, 241, 0.35);
-            transform: translateY(-1px);
         }
     }
 }
