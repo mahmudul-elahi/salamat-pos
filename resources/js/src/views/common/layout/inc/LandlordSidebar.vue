@@ -1,9 +1,8 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { Collapse } from 'bootstrap'
-import { Xmark, NavArrowDown, Search } from '@iconoir/vue';
-import useSidebarMenu, { flattenMenu, searchPages } from '@/composable/sidebar/useSidebarMenu.js';
-import { useRouter } from 'vue-router';
+import { Xmark, NavArrowDown } from '@iconoir/vue';
+import useSidebarMenu from '@/composable/sidebar/useSidebarMenu.js';
 
 
 const props = defineProps({
@@ -11,24 +10,6 @@ const props = defineProps({
 });
 
 const sidebarData = useSidebarMenu();
-
-// Sidebar search: while typing, the menu is replaced by a flat list of the
-// matching pages; Enter opens the first one, Escape clears.
-const router = useRouter();
-const menuQuery = ref('');
-const menuResults = computed(() => menuQuery.value.trim()
-    ? searchPages(flattenMenu(sidebarData.value), menuQuery.value)
-    : []);
-const openFirstResult = () => {
-    const first = menuResults.value[0];
-    if (!first) return;
-    router.push(first.url);
-    clearMenuSearch();
-    sidebarOffCanvas();
-};
-const clearMenuSearch = () => {
-    menuQuery.value = '';
-};
 const activeMenu = ref('');
 const sidebarStatus = ref('open');
 const menuChanged = (e) => {
@@ -80,33 +61,8 @@ const sidebarOffCanvas = () => {
             <Xmark />
         </div>
 
-        <div class="sidebar-search">
-            <Search class="sidebar-search-icon" />
-            <input v-model="menuQuery" type="text" class="sidebar-search-input" :placeholder="$t('search_menu')"
-                autocomplete="off" @keydown.enter.prevent="openFirstResult" @keydown.esc="clearMenuSearch" />
-            <button v-if="menuQuery" type="button" class="sidebar-search-clear" :aria-label="$t('clear')"
-                @click="clearMenuSearch">
-                <Xmark />
-            </button>
-        </div>
-
         <div class="sidebar-scroll">
-        <ul v-if="menuQuery.trim()" class="nav responsive-nav sidebar-search-results">
-            <li v-for="page in menuResults" :key="page.url" class="nav-item single-list">
-                <router-link :to="page.url" class="nav-link" @click="clearMenuSearch(); sidebarOffCanvas()">
-                    <div class="icon-wrapper">
-                        <component :is="page.icon" />
-                    </div>
-                    <span class="menu-title d-flex flex-column">
-                        <span>{{ page.name }}</span>
-                        <small v-if="page.parent" class="sidebar-search-parent">{{ page.parent }}</small>
-                    </span>
-                </router-link>
-            </li>
-            <li v-if="!menuResults.length" class="sidebar-search-empty">{{ $t('no_pages_found') }}</li>
-        </ul>
-
-        <ul v-show="!menuQuery.trim()" class="nav responsive-nav" id="linkContainer">
+        <ul class="nav responsive-nav" id="linkContainer">
             <template v-for="(item, index) in sidebarData" :key="index">
                 <li v-if="item.isTitle" class="nav-item nav-menu-title">
                     <span>{{ item.name }}</span>
