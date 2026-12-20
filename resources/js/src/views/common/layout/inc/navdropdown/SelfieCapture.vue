@@ -60,7 +60,12 @@ const capture = () => {
     const canvas = document.createElement("canvas");
     canvas.width  = videoEl.value.videoWidth;
     canvas.height = videoEl.value.videoHeight;
-    canvas.getContext("2d").drawImage(videoEl.value, 0, 0, canvas.width, canvas.height);
+    // Save the photo mirrored, exactly as the live (mirrored) preview shows it,
+    // so the picture doesn't flip when the shutter is pressed.
+    const ctx = canvas.getContext("2d");
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(videoEl.value, 0, 0, canvas.width, canvas.height);
 
     canvas.toBlob((blob) => {
         if (!blob) return;
