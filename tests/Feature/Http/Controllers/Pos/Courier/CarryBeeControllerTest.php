@@ -378,7 +378,7 @@ class CarryBeeControllerTest extends TestCase
             ->assertHeader('X-CB-Webhook-Integration-Header', 'cb-secret');
     }
 
-    public function test_webhook_accepts_events_signed_with_the_form_secret(): void
+    public function test_webhook_accepts_events_carrying_the_form_secret(): void
     {
         config(['services.carrybee.webhook_secret' => 'cb-secret', 'services.carrybee.webhook_signing_secret' => 'form-secret']);
         $order = $this->makeOrder(['consignment_id' => 'C1', 'status' => 'pending']);
@@ -390,6 +390,10 @@ class CarryBeeControllerTest extends TestCase
 
         $send('not-a-signature')->assertUnauthorized();
         $this->assertSame('pending', $order->fresh()->status);
+
+        // What CarryBee actually sends: the form secret as-is.
+        $send('form-secret')->assertStatus(202);
+        $this->assertSame('Picked', $order->fresh()->status);
 
         $send(hash_hmac('sha256', $body, 'form-secret'))->assertStatus(202);
         $this->assertSame('Picked', $order->fresh()->status);

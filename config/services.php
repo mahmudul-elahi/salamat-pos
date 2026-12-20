@@ -70,7 +70,7 @@ return [
         // CarryBee's fixed account value (shown as "Expected HeaderValue" on
         // its Webhook Integration page); echoed in X-CB-Webhook-Integration-Header.
         'webhook_secret' => env('CARRYBEE_WEBHOOK_SECRET'),
-        // The secret typed into that form; signs X-Carrybee-Webhook-Signature.
+        // The secret typed into that form; CarryBee sends it in X-Carrybee-Webhook-Signature.
         'webhook_signing_secret' => env('CARRYBEE_WEBHOOK_SIGNING_SECRET'),
     ],
 

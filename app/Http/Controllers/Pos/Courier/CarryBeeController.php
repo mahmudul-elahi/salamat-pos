@@ -481,9 +481,9 @@ class CarryBeeController extends Controller
      * - The integration check ({"event":"webhook.integration"}) carries no
      *   secret; CarryBee only wants a 202 that sends back its fixed account
      *   value in X-CB-Webhook-Integration-Header (CARRYBEE_WEBHOOK_SECRET).
-     * - Real events are signed in X-Carrybee-Webhook-Signature with the secret
-     *   typed into CarryBee's Webhook Integration form
-     *   (CARRYBEE_WEBHOOK_SIGNING_SECRET): HMAC-SHA256 of the raw body.
+     * - Every call carries the secret typed into CarryBee's Webhook Integration
+     *   form (CARRYBEE_WEBHOOK_SIGNING_SECRET) as-is in
+     *   X-Carrybee-Webhook-Signature (seen on live 2026-12-20).
      */
     public function webhook(Request $request)
     {
@@ -500,18 +500,13 @@ class CarryBeeController extends Controller
 
         // Answering the check changes nothing, so it needs no verification.
         if ($request->input('event') === 'webhook.integration') {
-            Log::info('CarryBee webhook integration check', [
-                'signature' => $request->header('X-Carrybee-Webhook-Signature'),
-                'body' => $request->getContent(),
-            ]);
-
             return $reply('Webhook integrated');
         }
 
         if (! $this->webhookIsAuthentic($request, $integrationValue)) {
             Log::warning('CarryBee webhook rejected', [
                 'headers' => array_keys($request->headers->all()),
-                'signature' => $request->header('X-Carrybee-Webhook-Signature'),
+                'has_signature' => $request->headers->has('X-Carrybee-Webhook-Signature'),
                 'event' => $request->input('event'),
             ]);
 
@@ -585,9 +580,9 @@ class CarryBeeController extends Controller
      * "order.at-the-sorting-hub" → "At The Sorting Hub".
      */
     /**
-     * Accepts the signature header (HMAC-SHA256 of the raw body with the form
-     * secret, as hex or base64, optionally "sha256=" prefixed), or the
-     * integration header if CarryBee sends it on events.
+     * CarryBee sends the form secret itself in X-Carrybee-Webhook-Signature.
+     * An HMAC-SHA256 of the raw body (hex/base64) is also accepted in case
+     * they switch to real signing, as is the integration header.
      */
     private function webhookIsAuthentic(Request $request, string $integrationValue): bool
     {
@@ -600,6 +595,10 @@ class CarryBeeController extends Controller
         $signature = preg_replace('/^sha256=/i', '', trim((string) $request->header('X-Carrybee-Webhook-Signature')));
         if ($signingSecret === '' || $signature === '') {
             return false;
+        }
+
+        if (hash_equals($signingSecret, $signature)) {
+            return true;
         }
 
         $raw = hash_hmac('sha256', $request->getContent(), $signingSecret, true);
