@@ -10,17 +10,28 @@
 // ::-webkit-scrollbar styled below.)
 html {
     overflow-y: scroll;
+}
 
-    // While a Bootstrap modal is open it locks scrolling with an inline
-    // `overflow: hidden` on body. With html at overflow-y: scroll, that turns
-    // body into its own scroll box and the page jumps to the top. Hand the
-    // overflow back to body for that time so the lock works as Bootstrap
-    // expects and the page stays where it was. Keyed on the inline style too:
-    // Bootstrap sets it and measures the page before it adds .modal-open.
-    &:has(> body.modal-open),
-    &:has(> body[style*="overflow: hidden"]) {
-        overflow-y: visible;
-    }
+// Bootstrap locks the page behind an open modal with an inline
+// `overflow: hidden; padding-right: <scrollbar>` on body. With html set to
+// overflow-y: scroll above, that would make body its own scroll box (the page
+// jumps to the top) and the padding would shift everything sideways. The
+// scrollbar is always there anyway, so neutralise both: body keeps its normal
+// overflow and no padding, and the modal layer itself stops wheel/touch
+// scrolling from reaching the page (overscroll-behavior on .modal below).
+body.modal-open,
+body[style*="overflow: hidden"] {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    padding-right: 0 !important;
+}
+
+.modal {
+    overscroll-behavior: contain;
+    // Bootstrap pads the modal by the scrollbar width when it hides the
+    // scrollbar; ours stays, so that padding would just push the dialog off-centre.
+    padding-left: 0 !important;
+    padding-right: 0 !important;
 }
 
 body,
