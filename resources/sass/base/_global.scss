@@ -10,6 +10,17 @@
 // ::-webkit-scrollbar styled below.)
 html {
     overflow-y: scroll;
+
+    // While a Bootstrap modal is open it locks scrolling with an inline
+    // `overflow: hidden` on body. With html at overflow-y: scroll, that turns
+    // body into its own scroll box and the page jumps to the top. Hand the
+    // overflow back to body for that time so the lock works as Bootstrap
+    // expects and the page stays where it was. Keyed on the inline style too:
+    // Bootstrap sets it and measures the page before it adds .modal-open.
+    &:has(> body.modal-open),
+    &:has(> body[style*="overflow: hidden"]) {
+        overflow-y: visible;
+    }
 }
 
 body,
