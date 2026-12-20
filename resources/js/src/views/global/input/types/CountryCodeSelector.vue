@@ -87,7 +87,7 @@ onMounted(() => {
         </div>
         <div class="dropdown-menu">
             <div class="form-group mb-3 px-2">
-                <input type="text" ref="SearchBox" class="form-control" placeholder="Search" v-model="searchQuery"
+                <input type="text" ref="SearchBox" class="form-control" :placeholder="$t('search')" v-model="searchQuery"
                        @input="search">
             </div>
             <div class="menu-container overflow-auto custom-scrollbar">

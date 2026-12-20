@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import Axios from '@/services/axios/index.js';
@@ -28,7 +29,7 @@ const fetchContacts = async () => {
         const { data } = await Axios.get(`${HRM_EMPLOYEES}/${employeeId}/contacts`);
         contacts.value = data;
     } catch {
-        toast.error('Failed to load contact information.');
+        toast.error(appI18n.global.t('failed_to_load_contact_information'));
     } finally {
         loading.value = false;
     }
@@ -65,12 +66,12 @@ const save = async () => {
         <!-- Section header -->
         <div class="ci-page-header">
             <div class="ci-page-header-text">
-                <h6 class="ci-page-title">Contact Information</h6>
-                <p class="ci-page-sub">Manage employee and emergency contact details</p>
+                <h6 class="ci-page-title">{{ $t('contact_information') }}</h6>
+                <p class="ci-page-sub">{{ $t('manage_employee_and_emergency_contact_details') }}</p>
             </div>
             <button class="ci-edit-btn" @click="openModal">
                 <EditPencil />
-                Edit Contacts
+                {{ $t('edit_contacts') }}
             </button>
         </div>
 
@@ -87,8 +88,8 @@ const save = async () => {
                             <User />
                         </div>
                         <div>
-                            <p class="ci-card-title">Person Contact</p>
-                            <p class="ci-card-subtitle">Primary contact information</p>
+                            <p class="ci-card-title">{{ $t('person_contact') }}</p>
+                            <p class="ci-card-subtitle">{{ $t('primary_contact_information') }}</p>
                         </div>
                     </div>
 
@@ -96,24 +97,24 @@ const save = async () => {
                         <div class="ci-row">
                             <div class="ci-row-label">
                                 <span class="ci-row-icon ci-row-icon--blue"><User /></span>
-                                Full Name
+                                {{ $t('full_name') }}
                             </div>
                             <div class="ci-row-value">
                                 <span v-if="contacts.contact_name" class="ci-value-text">{{ contacts.contact_name }}</span>
-                                <span v-else class="ci-value-empty">Not provided</span>
+                                <span v-else class="ci-value-empty">{{ $t('not_provided') }}</span>
                             </div>
                         </div>
 
                         <div class="ci-row">
                             <div class="ci-row-label">
                                 <span class="ci-row-icon ci-row-icon--violet"><AtSign /></span>
-                                Email Address
+                                {{ $t('email_address') }}
                             </div>
                             <div class="ci-row-value">
                                 <a v-if="contacts.contact_email" :href="`mailto:${contacts.contact_email}`" class="ci-value-link ci-value-link--blue">
                                     <Mail />{{ contacts.contact_email }}
                                 </a>
-                                <span v-else class="ci-value-empty">Not provided</span>
+                                <span v-else class="ci-value-empty">{{ $t('not_provided') }}</span>
                             </div>
                         </div>
                     </div>
@@ -129,8 +130,8 @@ const save = async () => {
                             <Heart />
                         </div>
                         <div>
-                            <p class="ci-card-title">Emergency Contact</p>
-                            <p class="ci-card-subtitle">Contact in case of emergency</p>
+                            <p class="ci-card-title">{{ $t('emergency_contact') }}</p>
+                            <p class="ci-card-subtitle">{{ $t('contact_in_case_of_emergency') }}</p>
                         </div>
                     </div>
 
@@ -138,48 +139,48 @@ const save = async () => {
                         <div class="ci-row">
                             <div class="ci-row-label">
                                 <span class="ci-row-icon ci-row-icon--rose"><User /></span>
-                                Full Name
+                                {{ $t('full_name') }}
                             </div>
                             <div class="ci-row-value">
                                 <span v-if="contacts.emergency_name" class="ci-value-text">{{ contacts.emergency_name }}</span>
-                                <span v-else class="ci-value-empty">Not provided</span>
+                                <span v-else class="ci-value-empty">{{ $t('not_provided') }}</span>
                             </div>
                         </div>
 
                         <div class="ci-row">
                             <div class="ci-row-label">
                                 <span class="ci-row-icon ci-row-icon--orange"><Heart /></span>
-                                Relation
+                                {{ $t('relation') }}
                             </div>
                             <div class="ci-row-value">
                                 <span v-if="contacts.emergency_relation" class="ci-value-badge">{{ contacts.emergency_relation }}</span>
-                                <span v-else class="ci-value-empty">Not provided</span>
+                                <span v-else class="ci-value-empty">{{ $t('not_provided') }}</span>
                             </div>
                         </div>
 
                         <div class="ci-row">
                             <div class="ci-row-label">
                                 <span class="ci-row-icon ci-row-icon--green"><Phone /></span>
-                                Phone Number
+                                {{ $t('phone_number') }}
                             </div>
                             <div class="ci-row-value">
                                 <a v-if="contacts.emergency_phone" :href="`tel:${contacts.emergency_phone}`" class="ci-value-link ci-value-link--green">
                                     <Phone />{{ contacts.emergency_phone }}
                                 </a>
-                                <span v-else class="ci-value-empty">Not provided</span>
+                                <span v-else class="ci-value-empty">{{ $t('not_provided') }}</span>
                             </div>
                         </div>
 
                         <div class="ci-row ci-row--last">
                             <div class="ci-row-label">
                                 <span class="ci-row-icon ci-row-icon--violet"><AtSign /></span>
-                                Email Address
+                                {{ $t('email_address') }}
                             </div>
                             <div class="ci-row-value">
                                 <a v-if="contacts.emergency_email" :href="`mailto:${contacts.emergency_email}`" class="ci-value-link ci-value-link--blue">
                                     <Mail />{{ contacts.emergency_email }}
                                 </a>
-                                <span v-else class="ci-value-empty">Not provided</span>
+                                <span v-else class="ci-value-empty">{{ $t('not_provided') }}</span>
                             </div>
                         </div>
                     </div>
@@ -192,11 +193,11 @@ const save = async () => {
         <app-modal
             v-if="showModal"
             modal-id="employee-contact-modal"
-            title="Edit Contact Information"
+            :title="$t('edit_contact_information')"
             modal-size="large"
             :scrollable="true"
             :preloader="saving"
-            save-button-label="Save Changes"
+            :save-button-label="$t('save_changes')"
             @submit="save"
             @close="closeModal"
         >
@@ -206,18 +207,18 @@ const save = async () => {
                     <div class="col-12">
                         <div class="ci-modal-section">
                             <div class="ci-modal-section-dot ci-modal-section-dot--blue"></div>
-                            <span class="ci-modal-section-title">Person Contact</span>
+                            <span class="ci-modal-section-title">{{ $t('person_contact') }}</span>
                         </div>
                     </div>
 
                     <div class="col-md-6">
-                        <app-input id="mc_contact_name" type="text" label="Full Name"
-                            placeholder="Enter full name"
+                        <app-input id="mc_contact_name" type="text" :label="$t('full_name')"
+                            :placeholder="$t('enter_full_name')"
                             v-model="form.contact_name" :errors="$errors(errors, 'contact_name')" />
                     </div>
                     <div class="col-md-6">
-                        <app-input id="mc_contact_email" type="email" label="Email Address"
-                            placeholder="Enter email address"
+                        <app-input id="mc_contact_email" type="email" :label="$t('email_address')"
+                            :placeholder="$t('enter_email_address')"
                             v-model="form.contact_email" :errors="$errors(errors, 'contact_email')" />
                     </div>
 
@@ -226,28 +227,28 @@ const save = async () => {
                     <div class="col-12">
                         <div class="ci-modal-section">
                             <div class="ci-modal-section-dot ci-modal-section-dot--rose"></div>
-                            <span class="ci-modal-section-title">Emergency Contact</span>
+                            <span class="ci-modal-section-title">{{ $t('emergency_contact') }}</span>
                         </div>
                     </div>
 
                     <div class="col-md-6">
-                        <app-input id="mc_emergency_name" type="text" label="Full Name"
-                            placeholder="Enter emergency contact name"
+                        <app-input id="mc_emergency_name" type="text" :label="$t('full_name')"
+                            :placeholder="$t('enter_emergency_contact_name')"
                             v-model="form.emergency_name" :errors="$errors(errors, 'emergency_name')" />
                     </div>
                     <div class="col-md-6">
-                        <app-input id="mc_emergency_relation" type="text" label="Relation"
-                            placeholder="e.g. Father, Spouse, Sibling"
+                        <app-input id="mc_emergency_relation" type="text" :label="$t('relation')"
+                            :placeholder="$t('e_g_father_spouse_sibling')"
                             v-model="form.emergency_relation" :errors="$errors(errors, 'emergency_relation')" />
                     </div>
                     <div class="col-md-6">
-                        <app-input id="mc_emergency_phone" type="text" label="Phone Number"
-                            placeholder="Enter phone number"
+                        <app-input id="mc_emergency_phone" type="text" :label="$t('phone_number')"
+                            :placeholder="$t('enter_phone_number')"
                             v-model="form.emergency_phone" :errors="$errors(errors, 'emergency_phone')" />
                     </div>
                     <div class="col-md-6">
-                        <app-input id="mc_emergency_email" type="email" label="Email Address"
-                            placeholder="Enter email address"
+                        <app-input id="mc_emergency_email" type="email" :label="$t('email_address')"
+                            :placeholder="$t('enter_email_address')"
                             v-model="form.emergency_email" :errors="$errors(errors, 'emergency_email')" />
                     </div>
 

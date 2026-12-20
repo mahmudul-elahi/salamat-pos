@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {ref, h, markRaw} from "vue";
 import {useI18n} from "vue-i18n";
 import {REVIEWS} from "@/services/endpoints/Ecommerce.js";
@@ -56,7 +57,7 @@ const options = ref({
             }
         },
         {
-            title: 'Type',
+            title: appI18n.global.t('type'),
             type: 'custom-html',
             key: 'is_admin_review',
             modifier: (isAdminReview) => {
@@ -168,7 +169,7 @@ const actionTiger = (row, action) => {
             :id="tableId"
             :options="options"
             :button-visible="canAccess('create_reviews')"
-            add-button-text="Add Review"
+            :add-button-text="$t('add_review')"
             @buttonAction="isModalActive = true"
             @action="actionTiger"/>
 

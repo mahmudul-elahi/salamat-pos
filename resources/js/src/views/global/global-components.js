@@ -61,4 +61,29 @@ export const defineGlobalComponents = (app) => {
         "app-note",
         defineAsyncComponent(() => import("@/views/global/note/Note.vue"))
     );
+
+    preloadCommonComponents();
+};
+
+/**
+ * The parts almost every page uses are loaded on demand, so on a first visit
+ * they popped in one by one after the page appeared. Fetching them while the
+ * browser is idle means they're ready by the time a page needs them.
+ */
+const preloadCommonComponents = () => {
+    const preload = () => {
+        import("@/views/global/breadcrumb/Breadcrumb.vue");
+        import("@/views/global/datatable/Datatable.vue");
+        import("@/views/global/datatable/filters/Filter.vue");
+        import("@/views/global/input/FormInput.vue");
+        import("@/views/global/modal/Modal.vue");
+    };
+
+    if (typeof window === "undefined") return;
+
+    if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(preload, { timeout: 3000 });
+    } else {
+        window.setTimeout(preload, 1500);
+    }
 };

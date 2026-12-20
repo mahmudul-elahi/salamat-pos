@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {markRaw, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {CARES} from "@/services/endpoints/landlord.js";
@@ -29,7 +30,7 @@ const options = ref({
             key: 'name',
         },
         {
-            title: 'Value (%)',
+            title: appI18n.global.t('value_2'),
             type: 'text',
             key: 'value',
         },
@@ -70,10 +71,10 @@ const actionTiger = (row, action) => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Care"/>
+        <app-breadcrumb :page-title="$t('care')"/>
 
         <app-datatable :id="tableId"
-                       add-button-text="Add Care"
+                       :add-button-text="$t('add_care')"
                        :button-visible="true"
                        @buttonAction="router.push('/create-care')"
                        :options="options"

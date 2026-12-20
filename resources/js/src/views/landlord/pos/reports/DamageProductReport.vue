@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import {ref, markRaw} from "vue";
 import {useI18n} from "vue-i18n";
 import {
@@ -39,7 +41,7 @@ const options = ref({
     showFilter: true,
     columns: [
         {
-            title: 'Ref #',
+            title: appI18n.global.t('ref'),
             type: 'text',
             key: 'reference_no',
         },
@@ -49,7 +51,7 @@ const options = ref({
             key: 'damage_date',
         },
         {
-            title: 'Warehouse',
+            title: appI18n.global.t('warehouse'),
             type: 'text',
             key: 'warehouse_name',
         },
@@ -65,7 +67,7 @@ const options = ref({
             title: t('status'),
             type: 'custom-html',
             key: 'status',
-            modifier: (status) => `<span class="badge-square-light ${statusBadgeClass(status)} text-capitalize">${status}</span>`,
+            modifier: (status) => `<span class="badge-square-light ${statusBadgeClass(status)} text-capitalize">${tv(status)}</span>`,
         },
         {
             title: t('created_by'),
@@ -73,7 +75,7 @@ const options = ref({
             key: 'created_by_name',
         },
         {
-            title: 'Approved By',
+            title: appI18n.global.t('approved_by'),
             type: 'text',
             key: 'approved_by_name',
         },
@@ -81,7 +83,7 @@ const options = ref({
     actions: [],
     filters: [
         {
-            label: 'Warehouse',
+            label: appI18n.global.t('warehouse'),
             type: 'advance-search-select',
             key: 'warehouse',
             listKeyField: 'id',
@@ -114,7 +116,7 @@ const options = ref({
             permission: true,
         },
         {
-            label: 'Approved By',
+            label: appI18n.global.t('approved_by'),
             type: 'advance-search-select',
             key: 'approved_by',
             listKeyField: 'id',

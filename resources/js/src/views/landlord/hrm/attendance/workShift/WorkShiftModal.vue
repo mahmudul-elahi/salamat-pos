@@ -184,9 +184,9 @@ const submit = () => save(props.selectedUrl ? props.selectedUrl : HRM_WORK_SHIFT
                     <!-- Employees -->
                     <div class="col-md-12">
                         <app-input type="multi-select" id="employees"
-                            label="Employees" list-value-field="name" list-key-field="id"
+                            :label="$t('employees')" list-value-field="name" list-key-field="id"
                             :options="employeeOptions"
-                            choose-label="Choose employees"
+                            :choose-label="$t('choose_employees')"
                             v-model="formData.employees"
                             :errors="$errors(errors, 'employees')" />
                     </div>

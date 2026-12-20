@@ -1,4 +1,6 @@
 <script setup>
+import { localizeMonth } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import LineChartWidget from "@/views/global/widget/LineChartWidget.vue";
 import {DASHBOARD_PAYMENT_RECEIVE_SENT_OVERVIEW} from "@/services/endpoints/landlord.js";
 import LineGraphSkeleton from "@/views/common/skeleton/LineGraphSkeleton.vue";
@@ -71,7 +73,7 @@ const getPaymentReceiveSentOverview = async (filterType = 6) => {
         const {data} = await Axios.get(`${DASHBOARD_PAYMENT_RECEIVE_SENT_OVERVIEW}/${filterType}`);
         processOverviewData(data, filterType);
     } catch {
-        toast.error("Failed to fetch payment receive/sent overview");
+        toast.error(appI18n.global.t('failed_to_fetch_payment_receive_sent_overview'));
     } finally {
         preLoader.value = false;
     }
@@ -82,7 +84,7 @@ const processOverviewData = (data, filterType) => {
         const receivedArray = Object.values(data.total_received_amount);
         const sentArray = Object.values(data.total_sent_amount);
 
-        paymentReceiveSentData.labels = receivedArray.map(i => i.context);
+        paymentReceiveSentData.labels = receivedArray.map(i => localizeMonth(i.context));
         paymentReceiveSentData.datasets[0].data = receivedArray.map(i => i.received_payment);
         paymentReceiveSentData.datasets[1].data = sentArray.map(i => i.sent_payment);
     } else {

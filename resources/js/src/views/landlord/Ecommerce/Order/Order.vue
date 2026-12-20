@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatDateToLocal, numberWithCurrencySymbol, orderItemsDiscountText } from "@/utils/helper.js";
@@ -75,7 +77,7 @@ const options = ref({
             key: 'invoice_number',
         },
         {
-            title: 'Warehouse',
+            title: appI18n.global.t('warehouse'),
             type: 'text',
             key: 'warehouse_name',
         },
@@ -86,7 +88,7 @@ const options = ref({
             componentName: h(PaymentMethodColumn),
         },
         {
-            title: 'D.Amount',
+            title: appI18n.global.t('d_amount'),
             type: 'object',
             key: 'items',
             modifier: (items) => orderItemsDiscountText(items)
@@ -115,25 +117,25 @@ const options = ref({
             type: 'custom-html',
             key: 'status',
             modifier: (status => {
-                return `<span class="badge-square-light bg-${status.color}">${status.name}</span>`
+                return `<span class="badge-square-light bg-${status.color}">${tv(status.name)}</span>`
             })
         },
         {
-            title: 'P.Status',
+            title: appI18n.global.t('p_status'),
             type: 'custom-html',
             key: 'payment_status',
             modifier: (status => {
-                return `<span class="badge-square-light bg-${status.color}">${status.name}</span>`
+                return `<span class="badge-square-light bg-${status.color}">${tv(status.name)}</span>`
             })
         },
         {
-            title: 'C.Note',
+            title: appI18n.global.t('c_note'),
             type: 'component',
             key: 'customer_note',
             componentName: h(CustomerNote)
         },
         {
-            title: 'Fraud Check',
+            title: appI18n.global.t('fraud_check'),
             type: 'component',
             key: 'id',
             componentName: h(FraudCheckColumn),
@@ -148,7 +150,7 @@ const options = ref({
     ],
     filters: [
         {
-            label: 'Warehouse',
+            label: appI18n.global.t('warehouse'),
             type: 'advance-search-select',
             key: 'warehouse',
             listKeyField: 'id',
@@ -205,7 +207,7 @@ const options = ref({
                 && ['Pending'].includes(row.status.name)),
         },
         {
-            title: 'Confirm',
+            title: appI18n.global.t('confirm'),
             type: 'confirm',
             icon: h(Check),
             modifier: (row => canAccess('update_order_status') && row.status && row.status.name === 'Pending'),
@@ -265,7 +267,7 @@ const options = ref({
             modifier: (row => canAccess('update_order_status') && row.status && row.status.name === 'Complete' && row.due_amount !== 0),
         },
         {
-            title: 'Check Payment Status',
+            title: appI18n.global.t('check_payment_status'),
             type: 'check_sslcommerz_status',
             icon: h(ShieldCheck),
             modifier: (row => canAccess('status_orders_check_sslcommerz') && row.payment_method === 'online' && !!row.transaction_id && row?.payment_status?.name !== 'Successful'),
@@ -375,12 +377,12 @@ const onSerialSubmitted = () => {
                 <button v-if="canAccess('search_bkash_payments')" type="button" class="btn flex-shrink-0 bkash-search-btn"
                     @click="showBkashSearch = true">
                     <img :src="bkashLogo" alt="bKash" class="bkash-search-logo">
-                    Search
+                    {{ $t('search') }}
                 </button>
                 <button v-if="canAccess('search_sslcommerz_payments')" type="button"
                     class="btn flex-shrink-0 sslcommerz-search-btn" @click="showSslCommerzSearch = true">
                     <img :src="sslCommerzLogo" alt="SSLCommerz" class="sslcommerz-search-logo">
-                    Search
+                    {{ $t('search') }}
                 </button>
             </template>
         </app-datatable>

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {onMounted, ref} from "vue";
 import {useToast} from "vue-toastification";
 import {browserSupportsWebAuthn, startRegistration} from "@simplewebauthn/browser";
@@ -65,9 +66,9 @@ const addPasskey = async () => {
             credential = await startRegistration({optionsJSON: options.result});
         } catch (error) {
             if (error?.name === "InvalidStateError") {
-                toast.error("This device already has a passkey for your account.");
+                toast.error(appI18n.global.t('this_device_already_has_a_passkey_for_your_account'));
             } else if (error?.name !== "NotAllowedError" && error?.name !== "AbortError") {
-                toast.error("This device could not create a passkey.");
+                toast.error(appI18n.global.t('this_device_could_not_create_a_passkey'));
             }
             return;
         }
@@ -122,8 +123,7 @@ onMounted(load);
 <template>
     <div>
         <p class="text-muted mb-4">
-            A passkey lets you sign in with your fingerprint, face, screen lock or security key instead of
-            your password. Add one on each device you use. Your password keeps working as well.
+            {{ $t('a_passkey_lets_you_sign_in_with_your_fingerprint_face_screen') }}
         </p>
 
         <div v-if="loading" class="py-3">
@@ -131,7 +131,7 @@ onMounted(load);
         </div>
 
         <template v-else>
-            <p v-if="!passkeys.length" class="mb-4">You haven't added a passkey yet.</p>
+            <p v-if="!passkeys.length" class="mb-4">{{ $t('you_haven_t_added_a_passkey_yet') }}</p>
 
             <ul v-else class="list-group mb-4">
                 <li v-for="passkey in passkeys" :key="passkey.id"
@@ -147,11 +147,11 @@ onMounted(load);
                         </div>
                     </div>
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" title="Rename"
+                        <button type="button" class="btn btn-sm btn-outline-secondary" :title="$t('rename')"
                                 @click="rename(passkey)">
                             <EditPencil width="16" height="16"/>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger" title="Remove"
+                        <button type="button" class="btn btn-sm btn-outline-danger" :title="$t('remove')"
                                 @click="remove(passkey)">
                             <Trash width="16" height="16"/>
                         </button>
@@ -161,23 +161,22 @@ onMounted(load);
         </template>
 
         <p v-if="!supported" class="text-muted">
-            This browser or device doesn't support passkeys. Open your profile on a phone or a computer with
-            a fingerprint reader, face unlock or Windows Hello to add one.
+            {{ $t('this_browser_or_device_doesn_t_support_passkeys_open_your_pr') }}
         </p>
 
         <template v-else>
             <button v-if="!showForm" type="button" class="btn btn-primary shadow" @click="openForm">
                 <Plus/>
-                Add a passkey
+                {{ $t('add_a_passkey') }}
             </button>
 
             <form v-else @submit.prevent="addPasskey" style="max-width: 480px">
                 <div class="mb-4">
                     <app-input id="passkey_name"
                                type="text"
-                               label="Passkey name"
+                               :label="$t('passkey_name')"
                                label-required
-                               placeholder="e.g. My phone"
+                               :placeholder="$t('e_g_my_phone')"
                                v-model="formData.name"
                                :errors="$errors(errors, 'name')"/>
                 </div>
@@ -193,11 +192,11 @@ onMounted(load);
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary shadow" :disabled="adding">
                         <app-button-loader v-if="adding"/>
-                        Continue
+                        {{ $t('continue') }}
                     </button>
                     <button type="button" class="btn btn-outline-secondary" :disabled="adding"
                             @click="showForm = false">
-                        Cancel
+                        {{ $t('cancel') }}
                     </button>
                 </div>
             </form>

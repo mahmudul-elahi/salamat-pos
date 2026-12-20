@@ -1,4 +1,6 @@
 <script setup>
+import { localizeMonth } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import LineChartWidget from "@/views/global/widget/LineChartWidget.vue";
 import { DASHBOARD_PURCHASE_SALE_RETURN_OVERVIEW } from "@/services/endpoints/landlord.js";
 import LineGraphSkeleton from "@/views/common/skeleton/LineGraphSkeleton.vue";
@@ -89,7 +91,7 @@ const getPurchaseSaleReturnOverview = async (filterType = 6) => {
         const { data } = await Axios.get(`${DASHBOARD_PURCHASE_SALE_RETURN_OVERVIEW}/${filterType}`);
         processOverviewData(data);
     } catch (error) {
-        toast.error("Failed to fetch purchase-sale-return overview");
+        toast.error(appI18n.global.t('failed_to_fetch_purchase_sale_return_overview'));
     } finally {
         preLoader.value = false;
     }
@@ -99,7 +101,7 @@ const getPurchaseSaleReturnOverview = async (filterType = 6) => {
 const processOverviewData = (data) => {
     const labels = Object.keys(data.purchases);
 
-    purchaseSaleReturnData.labels = labels;
+    purchaseSaleReturnData.labels = labels.map(localizeMonth);
 
     purchaseSaleReturnData.datasets[0].data = labels.map((key) => data.purchases[key].purchases || 0);
     purchaseSaleReturnData.datasets[1].data = labels.map((key) => data.purchase_returns[key].purchases_return || 0);

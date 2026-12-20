@@ -57,7 +57,7 @@ const statisticsBottom = computed(() => [
                     <div class="content">
                         <p class="para">{{ $t(stat.label) }}</p>
                         <p class="highlight-para">
-                            {{ statistics[stat.key] ?? '-' }}
+                            {{ statistics?.[stat.key] ?? '-' }}
                         </p>
                     </div>
                 </div>
@@ -77,7 +77,7 @@ const statisticsBottom = computed(() => [
                     <div class="content">
                         <p class="para">{{ $t(stat.label) }}</p>
                         <p class="highlight-para">
-                            {{ statistics[stat.key] ?? '-' }}
+                            {{ statistics?.[stat.key] ?? '-' }}
                         </p>
                     </div>
                 </div>

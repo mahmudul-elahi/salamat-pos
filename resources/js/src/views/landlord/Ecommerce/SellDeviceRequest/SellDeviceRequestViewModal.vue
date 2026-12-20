@@ -27,66 +27,66 @@ const statusLabel = (status) => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="large" title="Sell Device Request Details" :show-footer="false"
+    <app-modal :modal-id="modalId" modal-size="large" :title="$t('sell_device_request_details')" :show-footer="false"
         @close="$emit('close')">
         <template #body>
             <app-loader v-if="loading" />
             <template v-else-if="request">
                 <div class="row g-3">
                     <div class="col-md-12">
-                        <p class="text-muted mb-1 small">Ad Title</p>
+                        <p class="text-muted mb-1 small">{{ $t('ad_title') }}</p>
                         <p class="fw-semibold mb-0">{{ request.ad_title }}</p>
                     </div>
 
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Customer</p>
+                        <p class="text-muted mb-1 small">{{ $t('customer') }}</p>
                         <p class="fw-semibold mb-0">{{ request.contact?.name ?? '-' }}</p>
                     </div>
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Phone Number</p>
+                        <p class="text-muted mb-1 small">{{ $t('phone_number') }}</p>
                         <p class="fw-semibold mb-0">{{ request.phone_number }}</p>
                     </div>
 
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Category</p>
+                        <p class="text-muted mb-1 small">{{ $t('category') }}</p>
                         <p class="fw-semibold mb-0">{{ request.category?.name ?? '-' }}</p>
                     </div>
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Brand / Model</p>
+                        <p class="text-muted mb-1 small">{{ $t('brand_model') }}</p>
                         <p class="fw-semibold mb-0">{{ [request.brand?.name, request.model].filter(Boolean).join(' — ') || '-' }}</p>
                     </div>
 
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Condition</p>
+                        <p class="text-muted mb-1 small">{{ $t('condition') }}</p>
                         <p class="fw-semibold mb-0 text-capitalize">{{ request.condition?.replaceAll('_', ' ') ?? '-' }}</p>
                     </div>
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Location</p>
+                        <p class="text-muted mb-1 small">{{ $t('location') }}</p>
                         <p class="fw-semibold mb-0">{{ request.new_district?.name ?? '-' }}</p>
                     </div>
 
                     <div class="col-md-6" v-if="request.ram || request.storage || request.color">
-                        <p class="text-muted mb-1 small">Specs</p>
+                        <p class="text-muted mb-1 small">{{ $t('specs') }}</p>
                         <p class="fw-semibold mb-0">{{ [request.ram, request.storage, request.color].filter(Boolean).join(' · ') }}</p>
                     </div>
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Asking Price</p>
+                        <p class="text-muted mb-1 small">{{ $t('asking_price') }}</p>
                         <p class="fw-semibold mb-0">৳{{ request.asking_price }}
-                            <span v-if="request.is_negotiable" class="text-muted small">(Negotiable)</span>
+                            <span v-if="request.is_negotiable" class="text-muted small">({{ $t('negotiable') }})</span>
                         </p>
                     </div>
 
                     <div class="col-md-6" v-if="request.is_exchange_possible">
-                        <p class="text-muted mb-1 small">Exchange</p>
-                        <p class="fw-semibold mb-0">Possible</p>
+                        <p class="text-muted mb-1 small">{{ $t('exchange') }}</p>
+                        <p class="fw-semibold mb-0">{{ $t('possible') }}</p>
                     </div>
                     <div class="col-md-6" v-if="request.video_url">
-                        <p class="text-muted mb-1 small">Video</p>
+                        <p class="text-muted mb-1 small">{{ $t('video') }}</p>
                         <a :href="request.video_url" target="_blank" class="fw-semibold">{{ request.video_url }}</a>
                     </div>
 
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Status</p>
+                        <p class="text-muted mb-1 small">{{ $t('status') }}</p>
                         <span class="badge"
                             :class="{
                                 'bg-warning text-dark': statusLabel(request.status) === 'Pending',
@@ -97,18 +97,18 @@ const statusLabel = (status) => {
                         </span>
                     </div>
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small">Submitted</p>
+                        <p class="text-muted mb-1 small">{{ $t('submitted') }}</p>
                         <p class="fw-semibold mb-0">{{ request.created_at }}</p>
                     </div>
 
                     <div class="col-md-12">
-                        <p class="text-muted mb-1 small">Description</p>
+                        <p class="text-muted mb-1 small">{{ $t('description') }}</p>
                         <p class="fw-semibold mb-0">{{ request.description }}</p>
                     </div>
 
                     <!-- Key Features -->
                     <div v-if="request.features?.length" class="col-md-12">
-                        <p class="text-muted mb-2 small">Key Features</p>
+                        <p class="text-muted mb-2 small">{{ $t('key_features') }}</p>
                         <div class="d-flex flex-wrap gap-2">
                             <span v-for="feature in request.features" :key="feature.id"
                                 class="badge bg-light text-dark border">
@@ -119,7 +119,7 @@ const statusLabel = (status) => {
 
                     <!-- Photos -->
                     <div v-if="request.images?.length" class="col-md-12">
-                        <p class="text-muted mb-2 small">Photos</p>
+                        <p class="text-muted mb-2 small">{{ $t('photos') }}</p>
                         <div class="d-flex flex-wrap gap-2">
                             <div v-for="(img, idx) in request.images" :key="idx"
                                 class="position-relative border rounded-3 overflow-hidden"

@@ -44,7 +44,7 @@ const minimalView = ref(true)
                 </div>
             </template>
         </div>
-        <div title="Hide Details" v-if="!minimalView" class="avatar-minimize p-2 rounded-3 cursor-pointer"
+        <div :title="$t('hide_details')" v-if="!minimalView" class="avatar-minimize p-2 rounded-3 cursor-pointer"
             @click.prevent="minimalView = true">
             <Maximize />
         </div>

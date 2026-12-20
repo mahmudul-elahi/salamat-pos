@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, h, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { SELL_DEVICE_REQUESTS } from "@/services/endpoints/Ecommerce.js";
@@ -34,7 +35,7 @@ const options = ref({
     showFilter: false,
     columns: [
         {
-            title: 'Device',
+            title: appI18n.global.t('device'),
             type: 'component',
             key: 'device',
             componentName: h(DeviceColumn),
@@ -51,19 +52,19 @@ const options = ref({
             key: 'phone_number',
         },
         {
-            title: 'Condition',
+            title: appI18n.global.t('condition'),
             type: 'object',
             key: 'condition',
             modifier: (condition) => condition ? condition.replaceAll('_', ' ') : '-',
         },
         {
-            title: 'Location',
+            title: appI18n.global.t('location'),
             type: 'object',
             key: 'district',
             modifier: (district) => district ?? '-',
         },
         {
-            title: 'Asking Price',
+            title: appI18n.global.t('asking_price'),
             type: 'custom-html',
             key: 'asking_price',
             modifier: (price, row) => {

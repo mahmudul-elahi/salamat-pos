@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import Axios from '@/services/axios/index.js';
@@ -53,7 +54,7 @@ onMounted(async () => {
         const { data } = await Axios.get(`${HRM_EMPLOYEES}/${employeeId}/contacts/address`);
         address.value = { ...empty(), ...data };
     } catch {
-        toast.error('Failed to load address info.');
+        toast.error(appI18n.global.t('failed_to_load_address_info'));
     } finally {
         loading.value = false;
     }
@@ -168,11 +169,11 @@ const hasData = (prefix) =>
         <!-- Page header -->
         <div class="ai-page-header">
             <div>
-                <h6 class="ai-page-title">Address Information</h6>
-                <p class="ai-page-sub">Manage residential and permanent address details</p>
+                <h6 class="ai-page-title">{{ $t('address_information') }}</h6>
+                <p class="ai-page-sub">{{ $t('manage_residential_and_permanent_address_details') }}</p>
             </div>
             <button class="ai-edit-btn" @click="openModal">
-                <EditPencil /> Edit Address
+                <EditPencil /> {{ $t('edit_address') }}
             </button>
         </div>
 
@@ -190,46 +191,46 @@ const hasData = (prefix) =>
                             <Home />
                         </div>
                         <div>
-                            <p class="ai-card-title">Residential Address</p>
-                            <p class="ai-card-subtitle">Current living address</p>
+                            <p class="ai-card-title">{{ $t('residential_address') }}</p>
+                            <p class="ai-card-subtitle">{{ $t('current_living_address') }}</p>
                         </div>
-                        <span v-if="hasData('residential')" class="ai-filled-badge ai-filled-badge--green">Filled</span>
-                        <span v-else class="ai-filled-badge ai-filled-badge--empty">Empty</span>
+                        <span v-if="hasData('residential')" class="ai-filled-badge ai-filled-badge--green">{{ $t('filled') }}</span>
+                        <span v-else class="ai-filled-badge ai-filled-badge--empty">{{ $t('empty') }}</span>
                     </div>
 
                     <div v-if="hasData('residential')" class="ai-fields">
                         <div v-if="address.residential_address" class="ai-field-row">
                             <div class="ai-field-icon ai-field-icon--green"><MapPin /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">Address</span>
+                                <span class="ai-field-label">{{ $t('address') }}</span>
                                 <span class="ai-field-value">{{ address.residential_address }}</span>
                             </div>
                         </div>
                         <div v-if="address.residential_country" class="ai-field-row">
                             <div class="ai-field-icon ai-field-icon--blue"><Globe /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">Country</span>
+                                <span class="ai-field-label">{{ $t('country') }}</span>
                                 <span class="ai-field-value">{{ address.residential_country }}</span>
                             </div>
                         </div>
                         <div v-if="address.residential_district" class="ai-field-row">
                             <div class="ai-field-icon ai-field-icon--orange"><MapPin /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">District</span>
+                                <span class="ai-field-label">{{ $t('district') }}</span>
                                 <span class="ai-field-value">{{ address.residential_district }}</span>
                             </div>
                         </div>
                         <div v-if="address.residential_thana" class="ai-field-row">
                             <div class="ai-field-icon ai-field-icon--violet"><City /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">Thana</span>
+                                <span class="ai-field-label">{{ $t('thana') }}</span>
                                 <span class="ai-field-value">{{ address.residential_thana }}</span>
                             </div>
                         </div>
                         <div v-if="address.residential_postal_code" class="ai-field-row ai-field-row--last">
                             <div class="ai-field-icon ai-field-icon--violet"><City /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">Postal Code</span>
+                                <span class="ai-field-label">{{ $t('postal_code') }}</span>
                                 <span class="ai-field-value">{{ address.residential_postal_code }}</span>
                             </div>
                         </div>
@@ -237,7 +238,7 @@ const hasData = (prefix) =>
 
                     <div v-else class="ai-empty">
                         <Home class="ai-empty-icon" />
-                        <p>No residential address added yet.</p>
+                        <p>{{ $t('no_residential_address_added_yet') }}</p>
                     </div>
                 </div>
             </div>
@@ -252,46 +253,46 @@ const hasData = (prefix) =>
                             <MapPin />
                         </div>
                         <div>
-                            <p class="ai-card-title">Permanent Address</p>
-                            <p class="ai-card-subtitle">Official registered address</p>
+                            <p class="ai-card-title">{{ $t('permanent_address') }}</p>
+                            <p class="ai-card-subtitle">{{ $t('official_registered_address') }}</p>
                         </div>
-                        <span v-if="hasData('permanent')" class="ai-filled-badge ai-filled-badge--indigo">Filled</span>
-                        <span v-else class="ai-filled-badge ai-filled-badge--empty">Empty</span>
+                        <span v-if="hasData('permanent')" class="ai-filled-badge ai-filled-badge--indigo">{{ $t('filled') }}</span>
+                        <span v-else class="ai-filled-badge ai-filled-badge--empty">{{ $t('empty') }}</span>
                     </div>
 
                     <div v-if="hasData('permanent')" class="ai-fields">
                         <div v-if="address.permanent_address" class="ai-field-row">
                             <div class="ai-field-icon ai-field-icon--indigo"><MapPin /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">Address</span>
+                                <span class="ai-field-label">{{ $t('address') }}</span>
                                 <span class="ai-field-value">{{ address.permanent_address }}</span>
                             </div>
                         </div>
                         <div v-if="address.permanent_country" class="ai-field-row">
                             <div class="ai-field-icon ai-field-icon--blue"><Globe /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">Country</span>
+                                <span class="ai-field-label">{{ $t('country') }}</span>
                                 <span class="ai-field-value">{{ address.permanent_country }}</span>
                             </div>
                         </div>
                         <div v-if="address.permanent_district" class="ai-field-row">
                             <div class="ai-field-icon ai-field-icon--orange"><MapPin /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">District</span>
+                                <span class="ai-field-label">{{ $t('district') }}</span>
                                 <span class="ai-field-value">{{ address.permanent_district }}</span>
                             </div>
                         </div>
                         <div v-if="address.permanent_thana" class="ai-field-row">
                             <div class="ai-field-icon ai-field-icon--violet"><City /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">Thana</span>
+                                <span class="ai-field-label">{{ $t('thana') }}</span>
                                 <span class="ai-field-value">{{ address.permanent_thana }}</span>
                             </div>
                         </div>
                         <div v-if="address.permanent_postal_code" class="ai-field-row ai-field-row--last">
                             <div class="ai-field-icon ai-field-icon--violet"><City /></div>
                             <div class="ai-field-body">
-                                <span class="ai-field-label">Postal Code</span>
+                                <span class="ai-field-label">{{ $t('postal_code') }}</span>
                                 <span class="ai-field-value">{{ address.permanent_postal_code }}</span>
                             </div>
                         </div>
@@ -299,7 +300,7 @@ const hasData = (prefix) =>
 
                     <div v-else class="ai-empty">
                         <MapPin class="ai-empty-icon" />
-                        <p>No permanent address added yet.</p>
+                        <p>{{ $t('no_permanent_address_added_yet') }}</p>
                     </div>
                 </div>
             </div>
@@ -310,11 +311,11 @@ const hasData = (prefix) =>
         <app-modal
             v-if="showModal"
             modal-id="employee-address-modal"
-            title="Edit Address Information"
+            :title="$t('edit_address_information')"
             modal-size="large"
             :scrollable="true"
             :preloader="saving"
-            save-button-label="Save Changes"
+            :save-button-label="$t('save_changes')"
             @submit="save"
             @close="closeModal"
         >
@@ -326,8 +327,8 @@ const hasData = (prefix) =>
                         <div class="ai-modal-section-head ai-modal-section-head--green">
                             <div class="ai-modal-section-icon ai-modal-section-icon--green"><Home /></div>
                             <div>
-                                <p class="ai-modal-section-title">Residential Address</p>
-                                <p class="ai-modal-section-sub">Current living address</p>
+                                <p class="ai-modal-section-title">{{ $t('residential_address') }}</p>
+                                <p class="ai-modal-section-sub">{{ $t('current_living_address') }}</p>
                             </div>
                         </div>
                     </div>
@@ -335,9 +336,9 @@ const hasData = (prefix) =>
                     <!-- Country -->
                     <div class="col-md-6">
                         <app-input type="advance-search-select" id="res_country_id"
-                            label="Country" list-value-field="name" list-key-field="id"
+                            :label="$t('country')" list-value-field="name" list-key-field="id"
                             :loading-length="10" :fetch-url="SELECTED_COUNTRIES"
-                            choose-label="Choose a Country"
+                            :choose-label="$t('choose_a_country')"
                             v-model="form.residential_country_id"
                             :errors="$errors(errors, 'residential_country_id')"
                             @searchSelect="onResCountryChange($event)" />
@@ -346,9 +347,9 @@ const hasData = (prefix) =>
                     <!-- District -->
                     <div class="col-md-6">
                         <app-input type="advance-search-select" id="res_district_id"
-                            label="District" list-value-field="name" list-key-field="id"
+                            :label="$t('district')" list-value-field="name" list-key-field="id"
                             :loading-length="10" :fetch-url="SELECTED_DISTRICTS"
-                            choose-label="Select District"
+                            :choose-label="$t('select_district')"
                             v-model="form.residential_district_id"
                             :errors="$errors(errors, 'residential_district_id')"
                             @searchSelect="onResDistrictChange($event)" />
@@ -357,9 +358,9 @@ const hasData = (prefix) =>
                     <!-- Area -->
                     <div class="col-md-6" :style="!form.residential_district_id ? 'pointer-events:none;opacity:.55' : ''">
                         <app-input type="advance-search-select" id="res_area_id"
-                            label="Area" list-value-field="name" list-key-field="id"
+                            :label="$t('area')" list-value-field="name" list-key-field="id"
                             :loading-length="10" :fetch-url="resAreaFetchUrl"
-                            choose-label="Select Area" :selected-disable="false"
+                            :choose-label="$t('select_area')" :selected-disable="false"
                             v-model="form.residential_area_id"
                             :errors="$errors(errors, 'residential_area_id')"
                             @searchSelect="onResAreaChange($event)" />
@@ -367,26 +368,26 @@ const hasData = (prefix) =>
 
                     <!-- Thana (auto) -->
                     <div class="col-md-6">
-                        <app-input id="res_thana" type="text" label="Thana" readonly
-                            placeholder="Auto-filled from Area"
+                        <app-input id="res_thana" type="text" :label="$t('thana')" readonly
+                            :placeholder="$t('auto_filled_from_area')"
                             v-model="form.residential_thana"
                             :errors="$errors(errors, 'residential_thana')" />
                     </div>
 
                     <!-- Postal Code (auto) -->
                     <div class="col-md-6">
-                        <app-input id="res_postal" type="text" label="Postal Code" readonly
-                            placeholder="Auto-filled from Area"
+                        <app-input id="res_postal" type="text" :label="$t('postal_code')" readonly
+                            :placeholder="$t('auto_filled_from_area')"
                             v-model="form.residential_postal_code"
                             :errors="$errors(errors, 'residential_postal_code')" />
                     </div>
 
                     <!-- Street Address -->
                     <div class="col-md-6">
-                        <label class="form-label">Street Address</label>
+                        <label class="form-label">{{ $t('street_address') }}</label>
                         <textarea v-model="form.residential_address"
                             class="form-control ai-textarea" rows="3"
-                            placeholder="Enter full residential address"></textarea>
+                            :placeholder="$t('enter_full_residential_address')"></textarea>
                     </div>
 
                     <!-- ── Permanent section ── -->
@@ -394,8 +395,8 @@ const hasData = (prefix) =>
                         <div class="ai-modal-section-head ai-modal-section-head--indigo">
                             <div class="ai-modal-section-icon ai-modal-section-icon--indigo"><MapPin /></div>
                             <div class="flex-grow-1">
-                                <p class="ai-modal-section-title">Permanent Address</p>
-                                <p class="ai-modal-section-sub">Official registered address</p>
+                                <p class="ai-modal-section-title">{{ $t('permanent_address') }}</p>
+                                <p class="ai-modal-section-sub">{{ $t('official_registered_address') }}</p>
                             </div>
                             <label class="ai-same-toggle">
                                 <div class="ai-toggle-track" :class="{ 'ai-toggle-track--on': sameAsResidential }"
@@ -404,7 +405,7 @@ const hasData = (prefix) =>
                                         <Check v-if="sameAsResidential" />
                                     </div>
                                 </div>
-                                <span>Same as Residential</span>
+                                <span>{{ $t('same_as_residential') }}</span>
                             </label>
                         </div>
                     </div>
@@ -416,9 +417,9 @@ const hasData = (prefix) =>
                             <!-- Country -->
                             <div class="col-md-6">
                                 <app-input type="advance-search-select" id="per_country_id"
-                                    label="Country" list-value-field="name" list-key-field="id"
+                                    :label="$t('country')" list-value-field="name" list-key-field="id"
                                     :loading-length="10" :fetch-url="SELECTED_COUNTRIES"
-                                    choose-label="Choose a Country"
+                                    :choose-label="$t('choose_a_country')"
                                     v-model="form.permanent_country_id"
                                     :errors="$errors(errors, 'permanent_country_id')"
                                     @searchSelect="onPerCountryChange($event)" />
@@ -427,9 +428,9 @@ const hasData = (prefix) =>
                             <!-- District -->
                             <div class="col-md-6">
                                 <app-input type="advance-search-select" id="per_district_id"
-                                    label="District" list-value-field="name" list-key-field="id"
+                                    :label="$t('district')" list-value-field="name" list-key-field="id"
                                     :loading-length="10" :fetch-url="SELECTED_DISTRICTS"
-                                    choose-label="Select District"
+                                    :choose-label="$t('select_district')"
                                     v-model="form.permanent_district_id"
                                     :errors="$errors(errors, 'permanent_district_id')"
                                     @searchSelect="onPerDistrictChange($event)" />
@@ -439,9 +440,9 @@ const hasData = (prefix) =>
                             <div class="col-md-6"
                                 :style="!form.permanent_district_id ? 'pointer-events:none;opacity:.55' : ''">
                                 <app-input type="advance-search-select" id="per_area_id"
-                                    label="Area" list-value-field="name" list-key-field="id"
+                                    :label="$t('area')" list-value-field="name" list-key-field="id"
                                     :loading-length="10" :fetch-url="perAreaFetchUrl"
-                                    choose-label="Select Area" :selected-disable="false"
+                                    :choose-label="$t('select_area')" :selected-disable="false"
                                     v-model="form.permanent_area_id"
                                     :errors="$errors(errors, 'permanent_area_id')"
                                     @searchSelect="onPerAreaChange($event)" />
@@ -449,26 +450,26 @@ const hasData = (prefix) =>
 
                             <!-- Thana (auto) -->
                             <div class="col-md-6">
-                                <app-input id="per_thana" type="text" label="Thana" readonly
-                                    placeholder="Auto-filled from Area"
+                                <app-input id="per_thana" type="text" :label="$t('thana')" readonly
+                                    :placeholder="$t('auto_filled_from_area')"
                                     v-model="form.permanent_thana"
                                     :errors="$errors(errors, 'permanent_thana')" />
                             </div>
 
                             <!-- Postal Code (auto) -->
                             <div class="col-md-6">
-                                <app-input id="per_postal" type="text" label="Postal Code" readonly
-                                    placeholder="Auto-filled from Area"
+                                <app-input id="per_postal" type="text" :label="$t('postal_code')" readonly
+                                    :placeholder="$t('auto_filled_from_area')"
                                     v-model="form.permanent_postal_code"
                                     :errors="$errors(errors, 'permanent_postal_code')" />
                             </div>
 
                             <!-- Street Address -->
                             <div class="col-md-6">
-                                <label class="form-label">Street Address</label>
+                                <label class="form-label">{{ $t('street_address') }}</label>
                                 <textarea v-model="form.permanent_address"
                                     class="form-control ai-textarea" rows="3"
-                                    placeholder="Enter full permanent address"></textarea>
+                                    :placeholder="$t('enter_full_permanent_address')"></textarea>
                             </div>
 
                         </div>

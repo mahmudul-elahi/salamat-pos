@@ -19,7 +19,7 @@ const isModalActive = ref(false);
     <div class="d-flex align-items-center gap-2">
         <span>{{ value }}</span>
         <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1"
-            title="View Damaged Items" @click="isModalActive = true">
+            :title="$t('view_damaged_items')" @click="isModalActive = true">
             <Eye width="14" height="14" />
         </button>
     </div>

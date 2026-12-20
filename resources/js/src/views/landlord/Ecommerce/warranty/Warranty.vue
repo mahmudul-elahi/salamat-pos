@@ -1,4 +1,5 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
 import { ref, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { useOpenModal } from "@/composable/modal/useOpenModal.js";
@@ -56,7 +57,7 @@ const options = ref({
             type: 'custom-html',
             key: 'status',
             modifier: (status => {
-                return `<span class="badge-square-light bg-${status.color}">${status.name}</span>`
+                return `<span class="badge-square-light bg-${status.color}">${tv(status.name)}</span>`
             })
         },
         {

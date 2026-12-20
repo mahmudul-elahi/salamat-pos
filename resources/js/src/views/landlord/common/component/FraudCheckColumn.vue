@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed } from 'vue';
 import { useToast } from "vue-toastification";
 import usePermission from "@/composable/permission/usePermission.js";
@@ -32,7 +33,7 @@ const showActions = computed(() => isPending.value && (canCheckFraud.value || ca
 
 const openModal = () => {
     if (!phone.value) {
-        toast.error('No phone number found for this customer');
+        toast.error(appI18n.global.t('no_phone_number_found_for_this_customer'));
         return;
     }
     isModalActive.value = true;
@@ -40,7 +41,7 @@ const openModal = () => {
 
 const openBdCourierModal = () => {
     if (!phone.value) {
-        toast.error('No phone number found for this customer');
+        toast.error(appI18n.global.t('no_phone_number_found_for_this_customer'));
         return;
     }
     isBdCourierModalActive.value = true;
@@ -51,10 +52,10 @@ const openBdCourierModal = () => {
     <span>
         <div v-if="showActions" class="d-flex gap-2">
             <button v-if="canCheckFraud" type="button" class="btn btn-sm btn-outline-danger" @click="openModal">
-                Check Fraud
+                {{ $t('check_fraud') }}
             </button>
             <button v-if="canCheckBdCourierApi" type="button" class="btn btn-sm btn-outline-primary" @click="openBdCourierModal">
-                BD Courier
+                {{ $t('bd_courier') }}
             </button>
         </div>
         <span v-else class="text-muted">-</span>

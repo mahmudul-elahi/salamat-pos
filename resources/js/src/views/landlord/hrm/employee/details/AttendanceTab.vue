@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 defineOptions({ inheritAttrs: false });
 
 import { ref, computed, onMounted, onUnmounted, nextTick, markRaw } from 'vue';
@@ -60,7 +61,7 @@ const availabilityColor  = computed(() => {
 const statCards = computed(() => [
     {
         key: 'avg_behavior',
-        label: 'Average Behaviour',
+        label: appI18n.global.t('average_behaviour'),
         value: avgBehaviorLabel.value,
         color: behaviorColor[avgBehaviorLabel.value] ?? '#94a3b8',
         icon: markRaw(Activity),
@@ -68,35 +69,35 @@ const statCards = computed(() => [
     },
     {
         key: 'work_shift',
-        label: 'Work Shift Hours',
+        label: appI18n.global.t('work_shift_hours'),
         value: stats.value?.work_shift_hours ?? '—',
         color: '#ef4444',
         icon: markRaw(CalendarCheck),
     },
     {
         key: 'attendance',
-        label: 'Attendance Hours',
+        label: appI18n.global.t('attendance_hours'),
         value: stats.value?.attendance_hours ?? '—',
         color: '#22c55e',
         icon: markRaw(Clock),
     },
     {
         key: 'leave',
-        label: 'Leave Hours',
+        label: appI18n.global.t('leave_hours'),
         value: stats.value?.leave_hours ?? '—',
         color: '#3b82f6',
         icon: markRaw(Timer),
     },
     {
         key: 'balance',
-        label: 'Balance',
+        label: appI18n.global.t('balance'),
         value: stats.value?.balance_hours ?? '—',
         color: '#8b5cf6',
         icon: markRaw(Hourglass),
     },
     {
         key: 'availability',
-        label: 'Work Availability',
+        label: appI18n.global.t('work_availability'),
         value: stats.value ? `${stats.value.work_availability_percent}%` : '—',
         color: availabilityColor.value,
         icon: markRaw(Medal),
@@ -145,12 +146,12 @@ const legendItems = computed(() => {
     if (!stats.value) return [];
     const counts = stats.value.counts ?? {};
     return [
-        { key: 'late',    label: 'Late',    color: STATUS_COLOR.late,    count: counts.late    ?? 0 },
-        { key: 'absent',  label: 'Absent',  color: STATUS_COLOR.absent,  count: counts.absent  ?? 0 },
-        { key: 'regular', label: 'Regular', color: STATUS_COLOR.regular, count: counts.regular ?? 0 },
-        { key: 'early',   label: 'Early',   color: STATUS_COLOR.early,   count: counts.early   ?? 0 },
-        { key: 'holiday', label: 'Holiday', color: STATUS_COLOR.holiday, count: counts.holiday ?? 0 },
-        { key: 'weekend', label: 'Weekend', color: STATUS_COLOR.weekend, count: counts.weekend ?? 0 },
+        { key: 'late',    label: appI18n.global.t('late'),    color: STATUS_COLOR.late,    count: counts.late    ?? 0 },
+        { key: 'absent',  label: appI18n.global.t('absent'),  color: STATUS_COLOR.absent,  count: counts.absent  ?? 0 },
+        { key: 'regular', label: appI18n.global.t('regular'), color: STATUS_COLOR.regular, count: counts.regular ?? 0 },
+        { key: 'early',   label: appI18n.global.t('early'),   color: STATUS_COLOR.early,   count: counts.early   ?? 0 },
+        { key: 'holiday', label: appI18n.global.t('holiday'), color: STATUS_COLOR.holiday, count: counts.holiday ?? 0 },
+        { key: 'weekend', label: appI18n.global.t('weekend'), color: STATUS_COLOR.weekend, count: counts.weekend ?? 0 },
     ];
 });
 
@@ -216,18 +217,18 @@ const tableOptions = ref({
     showSearch: true,
     showFilter: false,
     columns: [
-        { title: 'Profile',      key: 'employee',    type: 'custom-html', modifier: profileCell },
-        { title: 'In Date',      key: 'in_date',     type: 'text' },
-        { title: 'Punch In',     key: 'in_time',     type: 'text' },
-        { title: 'In Location',  key: 'in_ip',  type: 'custom-html', modifier: (ip, row) => makeLocCell(ip, row?.in_location,  'Punch In Location') },
-        { title: 'Punch Out',    key: 'out_time',    type: 'text' },
-        { title: 'Out Location', key: 'out_ip', type: 'custom-html', modifier: (ip, row) => makeLocCell(ip, row?.out_location, 'Punch Out Location') },
+        { title: appI18n.global.t('profile'),      key: 'employee',    type: 'custom-html', modifier: profileCell },
+        { title: appI18n.global.t('in_date_2'),      key: 'in_date',     type: 'text' },
+        { title: appI18n.global.t('punch_in'),     key: 'in_time',     type: 'text' },
+        { title: appI18n.global.t('in_location'),  key: 'in_ip',  type: 'custom-html', modifier: (ip, row) => makeLocCell(ip, row?.in_location,  'Punch In Location') },
+        { title: appI18n.global.t('punch_out'),    key: 'out_time',    type: 'text' },
+        { title: appI18n.global.t('out_location'), key: 'out_ip', type: 'custom-html', modifier: (ip, row) => makeLocCell(ip, row?.out_location, 'Punch Out Location') },
         {
-            title: 'Behavior', key: 'behavior', type: 'custom-class',
+            title: appI18n.global.t('behavior'), key: 'behavior', type: 'custom-class',
             modifier: (b) => behaviorBadge[b] ?? 'badge rounded-pill border border-secondary text-secondary bg-secondary-subtle px-3',
         },
-        { title: 'Break Times',  key: 'break_time',  type: 'text' },
-        { title: 'Total Hours',  key: 'total_hours', type: 'text' },
+        { title: appI18n.global.t('break_times'),  key: 'break_time',  type: 'text' },
+        { title: appI18n.global.t('total_hours'),  key: 'total_hours', type: 'text' },
     ],
     actions: [],
 });
@@ -238,7 +239,7 @@ const tableOptions = ref({
         <!-- Header -->
         <div class="at-header">
             <div>
-                <h6 class="at-title">Attendance</h6>
+                <h6 class="at-title">{{ $t('attendance') }}</h6>
                 <p class="at-sub">{{ monthLabel }} — current month overview</p>
             </div>
         </div>
@@ -249,7 +250,7 @@ const tableOptions = ref({
             <!-- Donut card -->
             <div class="col-12 col-lg-5 d-flex">
                 <div class="at-card w-100">
-                    <p class="at-card-title">Attendance Overview</p>
+                    <p class="at-card-title">{{ $t('attendance_overview') }}</p>
 
                     <app-loader v-if="loading" />
                     <div v-else class="at-overview-body">

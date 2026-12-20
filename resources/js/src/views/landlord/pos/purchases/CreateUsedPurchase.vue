@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 // Buy used devices and list them on the website in one go. Fill a device,
 // "Apply" adds it to the table, repeat; "Submit" saves them all as one
 // purchase invoice and puts each one on the website. Replaces the old
@@ -287,11 +288,11 @@ const buildFormData = () => {
 
 const submit = async () => {
     if (!devices.value.length) {
-        toast.error('Add at least one device with the Apply button');
+        toast.error(appI18n.global.t('add_at_least_one_device_with_the_apply_button'));
         return;
     }
     if (editingIndex.value !== null) {
-        toast.error('Finish editing the device first: click Apply or Cancel');
+        toast.error(appI18n.global.t('finish_editing_the_device_first_click_apply_or_cancel'));
         return;
     }
     preloader.value = true;
@@ -333,7 +334,7 @@ const printSavedBarcodes = async () => {
     // Opened right on the click, before the request, so popup blockers allow it.
     const printWindow = window.open('', '', 'width=700,height=500');
     if (!printWindow) {
-        toast.error('Allow pop-ups for this site to print barcodes');
+        toast.error(appI18n.global.t('allow_pop_ups_for_this_site_to_print_barcodes'));
         return;
     }
     printing.value = true;

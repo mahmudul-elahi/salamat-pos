@@ -15,6 +15,7 @@
 </template>
 
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { format } from "date-fns";
@@ -126,12 +127,12 @@ const options = ref({
     ],
     actions: [
         {
-            title: 'View In Location',
+            title: appI18n.global.t('view_in_location'),
             type: 'view_in_location',
             modifier: (row) => !!(row.in_location?.ip || row.in_location?.latitude || row.in_location?.address),
         },
         {
-            title: 'View Out Location',
+            title: appI18n.global.t('view_out_location'),
             type: 'view_out_location',
             modifier: (row) => !!(row.out_location?.ip || row.out_location?.latitude || row.out_location?.address),
         },

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {computed, ref, watch} from 'vue';
 import {SELECTED_SHOPS, PURCHASE_RETURNS, PURCHASE_RETURN_SEARCH_PRODUCTS} from '@/services/endpoints/landlord.js';
 import Axios from "@/services/axios";
@@ -40,7 +41,7 @@ const searchProducts = async () => {
         return;
     }
     if (isSupperAdmin() && !formData.value.tenant_id) {
-        toast.error("Please select a warehouse");
+        toast.error(appI18n.global.t('please_select_a_warehouse'));
         return;
     }
     preloader.value = true;
@@ -95,7 +96,7 @@ const addProduct = (product) => {
             note: '',
         });
     } else {
-        toast.error("Product already added")
+        toast.error(appI18n.global.t('product_already_added'))
     }
 
     searchQuery.value = "";
@@ -223,7 +224,7 @@ const errors = ref({});
 const preloader = ref(false);
 const submit = async () => {
     if (!productList.value.length) {
-        toast.error("Please add at least one product");
+        toast.error(appI18n.global.t('please_add_at_least_one_product'));
         return;
     }
     preloader.value = true;
@@ -377,7 +378,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                     </li>
                                 </ul>
                                 <div v-else>
-                                    <p class="para">No product found</p>
+                                    <p class="para">{{ $t('no_product_found') }}</p>
                                 </div>
                             </div>
 
@@ -450,7 +451,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                     </td>
                                 </tr>
                                 <tr v-else>
-                                    <td colspan="7" class="text-center">No products added</td>
+                                    <td colspan="7" class="text-center">{{ $t('no_products_added') }}</td>
                                 </tr>
 
                                 </tbody>
@@ -497,7 +498,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                     v-model="formData.order_tax"
                                     :disabled="!productList.length"
                                     :label="$t('order_tax')"
-                                    :placeholder="$t('0.00')"
+                                    placeholder="0.00"
                                     min="0"
                                     max="100"
                                     @keydown="blockInvalidKeys"

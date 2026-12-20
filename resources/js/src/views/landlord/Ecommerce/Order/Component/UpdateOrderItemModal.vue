@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed, watch } from "vue";
 import Axios from "@/services/axios/index.js";
 import { ORDER_UPDATE_ITEM_VARIANT, ORDER_UPDATE_GIFT_ITEM, ORDER_ADD_ITEM, ORDER_DELETE_ITEM } from "@/services/endpoints/Ecommerce.js";
@@ -34,7 +35,7 @@ const pendingDelete = ref(null);
 
 const askDeleteItem = (item) => {
     if (items.value.length <= 1) {
-        toast.error("An order must keep at least one product.");
+        toast.error(appI18n.global.t('an_order_must_keep_at_least_one_product'));
         return;
     }
 
@@ -317,7 +318,7 @@ const submit = async () => {
             });
         }
 
-        toast.success("Order item updated successfully");
+        toast.success(appI18n.global.t('order_item_updated_successfully'));
         emit("submitted");
     } catch (error) {
         toast.error(error.response?.data?.message || "Failed to update order item");
@@ -333,7 +334,7 @@ const submit = async () => {
         :preloader="preloader" @submit="submit" @close="$emit('close')">
         <template #body>
             <div v-if="items.length > 1 || canAddItem" class="mb-4">
-                <label class="form-label fw-semibold">Select Item</label>
+                <label class="form-label fw-semibold">{{ $t('select_item') }}</label>
                 <div class="d-flex flex-column gap-2">
                     <div v-for="item in items" :key="item.id" class="update-item-row"
                         :class="{ 'update-item-row--active': !isAddingNew && selectedItemId === item.id }"
@@ -350,7 +351,7 @@ const submit = async () => {
                             <!-- An order can't be emptied this way; the last -->
                             <!-- line has no remove button. -->
                             <button v-if="canDeleteItem && items.length > 1" type="button"
-                                class="btn btn-white btn-sm" title="Remove from order"
+                                class="btn btn-white btn-sm" :title="$t('remove_from_order')"
                                 @click.stop="askDeleteItem(item)">
                                 <Trash width="16" height="16" />
                             </button>
@@ -362,7 +363,7 @@ const submit = async () => {
                     <div v-if="canAddItem" class="update-item-row"
                         :class="{ 'update-item-row--active': isAddingNew }" @click="startAddingNew">
                         <div class="fw-semibold d-flex align-items-center gap-2">
-                            <Plus width="18" height="18" /> Add more products
+                            <Plus width="18" height="18" /> {{ $t('add_more_products') }}
                         </div>
                         <Check v-if="isAddingNew" width="18" height="18" class="text-success" />
                     </div>
@@ -372,7 +373,7 @@ const submit = async () => {
 
             <template v-if="isAddingNew">
                 <p class="text-muted mb-3">
-                    These products will be added to the order and its total updated.
+                    {{ $t('these_products_will_be_added_to_the_order_and_its_total_upda') }}
                 </p>
 
                 <new-order-item-row v-for="(row, index) in newRows" :key="index" :row="row" :index="index"
@@ -380,11 +381,11 @@ const submit = async () => {
 
                 <div class="d-flex justify-content-between align-items-center">
                     <button type="button" class="btn btn-white" @click="addRow">
-                        <Plus width="16" height="16" /> Add another product
+                        <Plus width="16" height="16" /> {{ $t('add_another_product') }}
                     </button>
 
                     <div>
-                        <span class="text-muted me-2">Total to add</span>
+                        <span class="text-muted me-2">{{ $t('total_to_add') }}</span>
                         <strong>{{ newRowsTotal.toFixed(2) }}</strong>
                     </div>
                 </div>
@@ -394,21 +395,21 @@ const submit = async () => {
 
             <template v-else-if="selectedItemId">
                 <p class="text-muted mb-3">
-                    Currently ordered: <strong>{{ selectedItem?.variant?.product?.product_name || '-' }}</strong>
+                    {{ $t('currently_ordered') }}: <strong>{{ selectedItem?.variant?.product?.product_name || '-' }}</strong>
                     ({{ selectedItem?.variant?.sku || '-' }})
                 </p>
 
                 <div class="mb-4">
                     <app-input :key="isAddingNew ? 'new' : selectedItemId" type="advance-search-select" id="update_order_product"
-                        label="Product" label-required list-value-field="name" v-model="selectedProductId"
-                        :loading-length="10" :fetch-url="SELECTED_PRODUCT" choose-label="Choose a product" />
+                        :label="$t('product')" label-required list-value-field="name" v-model="selectedProductId"
+                        :loading-length="10" :fetch-url="SELECTED_PRODUCT" :choose-label="$t('choose_a_product')" />
                     <small v-if="errors.product" class="text-danger d-block mt-1">{{ errors.product }}</small>
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label fw-semibold">Variant</label>
+                    <label class="form-label fw-semibold">{{ $t('variant') }}</label>
                     <app-loader v-if="variantsLoading" />
-                    <p v-else-if="!variants.length" class="text-muted">No variants found for this product.</p>
+                    <p v-else-if="!variants.length" class="text-muted">{{ $t('no_variants_found_for_this_product') }}</p>
                     <div v-else class="row g-2">
                         <div class="col-md-6" v-for="variant in variants" :key="variant.id">
                             <div class="variant-option" :class="{
@@ -431,31 +432,31 @@ const submit = async () => {
 
                 <div class="row g-3 mt-1 mb-2">
                     <div class="col-md-4">
-                        <app-input type="number" id="update_order_quantity" label="Quantity" label-required
+                        <app-input type="number" id="update_order_quantity" :label="$t('quantity')" label-required
                             v-model="quantity" min="1" />
                         <small v-if="errors.quantity" class="text-danger d-block mt-1">{{ errors.quantity }}</small>
                     </div>
                     <div class="col-md-4">
-                        <app-input type="number" id="update_order_price" label="Unit Price" label-required
+                        <app-input type="number" id="update_order_price" :label="$t('unit_price')" label-required
                             v-model="unitPrice" min="0" step="0.01" />
                         <small v-if="errors.price" class="text-danger d-block mt-1">{{ errors.price }}</small>
                     </div>
                     <div class="col-md-4">
-                        <app-input type="number" id="update_order_discount" label="Discount (per unit)"
+                        <app-input type="number" id="update_order_discount" :label="$t('discount_per_unit')"
                             v-model="discountAmount" min="0" step="0.01" />
                         <small v-if="errors.discount" class="text-danger d-block mt-1">{{ errors.discount }}</small>
                     </div>
                 </div>
-                <p class="text-muted mb-4">Line total after discount: <strong>{{ lineTotal.toFixed(2) }}</strong></p>
+                <p class="text-muted mb-4">{{ $t('line_total_after_discount') }}: <strong>{{ lineTotal.toFixed(2) }}</strong></p>
 
                 <div v-if="hasGift" class="mt-4 pt-3 gift-section">
                     <p class="text-muted mb-3">
-                        Current gift: <strong>{{ selectedItem?.gift_product_variant?.product?.product_name || '-'
+                        {{ $t('current_gift') }}: <strong>{{ selectedItem?.gift_product_variant?.product?.product_name || '-'
                         }}</strong>
                     </p>
-                    <label class="form-label fw-semibold">Gift Item</label>
+                    <label class="form-label fw-semibold">{{ $t('gift_item') }}</label>
                     <app-loader v-if="giftOptionsLoading" />
-                    <p v-else-if="!giftOptions.length" class="text-muted">No variants found for this gift item.</p>
+                    <p v-else-if="!giftOptions.length" class="text-muted">{{ $t('no_variants_found_for_this_gift_item') }}</p>
                     <div v-else class="row g-2">
                         <div class="col-md-6" v-for="variant in giftOptions" :key="variant.id">
                             <div class="variant-option" :class="{
@@ -484,9 +485,9 @@ const submit = async () => {
         modal-id="order-item-delete-modal"
         :table-id="tableId"
         :selected-url="deleteUrl"
-        title="Remove product"
+        :title="$t('remove_product')"
         :sub-title="pendingDelete.variant?.product?.product_name || 'this product'"
-        message="This product will be removed from the order and its total updated."
+        :message="$t('this_product_will_be_removed_from_the_order_and_its_total_up')"
         call-back-emit
         @confirmSuccess="onItemDeleted"
         @cancelled="pendingDelete = null" />

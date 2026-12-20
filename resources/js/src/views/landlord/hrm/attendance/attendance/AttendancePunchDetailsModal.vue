@@ -113,11 +113,11 @@ onMounted(() => {
                     <div class="d-flex gap-4 mt-2 small text-muted">
                         <button v-if="session.in_ip" class="btn btn-link btn-sm p-0 text-muted"
                             @click="viewLocation(session.in_location, 'Punch In Location')">
-                            📍 in: <span style="text-decoration:underline dotted">{{ session.in_ip }}</span>
+                            {{ $t('in') }}: <span style="text-decoration:underline dotted">{{ session.in_ip }}</span>
                         </button>
                         <button v-if="session.out_ip" class="btn btn-link btn-sm p-0 text-muted"
                             @click="viewLocation(session.out_location, 'Punch Out Location')">
-                            📍 out: <span style="text-decoration:underline dotted">{{ session.out_ip }}</span>
+                            {{ $t('out') }}: <span style="text-decoration:underline dotted">{{ session.out_ip }}</span>
                         </button>
                     </div>
                 </div>

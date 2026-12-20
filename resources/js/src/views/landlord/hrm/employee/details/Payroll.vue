@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 defineOptions({ inheritAttrs: false });
 
 import { ref, markRaw, watch } from 'vue';
@@ -24,9 +25,9 @@ const selectedStatus = ref('');
 const yearRange = Array.from({ length: 5 }, (_, i) => now.getFullYear() - i);
 
 const STATUS_FILTERS = [
-    { value: '',          label: 'All' },
-    { value: 'generated', label: 'Generated' },
-    { value: 'sent',      label: 'Sent' },
+    { value: '',          label: appI18n.global.t('all') },
+    { value: 'generated', label: appI18n.global.t('generated') },
+    { value: 'sent',      label: appI18n.global.t('sent') },
 ];
 
 const buildUrl = () =>
@@ -52,9 +53,9 @@ const considerTypeCell = (val) =>
 
 const payrunTypeCell = (val) => {
     const map = {
-        settings:   { label: 'Settings',   bg: 'rgba(245,158,11,0.08)', color: '#b45309', border: 'rgba(245,158,11,0.2)' },
-        customized: { label: 'Customized', bg: 'rgba(34,197,94,0.08)',  color: '#15803d', border: 'rgba(34,197,94,0.2)'  },
-        auto:       { label: 'Auto',       bg: 'rgba(99,102,241,0.08)', color: '#4338ca', border: 'rgba(99,102,241,0.2)' },
+        settings:   { label: appI18n.global.t('settings'),   bg: 'rgba(245,158,11,0.08)', color: '#b45309', border: 'rgba(245,158,11,0.2)' },
+        customized: { label: appI18n.global.t('customized'), bg: 'rgba(34,197,94,0.08)',  color: '#15803d', border: 'rgba(34,197,94,0.2)'  },
+        auto:       { label: appI18n.global.t('auto'),       bg: 'rgba(99,102,241,0.08)', color: '#4338ca', border: 'rgba(99,102,241,0.2)' },
     };
     const c = map[val] ?? { label: val ?? '—', bg: 'rgba(107,114,128,0.08)', color: '#4b5563', border: 'rgba(107,114,128,0.2)' };
     return `<span style="display:inline-flex;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:${c.bg};color:${c.color};border:1px solid ${c.border}">${c.label}</span>`;
@@ -73,8 +74,8 @@ const netSalaryCell = (val) => {
 
 const statusCell = (status, row) => {
     const cfg = {
-        generated: { label: 'Generated', bg: '#1e293b',   color: '#fff' },
-        sent:      { label: 'Sent',      bg: '#22c55e',   color: '#fff' },
+        generated: { label: appI18n.global.t('generated'), bg: '#1e293b',   color: '#fff' },
+        sent:      { label: appI18n.global.t('sent'),      bg: '#22c55e',   color: '#fff' },
     };
     const c = cfg[status] ?? { label: status ?? '—', bg: '#6b7280', color: '#fff' };
     const badge = `<span style="display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;background:${c.bg};color:${c.color};white-space:nowrap">${c.label}</span>`;
@@ -97,17 +98,17 @@ const options = ref({
     showSearch: false,
     showFilter: false,
     columns: [
-        { title: 'Payrun',        key: 'payrun',        type: 'custom-html', modifier: payrunCell },
-        { title: 'Period',        key: 'payrun_period', type: 'custom-html', modifier: periodCell },
-        { title: 'Consider Type', key: 'consider_type', type: 'custom-html', modifier: considerTypeCell },
-        { title: 'Payrun Type',   key: 'payrun_type',   type: 'custom-html', modifier: payrunTypeCell },
-        { title: 'Salary',        key: 'basic_salary',  type: 'custom-html', modifier: salaryCell },
-        { title: 'Net Salary',    key: 'net_salary',    type: 'custom-html', modifier: netSalaryCell },
-        { title: 'Status',        key: 'status',        type: 'custom-html', modifier: statusCell },
-        { title: 'Action', type: 'action', align: 'right', permission: true },
+        { title: appI18n.global.t('payrun'),        key: 'payrun',        type: 'custom-html', modifier: payrunCell },
+        { title: appI18n.global.t('period'),        key: 'payrun_period', type: 'custom-html', modifier: periodCell },
+        { title: appI18n.global.t('consider_type'), key: 'consider_type', type: 'custom-html', modifier: considerTypeCell },
+        { title: appI18n.global.t('payrun_type'),   key: 'payrun_type',   type: 'custom-html', modifier: payrunTypeCell },
+        { title: appI18n.global.t('salary'),        key: 'basic_salary',  type: 'custom-html', modifier: salaryCell },
+        { title: appI18n.global.t('net_salary'),    key: 'net_salary',    type: 'custom-html', modifier: netSalaryCell },
+        { title: appI18n.global.t('status'),        key: 'status',        type: 'custom-html', modifier: statusCell },
+        { title: appI18n.global.t('action'), type: 'action', align: 'right', permission: true },
     ],
     actions: [
-        { title: 'Download', type: 'download', icon: markRaw(Download), modifier: () => true },
+        { title: appI18n.global.t('download'), type: 'download', icon: markRaw(Download), modifier: () => true },
     ],
 });
 
@@ -123,7 +124,7 @@ const downloadPayslip = (row) => {
             const file = new Blob([response.data], { type: 'application/pdf' });
             window.open(URL.createObjectURL(file));
         })
-        .catch(() => toast.error('Failed to download payslip.'));
+        .catch(() => toast.error(appI18n.global.t('failed_to_download_payslip')));
 };
 
 const actionTiger = (row, action) => {
@@ -136,8 +137,8 @@ const actionTiger = (row, action) => {
         <!-- Page header -->
         <div class="pr-page-header">
             <div>
-                <h6 class="pr-page-title">Payroll</h6>
-                <p class="pr-page-sub">Payslip history and earnings overview</p>
+                <h6 class="pr-page-title">{{ $t('payroll') }}</h6>
+                <p class="pr-page-sub">{{ $t('payslip_history_and_earnings_overview') }}</p>
             </div>
 
             <!-- Filters -->

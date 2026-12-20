@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from 'vue';
 import { useToast } from 'vue-toastification';
 import { CheckCircle } from '@iconoir/vue';
@@ -14,25 +15,25 @@ const geoProviders = [
     {
         id: 'google_map',
         name: 'Google map',
-        description: 'Google Map is a map and location service provider which is integrated with this app to get the Geolocation data of an employee when Punching In. Create an account to this website for the api key which is must need to get the location data. Otherwise you will get only the IP.',
+        description: appI18n.global.t('google_map_is_a_map_and_location_service_provider_which_is_i'),
         apiKey: 'google_map_api_key',
     },
     {
         id: 'mapbox',
         name: 'Mapbox',
-        description: 'Mapbox is a map and location service provider which is integrated with this app to get the Geolocation data of an employee when Punching In. Create an account to this website for the api key which is must need to get the location data. Otherwise you will get only the IP.',
+        description: appI18n.global.t('mapbox_is_a_map_and_location_service_provider_which_is_integ'),
         apiKey: 'mapbox_api_key',
     },
     {
         id: 'ip_geolocation',
         name: 'Ip Geolocation',
-        description: 'IP Geolocation is an IP API service provider which is integrated with this app to get the IP and Geolocation data of an employee when Punching In. Create an account to this website for the api key which is must need to get the location data. Otherwise you will get only the IP.',
+        description: appI18n.global.t('ip_geolocation_is_an_ip_api_service_provider_which_is_integr'),
         apiKey: 'ip_geolocation_api_key',
     },
     {
         id: 'none',
         name: 'None',
-        description: 'Geolocation is not selected. You can select a provider to get the geolocation data of an employee when Punching In.',
+        description: appI18n.global.t('geolocation_is_not_selected_you_can_select_a_provider_to_get'),
         apiKey: null,
     },
 ];
@@ -76,7 +77,7 @@ onMounted(fetchSettings);
         <app-loader v-if="pageLoader" />
 
         <template v-else>
-            <p class="ag-section-title">Choose geolocation service</p>
+            <p class="ag-section-title">{{ $t('choose_geolocation_service') }}</p>
 
             <div class="geo-grid">
                 <div v-for="provider in geoProviders" :key="provider.id"
@@ -90,7 +91,7 @@ onMounted(fetchSettings);
                     <div class="geo-card__head">
                         <span class="geo-card__name">{{ provider.name }}</span>
                         <span v-if="formData.geo_provider === provider.id && provider.id !== 'none'"
-                            class="geo-card__active-badge">Active</span>
+                            class="geo-card__active-badge">{{ $t('active') }}</span>
                     </div>
 
                     <div class="geo-card__desc-wrap">
@@ -98,10 +99,10 @@ onMounted(fetchSettings);
                     </div>
 
                     <template v-if="provider.apiKey">
-                        <p class="geo-card__api-label">Api Key</p>
+                        <p class="geo-card__api-label">{{ $t('api_key') }}</p>
                         <input type="text" class="geo-card__api-input form-control form-control-sm"
                             v-model="formData[provider.apiKey]"
-                            placeholder="Enter API key"
+                            :placeholder="$t('enter_api_key')"
                             @click.stop />
                     </template>
 
@@ -118,7 +119,7 @@ onMounted(fetchSettings);
                     :disabled="preloader" @click="submit">
                     <app-button-loader v-if="preloader" />
                     <CheckCircle v-else width="16" height="16" />
-                    Save
+                    {{ $t('save') }}
                 </button>
             </div>
         </template>

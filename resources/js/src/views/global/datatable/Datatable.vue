@@ -46,6 +46,10 @@ const emit = defineEmits(["afterRowSelect", "action", "buttonAction", "filter-ch
 const emitter = useEmitter();
 const loading = ref(false);
 const dataSetList = ref([]);
+// Placeholder rows shown on the first load, so the table already has its
+// final height instead of jumping open when the rows arrive.
+const isFirstLoad = computed(() => loading.value && !dataSetList.value?.data?.length);
+const skeletonRowCount = computed(() => Math.min(Number(props.options.pageSize) || 10, 10));
 const filterValues = ref({});
 const activePaginationPage = ref(1);
 const totalRow = ref(0);
@@ -465,7 +469,7 @@ onBeforeUnmount(() => {
                     ? 'box-shadow:none'
                     : 'box-shadow: var(--box-shadow)',
             ]">
-                <div v-if="loading"
+                <div v-if="loading && !isFirstLoad"
                     style="position:absolute;inset:0;z-index:10;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;">
                     <app-loader />
                 </div>
@@ -500,7 +504,7 @@ onBeforeUnmount(() => {
                         <template v-if="
                             dataSetList.data && dataSetList.data.length > 0
                         ">
-                            <tr v-for="(row, rowIndex) in dataSetList.data" :key="'row' + rowIndex">
+                            <tr v-for="(row, rowIndex) in dataSetList.data" :key="'row' + rowIndex" class="dt-row-in">
                                 <td v-if="rowSelectEnable">
                                     <span v-if="isSelected(row)" @click.prevent="removeFromSelection(row)"
                                         class="cursor-pointer">
@@ -583,6 +587,15 @@ onBeforeUnmount(() => {
                                         </template>
                                     </td>
 
+                                </template>
+                            </tr>
+                        </template>
+
+                        <template v-else-if="isFirstLoad">
+                            <tr v-for="n in skeletonRowCount" :key="'skeleton' + n">
+                                <td v-if="rowSelectEnable"></td>
+                                <template v-for="(column, columnIndex) in options.columns" :key="'skeleton-cell' + columnIndex">
+                                    <td v-if="isColumnVisible(column)"><span class="dt-skeleton"></span></td>
                                 </template>
                             </tr>
                         </template>
@@ -693,6 +706,40 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped lang="scss">
+.dt-skeleton {
+    display: block;
+    height: 12px;
+    width: 70%;
+    min-width: 40px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgba(128, 128, 128, 0.12) 25%, rgba(128, 128, 128, 0.22) 50%, rgba(128, 128, 128, 0.12) 75%);
+    background-size: 200% 100%;
+    animation: dt-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes dt-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+.dt-row-in {
+    // No fill-mode: a filled opacity animation keeps each row in its own
+    // stacking context, which hides the row action dropdown under later rows.
+    animation: dt-fade-in 0.25s ease-out;
+}
+
+@keyframes dt-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dt-skeleton,
+    .dt-row-in {
+        animation: none;
+    }
+}
+
 .column-visibility-menu {
     min-width: 220px;
     max-height: 320px;

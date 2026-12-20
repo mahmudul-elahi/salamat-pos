@@ -15,17 +15,18 @@
             v-if="resendConfirmModal"
             modal-id="resend-email-confirm"
             :icon="InfoCircle"
-            title="Resend Email"
+            :title="$t('resend_email')"
             :message="`A new password will be generated and sent to <strong>${resendRow?.email}</strong>. Are you sure?`"
             :preloader="resendPreloader"
-            first-button-name="Send"
-            second-button-name="Cancel"
+            :first-button-name="$t('send')"
+            :second-button-name="$t('cancel')"
             @cancel="resendConfirmModal = false"
             @confirm="confirmResendEmail" />
     </div>
 </template>
 
 <script setup>
+import appI18n from '@/i18n';
 import { ref, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -99,7 +100,7 @@ const options = ref({
         { title: t('edit'), type: 'edit', icon: markRaw(Edit), modifier: () => canAccess('update_employees') },
         { title: t('activate'), type: 'activate', icon: markRaw(CheckCircle), modifier: (row) => canAccess('update_employees') && row.status === 'inactive' },
         { title: t('deactivate'), type: 'deactivate', icon: markRaw(Prohibition), modifier: (row) => canAccess('update_employees') && row.status === 'active' },
-        { title: 'Resend Email', type: 'resend_email', icon: markRaw(Mail), modifier: () => canAccess('resend_email_employees') },
+        { title: appI18n.global.t('resend_email'), type: 'resend_email', icon: markRaw(Mail), modifier: () => canAccess('resend_email_employees') },
         { title: t('delete'), type: 'delete', icon: markRaw(Trash), modifier: () => canAccess('delete_employees') },
     ],
 });

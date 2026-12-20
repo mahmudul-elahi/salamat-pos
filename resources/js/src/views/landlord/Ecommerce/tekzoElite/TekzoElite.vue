@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useToast } from "vue-toastification";
 import Axios from "@/services/axios/index.js";
@@ -26,7 +27,7 @@ const loadElites = () => {
     loading.value = true;
     Axios.get(ELITES, { params: { per_page: 100 } })
         .then(({ data }) => { elites.value = data.data ?? []; })
-        .catch(() => toast.error('Something went wrong.'))
+        .catch(() => toast.error(appI18n.global.t('something_went_wrong_3')))
         .finally(() => { loading.value = false; });
 };
 

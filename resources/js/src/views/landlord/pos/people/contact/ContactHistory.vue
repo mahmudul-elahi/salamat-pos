@@ -87,7 +87,7 @@ onMounted(() => loadTimeline());
         <app-breadcrumb :page-title="$t('contact_history')">
             <template #breadcrumb-actions>
                 <button class="btn btn-light btn-sm d-flex align-items-center gap-1" @click="router.push('/people')">
-                    <NavArrowLeft style="width:15px;height:15px;" /> Back
+                    <NavArrowLeft style="width:15px;height:15px;" /> {{ $t('back_2') }}
                 </button>
             </template>
         </app-breadcrumb>

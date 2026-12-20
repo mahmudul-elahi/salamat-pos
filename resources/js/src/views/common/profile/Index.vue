@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { h, markRaw, ref } from "vue"
 import { useI18n } from 'vue-i18n';
 import MyProfile from "@/views/common/profile/MyProfile.vue";
@@ -29,13 +30,13 @@ const tabs = ref([
         icon: markRaw(Lock),
     },
     {
-        title: 'Passkeys',
+        title: appI18n.global.t('passkeys'),
         key: 'passkeys',
         component: h(Passkeys),
         icon: markRaw(FingerprintCircle),
     },
     {
-        title: 'Region',
+        title: appI18n.global.t('region'),
         key: 'region',
         component: h(RegionSettings),
         icon: markRaw(Globe),

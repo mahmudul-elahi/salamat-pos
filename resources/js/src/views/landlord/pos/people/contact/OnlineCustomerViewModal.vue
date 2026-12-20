@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -84,14 +85,14 @@ const lightboxSrc = ref(null);
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 const TABS = [
-    { key: "overview",       label: "Overview",              icon: User },
-    { key: "addresses",      label: "Address Book",          icon: Home },
-    { key: "elite",          label: "Elite Histories",       icon: Star },
-    { key: "bag",            label: "Shopping Bag",          icon: Bag },
-    { key: "orders",         label: "Order History",         icon: NumberedListLeft },
-    { key: "wishlist",       label: "Wishlist",              icon: Heart },
-    { key: "reviews",        label: "Reviews",               icon: ChatBubble },
-    { key: "sellRequests",   label: "Sell Device Requests",  icon: SmartphoneDevice },
+    { key: "overview",       label: appI18n.global.t('overview'),              icon: User },
+    { key: "addresses",      label: appI18n.global.t('address_book'),          icon: Home },
+    { key: "elite",          label: appI18n.global.t('elite_histories'),       icon: Star },
+    { key: "bag",            label: appI18n.global.t('shopping_bag'),          icon: Bag },
+    { key: "orders",         label: appI18n.global.t('order_history'),         icon: NumberedListLeft },
+    { key: "wishlist",       label: appI18n.global.t('wishlist'),              icon: Heart },
+    { key: "reviews",        label: appI18n.global.t('reviews'),               icon: ChatBubble },
+    { key: "sellRequests",   label: appI18n.global.t('sell_device_requests'),  icon: SmartphoneDevice },
 ];
 
 const activeTab    = ref("overview");
@@ -160,7 +161,7 @@ const paymentBadgeClass = (status) => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="extra-large" title="Customer Details" :show-footer="false"
+    <app-modal :modal-id="modalId" modal-size="extra-large" :title="$t('customer_details')" :show-footer="false"
         @close="$emit('close')">
         <template #body>
             <div class="ocm-wrapper">
@@ -381,8 +382,8 @@ const paymentBadgeClass = (status) => {
                                     <div class="ocm-addr-header">
                                         <Home class="ocm-addr-icon" />
                                         <span class="ocm-addr-label">{{ addr.label || 'Address' }}</span>
-                                        <span v-if="addr.is_default_shipping" class="ocm-addr-badge ocm-badge-shipping">Default Shipping</span>
-                                        <span v-if="addr.is_default_billing"  class="ocm-addr-badge ocm-badge-billing">Default Billing</span>
+                                        <span v-if="addr.is_default_shipping" class="ocm-addr-badge ocm-badge-shipping">{{ $t('default_shipping') }}</span>
+                                        <span v-if="addr.is_default_billing"  class="ocm-addr-badge ocm-badge-billing">{{ $t('default_billing') }}</span>
                                     </div>
                                     <p class="ocm-addr-text">{{ addr.full_address }}</p>
                                     <p v-if="addr.recipient_name" class="ocm-addr-text">Deliver to: {{ addr.recipient_name }}, {{ addr.recipient_phone }}</p>
@@ -391,7 +392,7 @@ const paymentBadgeClass = (status) => {
                         </template>
                         <div v-else class="ocm-empty">
                             <Home class="ocm-empty-icon" />
-                            <p>No addresses found</p>
+                            <p>{{ $t('no_addresses_found') }}</p>
                         </div>
                     </div>
 
@@ -417,7 +418,7 @@ const paymentBadgeClass = (status) => {
                         </template>
                         <div v-else class="ocm-empty">
                             <Star class="ocm-empty-icon" />
-                            <p>No elite history found</p>
+                            <p>{{ $t('no_elite_history_found') }}</p>
                         </div>
                     </div>
 
@@ -440,15 +441,15 @@ const paymentBadgeClass = (status) => {
                                 </div>
                             </div>
                             <div class="ocm-cart-total">
-                                <span>Sub Total</span>
+                                <span>{{ $t('subtotal') }}</span>
                                 <strong>৳{{ tabData.bag.sub_total }}</strong>
-                                <span>Grand Total</span>
+                                <span>{{ $t('grand_total') }}</span>
                                 <strong>৳{{ tabData.bag.grand_total }}</strong>
                             </div>
                         </template>
                         <div v-else class="ocm-empty">
                             <Bag class="ocm-empty-icon" />
-                            <p>Shopping bag is empty</p>
+                            <p>{{ $t('shopping_bag_is_empty') }}</p>
                         </div>
                     </div>
 
@@ -460,12 +461,12 @@ const paymentBadgeClass = (status) => {
                                 <table class="ocm-table">
                                     <thead>
                                         <tr>
-                                            <th>Invoice</th>
-                                            <th>Date</th>
-                                            <th>Status</th>
-                                            <th>Payment</th>
-                                            <th class="text-right">Total</th>
-                                            <th class="text-right">Due</th>
+                                            <th>{{ $t('invoice') }}</th>
+                                            <th>{{ $t('date') }}</th>
+                                            <th>{{ $t('status') }}</th>
+                                            <th>{{ $t('payment') }}</th>
+                                            <th class="text-right">{{ $t('total') }}</th>
+                                            <th class="text-right">{{ $t('due') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -493,7 +494,7 @@ const paymentBadgeClass = (status) => {
                         </template>
                         <div v-else class="ocm-empty">
                             <NumberedListLeft class="ocm-empty-icon" />
-                            <p>No orders found</p>
+                            <p>{{ $t('no_orders_found') }}</p>
                         </div>
                     </div>
 
@@ -516,13 +517,13 @@ const paymentBadgeClass = (status) => {
                                 </div>
                             </div>
                             <div class="ocm-cart-total">
-                                <span>Grand Total</span>
+                                <span>{{ $t('grand_total') }}</span>
                                 <strong>৳{{ tabData.wishlist.grand_total }}</strong>
                             </div>
                         </template>
                         <div v-else class="ocm-empty">
                             <Heart class="ocm-empty-icon" />
-                            <p>Wishlist is empty</p>
+                            <p>{{ $t('wishlist_is_empty') }}</p>
                         </div>
                     </div>
 
@@ -559,7 +560,7 @@ const paymentBadgeClass = (status) => {
                         </template>
                         <div v-else class="ocm-empty">
                             <ChatBubble class="ocm-empty-icon" />
-                            <p>No reviews found</p>
+                            <p>{{ $t('no_reviews_found') }}</p>
                         </div>
                     </div>
 
@@ -581,48 +582,48 @@ const paymentBadgeClass = (status) => {
                                     <div class="ocm-fields">
                                         <div class="ocm-field" v-if="req.brand || req.model">
                                             <div>
-                                                <p class="ocm-label">Brand / Model</p>
+                                                <p class="ocm-label">{{ $t('brand_model') }}</p>
                                                 <p class="ocm-value">{{ [req.brand, req.model].filter(Boolean).join(' — ') }}</p>
                                             </div>
                                         </div>
                                         <div class="ocm-field" v-if="req.category">
                                             <div>
-                                                <p class="ocm-label">Category</p>
+                                                <p class="ocm-label">{{ $t('category') }}</p>
                                                 <p class="ocm-value">{{ req.category }}</p>
                                             </div>
                                         </div>
                                         <div class="ocm-field" v-if="req.condition">
                                             <div>
-                                                <p class="ocm-label">Condition</p>
+                                                <p class="ocm-label">{{ $t('condition') }}</p>
                                                 <p class="ocm-value text-capitalize">{{ req.condition.replaceAll('_', ' ') }}</p>
                                             </div>
                                         </div>
                                         <div class="ocm-field" v-if="req.ram || req.storage || req.color">
                                             <div>
-                                                <p class="ocm-label">Specs</p>
+                                                <p class="ocm-label">{{ $t('specs') }}</p>
                                                 <p class="ocm-value">{{ [req.ram, req.storage, req.color].filter(Boolean).join(' · ') }}</p>
                                             </div>
                                         </div>
                                         <div class="ocm-field" v-if="req.district">
                                             <div>
-                                                <p class="ocm-label">Location</p>
+                                                <p class="ocm-label">{{ $t('location') }}</p>
                                                 <p class="ocm-value">{{ req.district }}</p>
                                             </div>
                                         </div>
                                         <div class="ocm-field">
                                             <div>
-                                                <p class="ocm-label">Asking Price</p>
-                                                <p class="ocm-value">৳{{ req.asking_price }}<span v-if="req.is_negotiable"> (Negotiable)</span></p>
+                                                <p class="ocm-label">{{ $t('asking_price') }}</p>
+                                                <p class="ocm-value">৳{{ req.asking_price }}<span v-if="req.is_negotiable"> ({{ $t('negotiable') }})</span></p>
                                             </div>
                                         </div>
                                         <div class="ocm-field" v-if="req.is_exchange_possible">
                                             <div>
-                                                <p class="ocm-value">Exchange possible</p>
+                                                <p class="ocm-value">{{ $t('exchange_possible') }}</p>
                                             </div>
                                         </div>
                                         <div class="ocm-field">
                                             <div>
-                                                <p class="ocm-label">Phone</p>
+                                                <p class="ocm-label">{{ $t('phone') }}</p>
                                                 <p class="ocm-value">{{ req.phone_number }}</p>
                                             </div>
                                         </div>
@@ -645,7 +646,7 @@ const paymentBadgeClass = (status) => {
                         </template>
                         <div v-else class="ocm-empty">
                             <SmartphoneDevice class="ocm-empty-icon" />
-                            <p>No sell device requests found</p>
+                            <p>{{ $t('no_sell_device_requests_found') }}</p>
                         </div>
                     </div>
 
@@ -661,7 +662,7 @@ const paymentBadgeClass = (status) => {
                 <div class="ocm-sub-modal">
                     <div class="ocm-sub-header">
                         <div>
-                            <p class="ocm-sub-title">Order Items</p>
+                            <p class="ocm-sub-title">{{ $t('order_items') }}</p>
                             <p class="ocm-sub-inv">#{{ selectedOrder.invoice_number }}</p>
                         </div>
                         <div class="ocm-sub-badges">
@@ -675,10 +676,10 @@ const paymentBadgeClass = (status) => {
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>Product</th>
-                                    <th>Variant</th>
-                                    <th class="text-right">Qty</th>
-                                    <th class="text-right">Price</th>
+                                    <th>{{ $t('product') }}</th>
+                                    <th>{{ $t('variant') }}</th>
+                                    <th class="text-right">{{ $t('qty') }}</th>
+                                    <th class="text-right">{{ $t('price') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -695,8 +696,8 @@ const paymentBadgeClass = (status) => {
                     <div class="ocm-sub-footer">
                         <span>{{ selectedOrder.created_at }}</span>
                         <div class="ocm-sub-totals">
-                            <span>Total: <strong>৳{{ selectedOrder.grand_total }}</strong></span>
-                            <span v-if="selectedOrder.due_amount > 0" class="ocm-sub-due">Due: <strong>৳{{ selectedOrder.due_amount }}</strong></span>
+                            <span>{{ $t('total') }}: <strong>৳{{ selectedOrder.grand_total }}</strong></span>
+                            <span v-if="selectedOrder.due_amount > 0" class="ocm-sub-due">{{ $t('due') }}: <strong>৳{{ selectedOrder.due_amount }}</strong></span>
                         </div>
                     </div>
                 </div>

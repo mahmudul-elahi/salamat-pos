@@ -12,11 +12,11 @@ defineEmits(["toggle-info"]);
 </script>
 
 <template>
-    <section class="chat-panel" aria-label="Conversation">
+    <section class="chat-panel" :aria-label="$t('conversation')">
         <div v-if="!conversation" class="chat-welcome">
             <ChatBubbleEmpty width="52" height="52" />
-            <h5>Choose a conversation</h5>
-            <p>Read what the customer wrote and answer from here.</p>
+            <h5>{{ $t('choose_a_conversation') }}</h5>
+            <p>{{ $t('read_what_the_customer_wrote_and_answer_from_here') }}</p>
         </div>
         <template v-else>
             <ChatHeader :conversation="conversation" :show-info-panel="showInfoPanel" @toggle-info="$emit('toggle-info')" />

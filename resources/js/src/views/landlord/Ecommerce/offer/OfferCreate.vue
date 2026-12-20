@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
@@ -77,11 +78,11 @@ watch(addProductId, async (productId) => {
 
 const addProductRow = () => {
     if (!addProductId.value) {
-        toast.error('Please select a product');
+        toast.error(appI18n.global.t('please_select_a_product'));
         return;
     }
     if (!addVariantId.value) {
-        toast.error('Please select a variant');
+        toast.error(appI18n.global.t('please_select_a_variant'));
         return;
     }
 
@@ -92,7 +93,7 @@ const addProductRow = () => {
         (row) => row.product_id == addProductId.value && row.product_variant_id == addVariantId.value
     );
     if (alreadyAdded) {
-        toast.error('This product variant is already added');
+        toast.error(appI18n.global.t('this_product_variant_is_already_added'));
         return;
     }
 
@@ -154,7 +155,7 @@ const submit = () => {
             <div class="row g-4">
                 <div class="col-md-8">
                     <app-input id="title" :label="$t('title')" label-required v-model="formData.title"
-                        placeholder="Enter offer title" :errors="$errors(errors, 'title')" />
+                        :placeholder="$t('enter_offer_title')" :errors="$errors(errors, 'title')" />
                 </div>
                 <div class="col-md-4">
                     <Attachment :label="$t('banner')" id="banner" v-model="formData.banner"

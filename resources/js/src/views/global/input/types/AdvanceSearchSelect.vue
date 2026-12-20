@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed, onBeforeMount, watch } from "vue";
 import { debounce as _debounce } from "lodash";
 import Axios from "@/services/axios";
@@ -48,7 +49,7 @@ const afterSearch = () => {
 
 const getInitialOption = () => {
     if (!props.data.fetchUrl) {
-        toast.error("You should give fetch-url in advance search");
+        toast.error(appI18n.global.t('you_should_give_fetch_url_in_advance_search'));
         return;
     }
     Axios.get(props.data.fetchUrl, {
@@ -89,7 +90,7 @@ const mergeOptions = (items, append) => {
 const getOptions = (getType = "loadmore") => {
     preloader.value = true;
     if (!props.data.fetchUrl) {
-        toast.error("You should give fetch-url in advance search");
+        toast.error(appI18n.global.t('you_should_give_fetch_url_in_advance_search'));
         return;
     }
     let url = props.data.fetchUrl,

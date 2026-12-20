@@ -50,7 +50,7 @@ const statusLabel = computed(() => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="large" title="Applicant Detail" :show-footer="false" scrollable
+    <app-modal :modal-id="modalId" modal-size="large" :title="$t('applicant_detail')" :show-footer="false" scrollable
         @close="closeModal">
         <template v-slot:body>
             <app-loader v-if="pageLoader" />
@@ -152,7 +152,7 @@ const statusLabel = computed(() => {
                         <span class="detail-section__icon detail-section__icon--blue">
                             <Megaphone :width="16" :height="16" />
                         </span>
-                        <h6 class="detail-section__title">Reason of join</h6>
+                        <h6 class="detail-section__title">{{ $t('reason_of_join') }}</h6>
                     </div>
                     <p class="detail-section__body">{{ applicant.reason_of_join ?? '-' }}</p>
                 </div>
@@ -163,7 +163,7 @@ const statusLabel = computed(() => {
                         <span class="detail-section__icon detail-section__icon--green">
                             <QuestionMark :width="16" :height="16" />
                         </span>
-                        <h6 class="detail-section__title">Why choose</h6>
+                        <h6 class="detail-section__title">{{ $t('why_choose') }}</h6>
                     </div>
                     <p class="detail-section__body">{{ applicant.choos_reason ?? '-' }}</p>
                 </div>

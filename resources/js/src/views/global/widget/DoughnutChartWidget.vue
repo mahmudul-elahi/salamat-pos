@@ -1,4 +1,5 @@
 <script setup>
+import i18n from '@/i18n';
 import { onMounted, ref, watch, onBeforeUnmount, nextTick } from 'vue';
 import { formatNumberShortWithCurrency } from "@/utils/helper.js";
 import {
@@ -85,7 +86,7 @@ const centerTextPlugin = {
         // Draw label
         ctx.font = 'normal 12px sans-serif';
         ctx.textBaseline = 'middle';
-        const labelText = 'Total';
+        const labelText = i18n.global.t('total');
         ctx.fillStyle = labelColor;
         const labelX = (width - ctx.measureText(labelText).width) / 2;
         ctx.fillText(labelText, labelX, height / 2 - 12);

@@ -151,7 +151,7 @@ watch(
                 <div class="row g-4">
                     <div class="col-xl-4 col-md-6">
                         <app-input type="select"
-                                   label="Contact type"
+                                   :label="$t('contact_type')"
                                    id="attribute"
                                    label-required
                                    :options="[{

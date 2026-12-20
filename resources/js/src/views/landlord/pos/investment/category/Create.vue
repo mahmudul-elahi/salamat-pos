@@ -70,7 +70,7 @@ const submit = async () => {
                     <div class="col-xl-6">
                         <app-input type="advance-search-select"
                                    id="director"
-                                   label="Directors"
+                                   :label="$t('directors')"
                                    label-required
                                    listValueField="name"
                                    list-key-field="id"

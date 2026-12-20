@@ -14,8 +14,8 @@ import { Bell, CheckCircle, Clock, EmptyPage, MultiplePages } from '@iconoir/vue
                     </div>
                 </div>
                 <div class="right">
-                    <div class="total">Total</div>
-                    <div class="invoices"><b>24</b><span class="ms-2">Invoices</span></div>
+                    <div class="total">{{ $t('total') }}</div>
+                    <div class="invoices"><b>24</b><span class="ms-2">{{ $t('invoices') }}</span></div>
                     <div class="amount">$275.43</div>
                 </div>
             </div>
@@ -27,7 +27,7 @@ import { Bell, CheckCircle, Clock, EmptyPage, MultiplePages } from '@iconoir/vue
                 </div>
                 <div class="right">
                     <div class="total">paid</div>
-                    <div class="invoices"><b>4</b><span class="ms-2">Invoices</span></div>
+                    <div class="invoices"><b>4</b><span class="ms-2">{{ $t('invoices') }}</span></div>
                     <div class="amount">$446.26</div>
                 </div>
             </div>
@@ -39,7 +39,7 @@ import { Bell, CheckCircle, Clock, EmptyPage, MultiplePages } from '@iconoir/vue
                 </div>
                 <div class="right">
                     <div class="total">unpaid</div>
-                    <div class="invoices"><b>8</b><span class="ms-2">Invoices</span></div>
+                    <div class="invoices"><b>8</b><span class="ms-2">{{ $t('invoices') }}</span></div>
                     <div class="amount">$490</div>
                 </div>
             </div>
@@ -51,7 +51,7 @@ import { Bell, CheckCircle, Clock, EmptyPage, MultiplePages } from '@iconoir/vue
                 </div>
                 <div class="right">
                     <div class="total">overdue</div>
-                    <div class="invoices"><b>8</b><span class="ms-2">Invoices</span></div>
+                    <div class="invoices"><b>8</b><span class="ms-2">{{ $t('invoices') }}</span></div>
                     <div class="amount">$601.43</div>
                 </div>
             </div>
@@ -63,7 +63,7 @@ import { Bell, CheckCircle, Clock, EmptyPage, MultiplePages } from '@iconoir/vue
                 </div>
                 <div class="right">
                     <div class="total">draft</div>
-                    <div class="invoices"><b>4</b><span class="ms-2">Invoices</span></div>
+                    <div class="invoices"><b>4</b><span class="ms-2">{{ $t('invoices') }}</span></div>
                     <div class="amount">$739.43</div>
                 </div>
             </div>

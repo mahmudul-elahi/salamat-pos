@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed } from "vue";
 import { Search, Xmark, Phone, Hashtag, OpenNewWindow } from "@iconoir/vue";
 import Axios from "@/services/axios/index.js";
@@ -23,11 +24,11 @@ const verifyOrder = ref(null);
 const mode = computed(() => {
     const q = query.value.replace(/[\s-]+/g, "").toUpperCase();
     if (!q) return null;
-    if (/^(?=.*[A-Z])[A-Z0-9]{8,12}$/.test(q)) return { key: "trx", label: "TrxID · checks bKash live" };
+    if (/^(?=.*[A-Z])[A-Z0-9]{8,12}$/.test(q)) return { key: "trx", label: appI18n.global.t('trxid_checks_bkash_live') };
     const digits = q.replace(/^\+/, "").replace(/^8801/, "01");
-    if (/^01\d{9}$/.test(digits)) return { key: "number", label: "Full number" };
-    if (/^\d{4}$/.test(digits)) return { key: "last4", label: "Last 4 digits" };
-    return { key: "invalid", label: "Enter 11 digits, 4 digits or a TrxID" };
+    if (/^01\d{9}$/.test(digits)) return { key: "number", label: appI18n.global.t('full_number') };
+    if (/^\d{4}$/.test(digits)) return { key: "last4", label: appI18n.global.t('last_4_digits') };
+    return { key: "invalid", label: appI18n.global.t('enter_11_digits_4_digits_or_a_trxid') };
 });
 
 const search = async () => {
@@ -79,16 +80,16 @@ const orderStatusTone = (status) => ({
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="bKash Payment Search" modal-size="extra-large" :show-footer="false"
+    <app-modal :modal-id="modalId" :title="$t('bkash_payment_search')" modal-size="extra-large" :show-footer="false"
         footer-classes="justify-content-start border-0 pt-0" @close="$emit('close')">
         <template #body>
             <form class="bs-search" @submit.prevent="search()">
                 <div class="bs-input-wrap">
                     <Search class="bs-input-icon" />
                     <input v-model="query" type="text" class="form-control bs-input" maxlength="20" autofocus
-                        placeholder="Search by bKash number, last 4 digits, or TrxID">
+                        :placeholder="$t('search_by_bkash_number_last_4_digits_or_trxid')">
                     <span v-if="mode" class="bs-mode" :class="`bs-mode--${mode.key}`">{{ mode.label }}</span>
-                    <button v-if="query" type="button" class="bs-clear" aria-label="Clear" @click="clear">
+                    <button v-if="query" type="button" class="bs-clear" :aria-label="$t('clear')" @click="clear">
                         <Xmark />
                     </button>
                 </div>
@@ -108,22 +109,22 @@ const orderStatusTone = (status) => ({
                 <div class="bs-guide-item">
                     <Phone class="bs-guide-icon" />
                     <div>
-                        <p class="fw-semibold mb-0">Full number</p>
-                        <p class="text-muted small mb-0">01XXXXXXXXX: every website payment from that bKash number.</p>
+                        <p class="fw-semibold mb-0">{{ $t('full_number') }}</p>
+                        <p class="text-muted small mb-0">{{ $t('01xxxxxxxxx_every_website_payment_from_that_bkash_number') }}</p>
                     </div>
                 </div>
                 <div class="bs-guide-item">
                     <Hashtag class="bs-guide-icon" />
                     <div>
-                        <p class="fw-semibold mb-0">Last 4 digits</p>
-                        <p class="text-muted small mb-0">When the customer only shares the end of their number.</p>
+                        <p class="fw-semibold mb-0">{{ $t('last_4_digits') }}</p>
+                        <p class="text-muted small mb-0">{{ $t('when_the_customer_only_shares_the_end_of_their_number') }}</p>
                     </div>
                 </div>
                 <div class="bs-guide-item">
                     <Search class="bs-guide-icon" />
                     <div>
                         <p class="fw-semibold mb-0">TrxID</p>
-                        <p class="text-muted small mb-0">Also asks bKash directly, so it finds payments made outside the website.</p>
+                        <p class="text-muted small mb-0">{{ $t('also_asks_bkash_directly_so_it_finds_payments_made_outside_t') }}</p>
                     </div>
                 </div>
             </div>
@@ -132,35 +133,35 @@ const orderStatusTone = (status) => ({
                 <div v-if="result.bkash" class="bs-live"
                     :class="result.bkash.found ? (result.bkash.completed ? 'bs-live--ok' : 'bs-live--warn') : 'bs-live--none'">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="bs-label">Live from bKash</span>
+                        <span class="bs-label">{{ $t('live_from_bkash') }}</span>
                         <span v-if="result.bkash.found && !rows.length" class="badge-square-light bg-warning">
-                            Not linked to any website order
+                            {{ $t('not_linked_to_any_website_order') }}
                         </span>
                     </div>
                     <div v-if="result.bkash.found" class="bs-live-grid">
                         <div>
-                            <p class="bs-label mb-1">Status</p>
+                            <p class="bs-label mb-1">{{ $t('status') }}</p>
                             <p class="bs-value mb-0">{{ result.bkash.status }}</p>
                         </div>
                         <div>
-                            <p class="bs-label mb-1">Amount</p>
+                            <p class="bs-label mb-1">{{ $t('amount') }}</p>
                             <p class="bs-value mb-0">{{ numberWithCurrencySymbol(result.bkash.amount) }}</p>
                         </div>
                         <div>
-                            <p class="bs-label mb-1">Paid from</p>
+                            <p class="bs-label mb-1">{{ $t('paid_from') }}</p>
                             <p class="bs-value mb-0">{{ result.bkash.payer_account ?? '-' }}</p>
                         </div>
                         <div>
-                            <p class="bs-label mb-1">Time</p>
+                            <p class="bs-label mb-1">{{ $t('time') }}</p>
                             <p class="bs-value mb-0">{{ result.bkash.paid_at ?? '-' }}</p>
                         </div>
                         <div>
-                            <p class="bs-label mb-1">Type</p>
+                            <p class="bs-label mb-1">{{ $t('type') }}</p>
                             <p class="bs-value mb-0">{{ result.bkash.transaction_type ?? '-' }}</p>
                         </div>
                     </div>
                     <p v-else class="mb-0 fw-semibold">
-                        bKash did not find this TrxID<template v-if="result.bkash.status_message"> ({{ result.bkash.status_message }})</template>.
+                        {{ $t('bkash_did_not_find_this_trxid') }}<template v-if="result.bkash.status_message"> ({{ result.bkash.status_message }})</template>.
                     </p>
                 </div>
 
@@ -171,35 +172,35 @@ const orderStatusTone = (status) => ({
                     </div>
                     <div v-if="rows.length" class="bs-stats">
                         <div>
-                            <p class="bs-label mb-0">Payments</p>
+                            <p class="bs-label mb-0">{{ $t('payments') }}</p>
                             <p class="bs-stat mb-0">{{ rows.length }}</p>
                         </div>
                         <div>
-                            <p class="bs-label mb-0">Completed</p>
+                            <p class="bs-label mb-0">{{ $t('completed') }}</p>
                             <p class="bs-stat bs-stat--money mb-0">{{ numberWithCurrencySymbol(completedTotal) }}</p>
                         </div>
                         <div>
-                            <p class="bs-label mb-0">Latest</p>
+                            <p class="bs-label mb-0">{{ $t('latest') }}</p>
                             <p class="bs-stat mb-0">{{ splitTime(rows[0].paid_at).date }}</p>
                         </div>
                     </div>
                 </div>
 
                 <div v-if="!rows.length" class="bs-empty text-muted">
-                    <p class="mb-0">No website payments found.</p>
+                    <p class="mb-0">{{ $t('no_website_payments_found') }}</p>
                 </div>
 
                 <div v-else class="table-responsive bs-table-wrap">
                     <table class="table align-middle mb-0 bs-table">
                         <thead>
                             <tr>
-                                <th>Paid</th>
-                                <th>Order</th>
-                                <th>Customer</th>
-                                <th>From</th>
+                                <th>{{ $t('paid') }}</th>
+                                <th>{{ $t('order') }}</th>
+                                <th>{{ $t('customer') }}</th>
+                                <th>{{ $t('from') }}</th>
                                 <th>TrxID</th>
-                                <th class="text-end">Amount</th>
-                                <th class="text-center">Payment</th>
+                                <th class="text-end">{{ $t('amount') }}</th>
+                                <th class="text-center">{{ $t('payment') }}</th>
                                 <th class="text-end"></th>
                             </tr>
                         </thead>
@@ -236,7 +237,7 @@ const orderStatusTone = (status) => ({
                                     <button v-if="row.order_id && row.payment_method === 'bkash'" type="button"
                                         class="btn btn-sm btn-outline-primary text-nowrap"
                                         @click="verifyOrder = { id: row.order_id }">
-                                        Verify
+                                        {{ $t('verify') }}
                                     </button>
                                 </td>
                             </tr>
@@ -251,8 +252,7 @@ const orderStatusTone = (status) => ({
 
         <template #footer>
             <p class="text-muted small mb-0">
-                Numbers and TrxIDs show only their last 4 characters. bKash cannot search by number, so payments made
-                outside the website can only be found by their TrxID.
+                {{ $t('numbers_and_trxids_show_only_their_last_4_characters_bkash_c') }}
             </p>
         </template>
     </app-modal>

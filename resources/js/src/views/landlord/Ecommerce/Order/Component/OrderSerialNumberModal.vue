@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, watch } from 'vue';
 import Axios from "@/services/axios/index.js";
 import { useToast } from "vue-toastification";
@@ -68,7 +69,7 @@ const submit = async () => {
             ...(giftOrders.length > 0 ? { gift_orders: giftOrders } : {}),
         });
 
-        toast.success("Serial numbers submitted and order approved successfully.");
+        toast.success(appI18n.global.t('serial_numbers_submitted_and_order_approved_successfully'));
         preloader.value = false;
         emit('submitted');
         emit('close');
@@ -110,7 +111,7 @@ const submit = async () => {
             });
 
             errors.value = mappedErrors;
-            toast.error("Please fix the errors before submitting.");
+            toast.error(appI18n.global.t('please_fix_the_errors_before_submitting'));
         } else {
             toast.error(e.response?.data?.message ?? "An error occurred while submitting.");
         }
@@ -163,7 +164,7 @@ const closeModal = () => {
                         <div class="col-12 mb-2">
                             <div style="border-left: 3px solid #f39233; padding: 6px 10px; background: #fff8f0; border-radius: 4px;">
                                 <div style="font-size: 0.75rem; color: #888; margin-bottom: 2px;">
-                                    Gift with <strong>{{ item.variant?.product?.product_name }}</strong>
+                                    {{ $t('gift_with') }} <strong>{{ item.variant?.product?.product_name }}</strong>
                                 </div>
                                 <div style="font-size: 0.85rem; font-weight: 600; color: #333;">
                                     🎁 {{ item.gift_product_variant.product?.product_name }}

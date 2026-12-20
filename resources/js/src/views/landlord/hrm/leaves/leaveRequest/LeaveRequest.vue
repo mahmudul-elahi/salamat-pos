@@ -17,6 +17,7 @@
 </template>
 
 <script setup>
+import appI18n from '@/i18n';
 import { ref, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { Edit, Trash, Eye, CheckCircle, XmarkCircle } from "@iconoir/vue";
@@ -136,7 +137,7 @@ const updateStatus = (row, status) => {
             toast.success(`Leave request ${status} successfully`);
             emitter.emit(`reload-${tableId.value}`);
         })
-        .catch(() => toast.error('Failed to update status'));
+        .catch(() => toast.error(appI18n.global.t('failed_to_update_status')));
 };
 
 const actionTiger = (row, action) => {

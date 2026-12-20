@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {ref, onMounted} from "vue"
 import {INVESTMENT_CATEGORY, SELECTED_DIRECTORS, SELECTED_SHOPS} from "@/services/endpoints/landlord.js";
 import Axios from "@/services/axios/index.js";
@@ -30,7 +31,7 @@ const fetchExpense = async () => {
             director_id: incomeData.director_id
         };
     } catch (error) {
-        toast.error('Failed to fetch income data.');
+        toast.error(appI18n.global.t('failed_to_fetch_income_data'));
     } finally {
         pageLoader.value = false;
     }
@@ -95,7 +96,7 @@ onMounted(() => {
                     <div class="col-xl-6">
                         <app-input type="advance-search-select"
                                    id="director"
-                                   label="Directors"
+                                   :label="$t('directors')"
                                    label-required
                                    listValueField="name"
                                    list-key-field="id"

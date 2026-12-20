@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from 'vue';
 import Axios from "@/services/axios/index.js";
 import { PRODUCTS, SELECTED_CARES } from "@/services/endpoints/landlord.js";
@@ -65,7 +66,7 @@ const removeItem = (index) => {
 const save = async () => {
     errors.value = {};
     if (careItems.value.some(item => !item.care_id)) {
-        toast.error('Please select a care for all rows');
+        toast.error(appI18n.global.t('please_select_a_care_for_all_rows'));
         return;
     }
     try {

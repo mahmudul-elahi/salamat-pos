@@ -249,9 +249,9 @@ const submit = () => {
                 </div>
 
                 <div v-if="multipleShifts" class="col-md-12">
-                    <label class="form-label mb-1 fw-semibold">Work Shift <span class="text-danger">*</span></label>
+                    <label class="form-label mb-1 fw-semibold">{{ $t('work_shift') }} <span class="text-danger">*</span></label>
                     <select class="form-select" v-model="selectedShiftId" required>
-                        <option :value="null" disabled>Select work shift</option>
+                        <option :value="null" disabled>{{ $t('select_work_shift') }}</option>
                         <option v-for="shift in availableWorkShifts" :key="shift.id" :value="shift.id">
                             {{ shift.name }}
                         </option>
@@ -263,7 +263,7 @@ const submit = () => {
             <div class="punch-location mb-4">
                 <div v-if="locationLoading" class="punch-location__loading">
                     <div class="spinner-border spinner-border-sm text-secondary me-2"></div>
-                    Detecting location…
+                    {{ $t('detecting_location') }}
                 </div>
 
                 <template v-else>
@@ -274,13 +274,13 @@ const submit = () => {
                             <span class="punch-location__value">{{ ip ?? '—' }}</span>
                         </div>
                         <div v-if="latitude && longitude" class="punch-location__row">
-                            <span class="punch-location__label">Coordinates</span>
+                            <span class="punch-location__label">{{ $t('coordinates') }}</span>
                             <span class="punch-location__value">
                                 {{ latitude.toFixed(6) }}, {{ longitude.toFixed(6) }}
                             </span>
                         </div>
                         <div v-if="address" class="punch-location__row">
-                            <span class="punch-location__label">Address</span>
+                            <span class="punch-location__label">{{ $t('address') }}</span>
                             <span class="punch-location__value">{{ address }}</span>
                         </div>
                     </div>

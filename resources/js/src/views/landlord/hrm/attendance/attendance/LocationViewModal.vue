@@ -62,32 +62,32 @@ const providerLabel = computed(() => {
             </div>
             <div v-else-if="geoLoading" class="loc-map-placeholder d-flex align-items-center justify-content-center mb-3">
                 <div class="spinner-border spinner-border-sm text-secondary me-2"></div>
-                <span class="text-muted small">Loading map…</span>
+                <span class="text-muted small">{{ $t('loading_map') }}</span>
             </div>
 
             <!-- Info rows -->
             <div class="loc-info">
                 <div v-if="location.ip" class="loc-row">
-                    <span class="loc-label">Ip location</span>
+                    <span class="loc-label">{{ $t('ip_location') }}</span>
                     <span class="loc-value">{{ location.ip }}</span>
                 </div>
                 <div v-if="location.latitude && location.longitude" class="loc-row">
-                    <span class="loc-label">Coordinates</span>
+                    <span class="loc-label">{{ $t('coordinates') }}</span>
                     <span class="loc-value">{{ location.latitude }}, {{ location.longitude }}</span>
                 </div>
                 <div v-if="location.address" class="loc-row">
-                    <span class="loc-label">Address</span>
+                    <span class="loc-label">{{ $t('address') }}</span>
                     <span class="loc-value">{{ location.address }}</span>
                 </div>
                 <div v-if="providerLabel" class="loc-row">
-                    <span class="loc-label">Provider</span>
+                    <span class="loc-label">{{ $t('provider') }}</span>
                     <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3">
                         {{ providerLabel }}
                     </span>
                 </div>
 
                 <div v-if="!location.ip && !location.latitude" class="text-muted text-center py-3">
-                    No location data available.
+                    {{ $t('no_location_data_available') }}
                 </div>
             </div>
 

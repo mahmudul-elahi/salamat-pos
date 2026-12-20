@@ -4,8 +4,11 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 
-$inter: "Inter", serif;
+// Inter has no Bengali glyphs; Bangla text falls back to an installed Bengali font.
+$inter: "Inter", "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", serif;
 body {
     font-family: $inter;
-    overflow-x: hidden;
+    // clip, not hidden: with html set to overflow-y: scroll (see _global.scss),
+    // hidden would turn body into its own scroll box and break position: sticky.
+    overflow-x: clip;
 }

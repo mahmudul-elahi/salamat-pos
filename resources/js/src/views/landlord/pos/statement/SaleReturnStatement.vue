@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { ref, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -140,11 +142,11 @@ const options = ref({
             key: 'status',
             modifier: (status) => {
                 if (status === 'due')
-                    return `<div class="mb-2"><span class="badge-square-light bg-danger text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-danger text-capitalize">${tv(status)}</span></div>`;
                 else if (status === 'partially_paid')
-                    return `<div class="mb-2"><span class="badge-square-light bg-info text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-info text-capitalize">${tv(status)}</span></div>`;
                 else
-                    return `<div class="mb-2"><span class="badge-square-light bg-success text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-success text-capitalize">${tv(status)}</span></div>`;
             }
         },
     ],
@@ -240,7 +242,7 @@ const generateReport = async (selectedColumns) => {
         const fileURL = URL.createObjectURL(file);
         window.open(fileURL);
     } catch (error) {
-        toast.error("Failed to generate sale return statement PDF");
+        toast.error(appI18n.global.t('failed_to_generate_sale_return_statement_pdf'));
     }
 };
 </script>
@@ -259,7 +261,7 @@ const generateReport = async (selectedColumns) => {
 
         <statement-pdf-columns-modal v-if="isColumnsModalActive" modal-id="sale-return-statement-pdf-columns-modal"
             :columns="pdfToggleableColumns"
-            always-included-text="SL, Date, Customer Name &amp; Invoice are always included."
+            :always-included-text="$t('sl_date_customer_name_invoice_are_always_included')"
             @generate="generateReport" @close="isColumnsModalActive = false"/>
 
     </div>

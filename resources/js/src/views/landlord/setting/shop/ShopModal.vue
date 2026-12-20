@@ -55,7 +55,7 @@ const submit = () => {
                     <div class="col-md-6">
                         <app-input type="text"
                                    id="phone"
-                                   label="Primary Phone Number"
+                                   :label="$t('primary_phone_number')"
                                    placeholder="+880 1xxx-xxxxxx"
                                    v-model="formData.phone"
                                    :errors="$errors(errors, 'phone')"/>
@@ -65,7 +65,7 @@ const submit = () => {
                     <div class="col-md-6">
                         <app-input type="text"
                                    id="email"
-                                   label="Email"
+                                   :label="$t('email')"
                                    placeholder="example@email.com"
                                    v-model="formData.email"
                                    :errors="$errors(errors, 'email')"/>
@@ -74,7 +74,7 @@ const submit = () => {
                     <!-- Logo -->
                     <div class="col-md-6">
                         <Attachment
-                            label="Logo (Optional)"
+                            :label="$t('logo_optional')"
                             :value="formData.logo"
                             :showInput="false"
                             :error="$errors(errors, 'logo')"

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref } from 'vue';
 import {
     SELECTED_PRODUCT,
@@ -144,7 +145,7 @@ const generateBarcodeList = async () => {
 // For multiple barcodes
 const printMultipleBarcodes = async () => {
     if (!barcodeList.value || !barcodeList.value.length) {
-        toast.error('No barcodes to print');
+        toast.error(appI18n.global.t('no_barcodes_to_print'));
         return;
     }
 
@@ -177,7 +178,7 @@ const printMultipleBarcodes = async () => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Create barcode" />
+        <app-breadcrumb :page-title="$t('create_barcode')" />
         <div class="card">
             <div class="card-body">
                 <div class="row g-4">
@@ -212,11 +213,11 @@ const printMultipleBarcodes = async () => {
                             <table class="table purchase-table">
                                 <thead>
                                     <tr>
-                                        <th>Product</th>
-                                        <th>SKU</th>
-                                        <th>Retail Price</th>
-                                        <th>Quantity</th>
-                                        <th>Action</th>
+                                        <th>{{ $t('product') }}</th>
+                                        <th>{{ $t('sku') }}</th>
+                                        <th>{{ $t('retail_price') }}</th>
+                                        <th>{{ $t('quantity') }}</th>
+                                        <th>{{ $t('action') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -256,11 +257,11 @@ const printMultipleBarcodes = async () => {
                                                 <div class="d-flex gap-2">
                                                     <app-input :id="`serial-${serialIndex}`" type="text"
                                                         v-model="product.serialNumbers[serialIndex]"
-                                                        placeholder="Enter Serial Number" autofocus />
+                                                        :placeholder="$t('enter_serial_number')" autofocus />
 
                                                     <button class="btn btn-sm btn-warning"
                                                         @click="product.serialNumbers[serialIndex] = generateRandomSerial()">
-                                                        Suggest
+                                                        {{ $t('suggest') }}
                                                     </button>
                                                 </div>
                                                 <!-- Error message -->
@@ -312,7 +313,7 @@ const printMultipleBarcodes = async () => {
                                 </div>
 
                                 <div class="price">
-                                    <span v-if="barcode.is_used" class="used-tag">USED</span>
+                                    <span v-if="barcode.is_used" class="used-tag">{{ $t('used') }}</span>
                                     MRP - {{ barcode.price || '0.00' }}
                                 </div>
 

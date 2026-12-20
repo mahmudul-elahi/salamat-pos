@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 defineOptions({ inheritAttrs: false });
 
 import { ref, computed, watch, onMounted } from 'vue';
@@ -44,7 +45,7 @@ const fetchData = async () => {
         counts.value   = data.counts;
         requests.value = data.requests;
     } catch {
-        toast.error('Failed to load leave data.');
+        toast.error(appI18n.global.t('failed_to_load_leave_data'));
     } finally {
         loading.value = false;
     }
@@ -66,9 +67,9 @@ const fmtDuration = (d) => {
 };
 
 const STATUS_CFG = {
-    pending:  { label: 'Pending',  cls: 'lv-badge lv-badge--pending'  },
-    approved: { label: 'Approved', cls: 'lv-badge lv-badge--approved' },
-    rejected: { label: 'Rejected', cls: 'lv-badge lv-badge--rejected' },
+    pending:  { label: appI18n.global.t('pending'),  cls: 'lv-badge lv-badge--pending'  },
+    approved: { label: appI18n.global.t('approved'), cls: 'lv-badge lv-badge--approved' },
+    rejected: { label: appI18n.global.t('rejected'), cls: 'lv-badge lv-badge--rejected' },
 };
 </script>
 
@@ -78,8 +79,8 @@ const STATUS_CFG = {
         <!-- Page header -->
         <div class="lv-page-header">
             <div>
-                <h6 class="lv-page-title">Leave</h6>
-                <p class="lv-page-sub">Leave requests and status overview</p>
+                <h6 class="lv-page-title">{{ $t('leave') }}</h6>
+                <p class="lv-page-sub">{{ $t('leave_requests_and_status_overview') }}</p>
             </div>
 
             <!-- Month navigation -->
@@ -106,7 +107,7 @@ const STATUS_CFG = {
                     </div>
                     <div class="lv-stat-body">
                         <span class="lv-stat-count">{{ counts.pending }}</span>
-                        <span class="lv-stat-label">Pending requests</span>
+                        <span class="lv-stat-label">{{ $t('pending_requests') }}</span>
                     </div>
                 </div>
             </div>
@@ -117,7 +118,7 @@ const STATUS_CFG = {
                     </div>
                     <div class="lv-stat-body">
                         <span class="lv-stat-count">{{ counts.approved }}</span>
-                        <span class="lv-stat-label">Approved leave</span>
+                        <span class="lv-stat-label">{{ $t('approved_leave') }}</span>
                     </div>
                 </div>
             </div>
@@ -128,7 +129,7 @@ const STATUS_CFG = {
                     </div>
                     <div class="lv-stat-body">
                         <span class="lv-stat-count">{{ counts.rejected }}</span>
-                        <span class="lv-stat-label">Rejected leave</span>
+                        <span class="lv-stat-label">{{ $t('rejected_leave') }}</span>
                     </div>
                 </div>
             </div>
@@ -145,12 +146,12 @@ const STATUS_CFG = {
                     <table class="lv-table">
                         <thead>
                             <tr>
-                                <th>Date</th>
-                                <th>Leave Duration</th>
-                                <th>Leave Type</th>
-                                <th>Note</th>
-                                <th>Attachment</th>
-                                <th>Status</th>
+                                <th>{{ $t('date') }}</th>
+                                <th>{{ $t('leave_duration') }}</th>
+                                <th>{{ $t('leave_type') }}</th>
+                                <th>{{ $t('note') }}</th>
+                                <th>{{ $t('attachment') }}</th>
+                                <th>{{ $t('status') }}</th>
                             </tr>
                         </thead>
                         <tbody>

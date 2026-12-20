@@ -1,4 +1,5 @@
 <script setup>
+import { localizeMonth } from '@/utils/translateValue';
 import BarChartWidget from "@/views/global/widget/BarChartWidget.vue";
 import BarGraphSkeleton from "@/views/common/skeleton/BarGraphSkeleton.vue";
 import DropdownMenuFilter from "@/views/common/dropdown-menu/DropdownMenuFilter.vue";
@@ -62,7 +63,7 @@ const getPurchaseSaleOverView = async (filterType = 6) => {
             .map(({ date, context, sales }) => ({ date, context, value: sales }))
             .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-        purchaseSaleData.labels = purchaseArray.map((item) => item.context);
+        purchaseSaleData.labels = purchaseArray.map((item) => localizeMonth(item.context));
         purchaseSaleData.datasets[0].data = purchaseArray.map((item) => item.value);
         purchaseSaleData.datasets[1].data = salesArray.map((item) => item.value);
     } catch (error) {

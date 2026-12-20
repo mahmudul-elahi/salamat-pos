@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed, watch, onMounted } from 'vue';
 import { Trash, EditPencil, Plus, Check, XmarkCircleSolid } from "@iconoir/vue";
 import Axios from "@/services/axios/index.js";
@@ -63,7 +64,7 @@ const load = async () => {
         specs.value = res.data.specs;
         groups.value = res.data.groups;
     } catch {
-        toast.error('Failed to load specifications.');
+        toast.error(appI18n.global.t('failed_to_load_specifications'));
     } finally {
         loading.value = false;
     }
@@ -83,7 +84,7 @@ watch(() => addForm.value.parent_id, () => {
 
 const submitAdd = async () => {
     if (!addForm.value.parent_id || !addForm.value.details.trim()) {
-        toast.warning('Group and details are required.');
+        toast.warning(appI18n.global.t('group_and_details_are_required'));
         return;
     }
     addLoading.value = true;
@@ -94,7 +95,7 @@ const submitAdd = async () => {
         );
         specs.value.push(res.data.spec);
         showAddForm.value = false;
-        toast.success('Specification added.');
+        toast.success(appI18n.global.t('specification_added'));
     } catch (e) {
         toast.error(e.response?.data?.message ?? 'Failed to add.');
     } finally {
@@ -125,7 +126,7 @@ const cancelEdit = () => { editingId.value = null; };
 
 const submitEdit = async (spec) => {
     if (!editForm.value.parent_id || !editForm.value.details.trim()) {
-        toast.warning('Group and details are required.');
+        toast.warning(appI18n.global.t('group_and_details_are_required'));
         return;
     }
     editLoading.value = true;
@@ -137,7 +138,7 @@ const submitEdit = async (spec) => {
         const idx = specs.value.findIndex(s => s.id === spec.id);
         if (idx !== -1) specs.value[idx] = res.data.spec;
         editingId.value = null;
-        toast.success('Specification updated.');
+        toast.success(appI18n.global.t('specification_updated'));
     } catch (e) {
         toast.error(e.response?.data?.message ?? 'Failed to update.');
     } finally {
@@ -153,7 +154,7 @@ const deleteSpec = async (spec) => {
             `admin/landlord/products/${props.product.id}/specifications/${spec.id}`
         );
         specs.value = specs.value.filter(s => s.id !== spec.id);
-        toast.success('Specification deleted.');
+        toast.success(appI18n.global.t('specification_deleted'));
     } catch (e) {
         toast.error(e.response?.data?.message ?? 'Failed to delete.');
     } finally {
@@ -163,7 +164,7 @@ const deleteSpec = async (spec) => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="extra-large" :preloader="loading" title="Product Specifications"
+    <app-modal :modal-id="modalId" modal-size="extra-large" :preloader="loading" :title="$t('product_specifications')"
         @close="emit('close')" :show-footer="false">
         <template v-slot:body>
 
@@ -171,47 +172,47 @@ const deleteSpec = async (spec) => {
             <div class="mb-4 px-3 py-2 rounded-2 d-flex align-items-center justify-content-between"
                 style="background:#f8f9fa; border:1px solid #e9ecef;">
                 <div>
-                    <span style="font-size:0.75rem; color:#888;">Product: </span>
+                    <span style="font-size:0.75rem; color:#888;">{{ $t('product') }}: </span>
                     <span style="font-weight:600; font-size:0.9rem; color:#222;">{{ product?.product_name }}</span>
                 </div>
                 <button v-if="!showAddForm && canAccess('create_product_specifications')"
                     class="btn btn-primary btn-sm d-flex align-items-center gap-1 px-3" @click="openAddForm">
-                    <Plus style="width:14px; height:14px;" /> Add Specification
+                    <Plus style="width:14px; height:14px;" /> {{ $t('add_specification') }}
                 </button>
             </div>
 
             <!-- Add form -->
             <div v-if="showAddForm" class="mb-4 p-3 rounded-2" style="background:#f0f7ff; border:1px solid #c5dff8;">
-                <div class="fw-semibold mb-3" style="font-size:0.85rem; color:#1864ab;">+ New Specification</div>
+                <div class="fw-semibold mb-3" style="font-size:0.85rem; color:#1864ab;">+ {{ $t('new_specification') }}</div>
                 <div class="row g-2">
                     <div class="col-md-4">
-                        <app-input type="select" id="add_parent_group" label="Group *" show-search :options="groups"
+                        <app-input type="select" id="add_parent_group" :label="$t('group') + ' *'" show-search :options="groups"
                             list-value-field="name" :choose-label="'Select group'" v-model="addForm.parent_id" />
                     </div>
                     <div class="col-md-3">
-                        <app-input type="select" show-search id="add_sub_group" label="Sub Group"
+                        <app-input type="select" show-search id="add_sub_group" :label="$t('sub_group')"
                             :options="addSubGroups" list-value-field="name" :choose-label="'None'"
                             :disabled="!addForm.parent_id || addSubGroups.length === 0" v-model="addForm.sub_id" />
                     </div>
                     <div class="col-md-5">
-                        <app-input type="text" id="add_details" label="Details *" placeholder="e.g. 6.1 inches"
+                        <app-input type="text" id="add_details" :label="$t('details') + ' *'" :placeholder="$t('e_g_6_1_inches')"
                             v-model="addForm.details" @keydown.enter="submitAdd" />
                     </div>
                 </div>
                 <div class="d-flex gap-2 mt-3">
                     <button class="btn btn-success btn-sm px-4" @click="submitAdd" :disabled="addLoading">
                         <span v-if="addLoading" class="spinner-border spinner-border-sm me-1"></span>
-                        Save
+                        {{ $t('save') }}
                     </button>
-                    <button class="btn btn-light btn-sm px-3" @click="showAddForm = false">Cancel</button>
+                    <button class="btn btn-light btn-sm px-3" @click="showAddForm = false">{{ $t('cancel') }}</button>
                 </div>
             </div>
 
             <!-- Empty state -->
             <div v-if="!loading && specs.length === 0 && !showAddForm" class="text-center py-5 text-muted">
                 <div style="font-size:2rem;">📋</div>
-                <div class="mt-2" style="font-size:0.9rem;">No specifications yet.</div>
-                <button class="btn btn-primary btn-sm mt-3" @click="openAddForm">Add First Specification</button>
+                <div class="mt-2" style="font-size:0.9rem;">{{ $t('no_specifications_yet') }}</div>
+                <button class="btn btn-primary btn-sm mt-3" @click="openAddForm">{{ $t('add_first_specification') }}</button>
             </div>
 
             <!-- Grouped spec list -->
@@ -245,14 +246,14 @@ const deleteSpec = async (spec) => {
                         <div class="d-flex gap-2 ms-3 flex-shrink-0"
                             v-if="canAccess('update_product_specifications') || canAccess('delete_product_specifications')">
                             <button v-if="canAccess('update_product_specifications')" @click="startEdit(spec)"
-                                title="Edit" class="d-flex align-items-center justify-content-center"
+                                :title="$t('edit')" class="d-flex align-items-center justify-content-center"
                                 style="width:28px;height:28px;border-radius:6px;background:#e8f4fd;border:1px solid #bee3f8;color:#1c7ed6;cursor:pointer;transition:all 0.15s;"
                                 @mouseenter="$event.currentTarget.style.background = '#d0ebff'"
                                 @mouseleave="$event.currentTarget.style.background = '#e8f4fd'">
                                 <EditPencil style="width:13px;height:13px;" />
                             </button>
                             <button v-if="canAccess('delete_product_specifications')" @click="deleteSpec(spec)"
-                                title="Delete" :disabled="deleteLoadingId === spec.id"
+                                :title="$t('delete')" :disabled="deleteLoadingId === spec.id"
                                 class="d-flex align-items-center justify-content-center"
                                 style="width:28px;height:28px;border-radius:6px;background:#fff0f0;border:1px solid #ffd0d0;color:#e03131;cursor:pointer;transition:all 0.15s;"
                                 @mouseenter="$event.currentTarget.style.background = '#ffe3e3'; $event.currentTarget.style.borderColor = '#fa5252'"
@@ -269,22 +270,22 @@ const deleteSpec = async (spec) => {
                         style="background:#fffbf0;border-bottom:1px solid #ffe8a1;border-left:3px solid #f59f00;">
                         <div class="row g-2 align-items-end">
                             <div class="col-md-3">
-                                <app-input type="select" id="edit_parent_group" label="Group *" :options="groups"
+                                <app-input type="select" id="edit_parent_group" :label="$t('group') + ' *'" :options="groups"
                                     list-value-field="name" :choose-label="'Select group'"
                                     v-model="editForm.parent_id" />
                             </div>
                             <div class="col-md-3">
-                                <app-input type="select" id="edit_sub_group" label="Sub Group" :options="editSubGroups"
+                                <app-input type="select" id="edit_sub_group" :label="$t('sub_group')" :options="editSubGroups"
                                     list-value-field="name" :choose-label="'None'"
                                     :disabled="!editForm.parent_id || editSubGroups.length === 0"
                                     v-model="editForm.sub_id" />
                             </div>
                             <div class="col-md-4">
-                                <app-input type="text" id="edit_details" label="Details *" v-model="editForm.details"
+                                <app-input type="text" id="edit_details" :label="$t('details') + ' *'" v-model="editForm.details"
                                     @keydown.enter="submitEdit(spec)" @keydown.esc="cancelEdit" />
                             </div>
                             <div class="col-md-2 d-flex gap-2 align-items-end pb-1">
-                                <button @click="submitEdit(spec)" :disabled="editLoading" title="Save"
+                                <button @click="submitEdit(spec)" :disabled="editLoading" :title="$t('save')"
                                     class="d-flex align-items-center justify-content-center"
                                     style="width:36px;height:36px;border-radius:8px;background:#d3f9d8;border:1px solid #8ce99a;color:#2f9e44;cursor:pointer;transition:all 0.15s;flex-shrink:0;"
                                     @mouseenter="$event.currentTarget.style.background = '#b2f2bb'"
@@ -293,7 +294,7 @@ const deleteSpec = async (spec) => {
                                         style="width:13px;height:13px;border-width:2px;"></span>
                                     <Check v-else style="width:15px;height:15px;" />
                                 </button>
-                                <button @click="cancelEdit" title="Cancel"
+                                <button @click="cancelEdit" :title="$t('cancel')"
                                     class="d-flex align-items-center justify-content-center"
                                     style="width:36px;height:36px;border-radius:8px;background:#fff0f0;border:1px solid #ffd0d0;color:#e03131;cursor:pointer;transition:all 0.15s;flex-shrink:0;"
                                     @mouseenter="$event.currentTarget.style.background = '#ffe3e3'; $event.currentTarget.style.borderColor = '#fa5252'"
@@ -311,7 +312,7 @@ const deleteSpec = async (spec) => {
 
         <template #footer>
             <div class="d-flex justify-content-end">
-                <button class="btn btn-primary btn-sm" @click="emit('close')">Cancel</button>
+                <button class="btn btn-primary btn-sm" @click="emit('close')">{{ $t('cancel') }}</button>
             </div>
         </template>
     </app-modal>

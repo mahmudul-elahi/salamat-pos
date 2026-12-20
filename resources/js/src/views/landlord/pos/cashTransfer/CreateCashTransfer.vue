@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref } from 'vue';
 import { CASH_TRANSFERS, SELECTED_WAREHOUSES } from '@/services/endpoints/landlord.js';
 import Axios from '@/services/axios/index.js';
@@ -20,11 +21,11 @@ const formData = ref({
 
 const submit = async () => {
     if (!formData.value.from_tenant_id || !formData.value.to_tenant_id) {
-        toast.warning('Please select both From and To shops.');
+        toast.warning(appI18n.global.t('please_select_both_from_and_to_shops'));
         return;
     }
     if (!formData.value.amount || parseFloat(formData.value.amount) <= 0) {
-        toast.warning('Please enter a valid amount.');
+        toast.warning(appI18n.global.t('please_enter_valid_amount'));
         return;
     }
 
@@ -35,7 +36,7 @@ const submit = async () => {
             ...formData.value,
             transfer_date: serverDateFormat(formData.value.transfer_date),
         });
-        toast.success('Cash transfer created successfully.');
+        toast.success(appI18n.global.t('cash_transfer_created_successfully'));
         router.push({ name: 'cashTransfers' });
     } catch (e) {
         if (e.response?.status === 422) {
@@ -51,34 +52,34 @@ const submit = async () => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Create Cash Transfer" />
+        <app-breadcrumb :page-title="$t('create_cash_transfer')" />
 
         <div class="card">
             <div class="card-body">
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-3">
-                        <app-input type="advance-search-select" id="from_tenant" label="From Shop *"
+                        <app-input type="advance-search-select" id="from_tenant" :label="$t('from_shop') + ' *'"
                             list-value-field="name" v-model="formData.from_tenant_id" :loading-length="10"
-                            :fetch-url="SELECTED_WAREHOUSES" choose-label="Select source shop"
+                            :fetch-url="SELECTED_WAREHOUSES" :choose-label="$t('select_source_shop')"
                             :errors="$errors(errors, 'from_tenant_id')" />
                     </div>
                     <div class="col-md-3">
-                        <app-input type="advance-search-select" id="to_tenant" label="To Shop *" list-value-field="name"
+                        <app-input type="advance-search-select" id="to_tenant" :label="$t('to_shop') + ' *'" list-value-field="name"
                             v-model="formData.to_tenant_id" :loading-length="10" :fetch-url="SELECTED_WAREHOUSES"
-                            choose-label="Select destination shop" :errors="$errors(errors, 'to_tenant_id')" />
+                            :choose-label="$t('select_destination_shop')" :errors="$errors(errors, 'to_tenant_id')" />
                     </div>
                     <div class="col-md-3">
-                        <app-input type="number" id="amount" label="Amount *" v-model="formData.amount"
+                        <app-input type="number" id="amount" :label="$t('amount') + ' *'" v-model="formData.amount"
                             placeholder="0.00" :errors="$errors(errors, 'amount')" />
                     </div>
                     <div class="col-md-3">
-                        <app-input type="date" id="transfer_date" label="Transfer Date *"
+                        <app-input type="date" id="transfer_date" :label="$t('transfer_date') + ' *'"
                             v-model="formData.transfer_date" :errors="$errors(errors, 'transfer_date')"
                             :enable-time-picker="false" auto-apply />
                     </div>
                     <div class="col-md-6">
-                        <app-input type="textarea" id="note" label="Note" v-model="formData.note"
+                        <app-input type="textarea" id="note" :label="$t('note')" v-model="formData.note"
                             :errors="$errors(errors, 'note')" />
                     </div>
                 </div>
@@ -87,19 +88,18 @@ const submit = async () => {
                 <div v-if="formData.from_tenant_id && formData.to_tenant_id && formData.amount" class="ct-summary mb-4">
                     <div class="ct-summary__icon">💸</div>
                     <div class="ct-summary__text">
-                        Cash transfer of
+                        {{ $t('cash_transfer_of') }}
                         <strong>{{ formData.amount }}</strong>
-                        will be recorded from the selected source shop to the destination shop.
-                        Status will be <strong>Draft</strong> until approved.
+                        {{ $t('will_be_recorded_from_the_selected_source_shop_to_the_destin') }} <strong>{{ $t('draft') }}</strong> {{ $t('until_approved') }}
                     </div>
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
                     <button class="btn btn-light btn-sm px-4"
-                        @click="router.push({ name: 'cashTransfers' })">Cancel</button>
+                        @click="router.push({ name: 'cashTransfers' })">{{ $t('cancel') }}</button>
                     <button class="btn btn-primary btn-sm px-5" @click="submit" :disabled="preloader">
                         <span v-if="preloader" class="spinner-border spinner-border-sm me-1"></span>
-                        Create Transfer
+                        {{ $t('create_transfer') }}
                     </button>
                 </div>
 

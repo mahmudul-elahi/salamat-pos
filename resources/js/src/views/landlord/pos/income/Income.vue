@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { h, markRaw, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import usePermission from "@/composable/permission/usePermission.js";
@@ -32,7 +33,7 @@ const options = ref({
     showFilter: true,
     columns: [
         {
-            title: 'Director',
+            title: appI18n.global.t('income_categories'),
             type: 'component',
             key: 'user',
             componentName: h(DirectorProfile)
@@ -81,7 +82,7 @@ const options = ref({
             modifier: (amount => numberWithCurrencySymbol(amount))
         },
         {
-            title: 'Created By',
+            title: appI18n.global.t('created_by'),
             type: 'object',
             key: 'created_by',
             modifier: (val) => val?.name ?? '-',
@@ -97,7 +98,7 @@ const options = ref({
         {
             type: 'advance-search-select',
             key: 'director',
-            label: 'Director',
+            label: appI18n.global.t('income_categories'),
             listKeyField: 'id',
             listValueField: 'name',
             rowPerLoad: 10,

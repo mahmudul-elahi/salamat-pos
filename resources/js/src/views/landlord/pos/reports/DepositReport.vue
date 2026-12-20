@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {h, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {
@@ -79,7 +80,7 @@ const options = ref({
             },
         },
         {
-            title: 'Director',
+            title: appI18n.global.t('income_categories'),
             type: 'custom-html',
             key: 'user',
             modifier: (user) => {
@@ -109,7 +110,7 @@ const options = ref({
             permission: canFilterByShop(),
         },
         {
-            title: 'Created By',
+            title: appI18n.global.t('created_by'),
             type: 'object',
             key: 'created_by',
             modifier: (val) => val?.name ?? '-',
@@ -138,7 +139,7 @@ const options = ref({
             permission: canFilterByShop(),
         },
         {
-            label: 'Director',
+            label: appI18n.global.t('income_categories'),
             type: 'advance-search-select',
             key: 'director',
             listKeyField: 'id',

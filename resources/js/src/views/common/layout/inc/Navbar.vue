@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, onMounted, onBeforeMount, onBeforeUnmount } from "vue";
+import { ref, watch, nextTick, onMounted, onBeforeMount, onBeforeUnmount } from "vue";
 import NotificationDropdown from "@/views/common/layout/inc/navdropdown/NotificationDropdown.vue";
 import LanguageDropdown from "@/views/common/layout/inc/navdropdown/LanguageDropdown.vue";
 import ProfileDropdown from "@/views/common/layout/inc/navdropdown/ProfileDropdown.vue";
@@ -21,7 +21,11 @@ const languageList = [
     {
         title: "English",
         key: "en",
-    }
+    },
+    {
+        title: "বাংলা",
+        key: "bn",
+    },
 ];
 
 // Default to 'open' sidebar
@@ -46,9 +50,53 @@ const sidebarOffCanvas = (e) => {
 };
 
 const darkMode = ref(false);
-const toggleDarkMode = () => {
-    darkMode.value = !darkMode.value;
-    navbarStore.$state.darkMode = Boolean(darkMode.value);
+
+const applyDarkMode = (isDark) => {
+    darkMode.value = isDark;
+    navbarStore.$state.darkMode = isDark;
+    // Set right away (not just in the watcher) so the view transition below
+    // captures the finished new theme.
+    document.documentElement.setAttribute("theme", isDark ? "dark" : "light");
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+};
+
+/**
+ * Switches theme with a circle that grows from the top-left corner to the
+ * bottom-right. Browsers without the View Transitions API, or users who prefer
+ * reduced motion, get an instant switch.
+ */
+const toggleDarkMode = async () => {
+    const nextIsDark = !darkMode.value;
+    const htmlElement = document.documentElement;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!document.startViewTransition || prefersReducedMotion) {
+        applyDarkMode(nextIsDark);
+        return;
+    }
+
+    // Each element's own colour transition would otherwise fade at its own
+    // pace inside the new snapshot, which is what made the switch flicker.
+    htmlElement.classList.add("theme-switching");
+
+    const transition = document.startViewTransition(async () => {
+        applyDarkMode(nextIsDark);
+        await nextTick();
+    });
+
+    try {
+        await transition.ready;
+
+        const radius = Math.hypot(window.innerWidth, window.innerHeight);
+        htmlElement.animate(
+            { clipPath: ["circle(0px at 0 0)", `circle(${radius}px at 0 0)`] },
+            { duration: 700, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
+        );
+
+        await transition.finished;
+    } finally {
+        htmlElement.classList.remove("theme-switching");
+    }
 };
 
 // Watcher for changes
@@ -134,7 +182,7 @@ onBeforeUnmount(() => {
                 <div class="navbar-menu-list">
                     <ul class="navbar-menu">
                         <li class="nav-item d-none d-lg-block sidebar-toggle-button">
-                            <button id="sidebar-toggle-button" aria-label="Toggle Sidebar"
+                            <button id="sidebar-toggle-button" :aria-label="$t('toggle_sidebar')"
                                 class="nav-link nav-toggle-side-btn"
                                 :class="{ 'is-collapsed': sidebarStatus === 'collapsed' }"
                                 @click.prevent="toggleSidebar(sidebarStatus === 'open' ? 'open' : 'collapsed')">
@@ -143,7 +191,7 @@ onBeforeUnmount(() => {
 
                         </li>
                         <li class="nav-item d-block d-lg-none">
-                            <a href="#" class="nav-link" @click.prevent="sidebarOffCanvas" aria-label="Toggle Sidebar">
+                            <a href="#" class="nav-link" @click.prevent="sidebarOffCanvas" :aria-label="$t('toggle_sidebar')">
                                 <FastArrowRight />
                             </a>
                         </li>
@@ -157,7 +205,7 @@ onBeforeUnmount(() => {
                             <div class="divider"></div>
                         </li>
                         <li class="nav-item">
-                            <a href="#" class="nav-link" @click.prevent="toggleDarkMode" aria-label="Dark Mode">
+                            <a href="#" class="nav-link" @click.prevent="toggleDarkMode" :aria-label="$t('dark_mode')">
                                 <div v-if="darkMode" class="nav-toggle-icon">
                                     <SunLight />
                                 </div>

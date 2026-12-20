@@ -1,4 +1,5 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
 import { ref, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -56,12 +57,12 @@ const paymentMethodHtml = (method, row) => {
 const statusHtml = (status) => {
     if (!status) return '<span style="color:#9ca3af;">—</span>';
     if (status === 'due')
-        return `<span class="badge-square-light bg-danger text-capitalize">${status}</span>`;
+        return `<span class="badge-square-light bg-danger text-capitalize">${tv(status)}</span>`;
     if (status === 'partially_paid')
-        return `<span class="badge-square-light bg-info text-capitalize">${status}</span>`;
+        return `<span class="badge-square-light bg-info text-capitalize">${tv(status)}</span>`;
     if (status === 'return')
-        return `<span class="badge-square-light bg-warning text-capitalize">${status}</span>`;
-    return `<span class="badge-square-light bg-success text-capitalize">${status}</span>`;
+        return `<span class="badge-square-light bg-warning text-capitalize">${tv(status)}</span>`;
+    return `<span class="badge-square-light bg-success text-capitalize">${tv(status)}</span>`;
 };
 
 const options = ref({

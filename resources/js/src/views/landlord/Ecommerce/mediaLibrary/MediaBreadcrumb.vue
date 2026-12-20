@@ -12,15 +12,15 @@ const emit = defineEmits(["back", "open-root", "open"]);
     <div class="media-breadcrumb">
         <button v-if="folders.length" class="btn btn-secondary" type="button" @click="emit('back')">
             <NavArrowLeft />
-            Back
+            {{ $t('back_2') }}
         </button>
-        <nav aria-label="Folder path">
+        <nav :aria-label="$t('folder_path')">
             <ol>
                 <li>
                     <button type="button" class="media-crumb" :disabled="!folders.length"
                         :aria-current="folders.length ? null : 'page'" @click="emit('open-root')">
                         <MediaImageList />
-                        <span>All Media</span>
+                        <span>{{ $t('all_media') }}</span>
                     </button>
                 </li>
                 <li v-for="(folder, index) in folders" :key="folder.id">

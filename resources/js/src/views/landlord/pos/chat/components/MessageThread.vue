@@ -74,12 +74,12 @@ async function showQuoted(messageId) {
                 <span>{{ day }}</span>
             </div>
         </template>
-        <p v-if="!list.items.length && !list.isLoading && !list.hasFailed" class="m-auto">No messages yet.</p>
+        <p v-if="!list.items.length && !list.isLoading && !list.hasFailed" class="m-auto">{{ $t('no_messages_yet') }}</p>
         <InfiniteLoader
             :has-more="list.hasMore"
             :is-loading="list.isLoading"
             :has-failed="list.hasFailed"
-            failed-text="Could not load the messages."
+            :failed-text="$t('could_not_load_the_messages')"
             @load="list.loadMore"
         />
     </div>

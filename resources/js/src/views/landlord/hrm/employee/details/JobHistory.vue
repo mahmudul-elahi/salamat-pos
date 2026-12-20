@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 defineOptions({ inheritAttrs: false });
 
 import { ref, reactive, onMounted, computed } from 'vue';
@@ -96,7 +97,7 @@ const sections = computed(() => [
         key: 'departments',
         apiType: 'department',
         fieldName: 'department_id',
-        title: 'Department',
+        title: appI18n.global.t('department'),
         type: 'select',
         optionsKey: 'departments',
         icon: Building,
@@ -109,7 +110,7 @@ const sections = computed(() => [
         key: 'designations',
         apiType: 'designation',
         fieldName: 'designation_id',
-        title: 'Designation',
+        title: appI18n.global.t('designation'),
         type: 'select',
         optionsKey: 'designations',
         icon: Suitcase,
@@ -122,7 +123,7 @@ const sections = computed(() => [
         key: 'statuses',
         apiType: 'status',
         fieldName: 'employee_status_id',
-        title: 'Employee Status',
+        title: appI18n.global.t('employee_status'),
         type: 'select',
         optionsKey: 'statuses',
         icon: UserBadgeCheck,
@@ -135,7 +136,7 @@ const sections = computed(() => [
         key: 'salaries',
         apiType: 'salary',
         fieldName: null,
-        title: 'Salary',
+        title: appI18n.global.t('salary'),
         type: 'salary',
         optionsKey: null,
         icon: Coins,
@@ -163,8 +164,8 @@ const fmtSalary = (amount) => {
 <template>
     <div>
         <div class="detail-section-header">
-            <h6 class="detail-section-title">Job History</h6>
-            <p class="detail-section-sub">Complete career history — update to close the current record and start a new one</p>
+            <h6 class="detail-section-title">{{ $t('job_history') }}</h6>
+            <p class="detail-section-sub">{{ $t('complete_career_history_update_to_close_the_current_record_a') }}</p>
         </div>
 
         <app-loader v-if="loading" />
@@ -199,7 +200,7 @@ const fmtSalary = (amount) => {
                             <p class="jh-edit-label">
                                 New {{ section.title }}
                                 <span v-if="section.items.some(i => i.is_current)" class="jh-edit-hint">
-                                    — current record will be closed today
+                                    — {{ $t('current_record_will_be_closed_today') }}
                                 </span>
                             </p>
 
@@ -221,14 +222,14 @@ const fmtSalary = (amount) => {
                                     :id="`jh_${section.key}`"
                                     type="number"
                                     v-model="formValue"
-                                    placeholder="Enter new salary amount"
+                                    :placeholder="$t('enter_new_salary_amount')"
                                 />
                             </div>
 
                             <div v-if="formError" class="jh-form-error">{{ formError }}</div>
 
                             <div class="jh-edit-actions">
-                                <button class="btn btn-sm btn-outline-secondary" @click="cancelEdit">Cancel</button>
+                                <button class="btn btn-sm btn-outline-secondary" @click="cancelEdit">{{ $t('cancel') }}</button>
                                 <button
                                     class="btn btn-sm btn-primary"
                                     :disabled="saving"
@@ -270,7 +271,7 @@ const fmtSalary = (amount) => {
                                         v-if="item.is_current"
                                         class="jh-badge-current"
                                         :style="{ background: section.bg, color: section.color }"
-                                    >Current</span>
+                                    >{{ $t('current') }}</span>
                                 </div>
                                 <div class="jh-date-range">
                                     <span class="jh-date-from">{{ fmtDate(item.start_date) }}</span>

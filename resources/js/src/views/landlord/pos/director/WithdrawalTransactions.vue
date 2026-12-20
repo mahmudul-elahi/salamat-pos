@@ -74,7 +74,7 @@ const actionTiger = (action, data) => {
 
 <template>
     <div class="section-card mb-4">
-        <div class="section-title mb-3">Withdrawal</div>
+        <div class="section-title mb-3">{{ $t('incomes') }}</div>
         <app-datatable id="withdrawal_transactions" :options="options" @action="actionTiger" />
     </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed, onMounted } from 'vue';
 import Axios from "@/services/axios/index.js";
 import { PRODUCT_VARIANT_UPDATE } from "@/services/endpoints/landlord.js";
@@ -38,7 +39,7 @@ const fetchProduct = async () => {
             originalVariants.value = JSON.parse(JSON.stringify(variants.value));
         }
     } catch (error) {
-        toast.error('Failed to fetch product details');
+        toast.error(appI18n.global.t('failed_to_fetch_product_details'));
     } finally {
         preloader.value = false;
     }

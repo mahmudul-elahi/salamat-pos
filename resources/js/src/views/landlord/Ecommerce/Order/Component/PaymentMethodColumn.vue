@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed } from "vue";
 import usePermission from "@/composable/permission/usePermission.js";
 import BkashVerifyModal from "@/views/landlord/Ecommerce/Order/Component/BkashVerifyModal.vue";
@@ -24,8 +25,8 @@ const logos = {
 
 const logo = computed(() => logos[props.rowData.payment_method] ?? null);
 const verifiers = {
-    bkash: { permission: "status_orders_verify_bkash", title: "Verify this payment with bKash" },
-    online: { permission: "status_orders_verify_sslcommerz", title: "Verify this payment with SSLCommerz" },
+    bkash: { permission: "status_orders_verify_bkash", title: appI18n.global.t('verify_this_payment_with_bkash') },
+    online: { permission: "status_orders_verify_sslcommerz", title: appI18n.global.t('verify_this_payment_with_sslcommerz') },
 };
 const verifier = computed(() => verifiers[props.rowData.payment_method] ?? null);
 const canVerify = computed(() => !!verifier.value && canAccess(verifier.value.permission));

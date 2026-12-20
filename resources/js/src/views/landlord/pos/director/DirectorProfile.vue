@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, computed } from "vue";
 import { Edit } from "@iconoir/vue";
 import { DIRECTORS, DIRECTOR_PROFILE_PDF_STATUS, DIRECTOR_PROFILE_PDF_CLEANUP } from "@/services/endpoints/landlord.js";
@@ -28,7 +29,7 @@ const fetchDirector = async () => {
         const { data } = await Axios.get(`${DIRECTORS}/${props.id}`);
         director.value = data;
     } catch {
-        toast.error('Failed to fetch director');
+        toast.error(appI18n.global.t('failed_to_fetch_director'));
     } finally {
         pageLoader.value = false;
     }
@@ -73,7 +74,7 @@ const MAX_POLL_ATTEMPTS = 150; // ~5 minutes
 
 const pollPdfStatus = (token, filename, setGenerating, attempt = 0) => {
     if (attempt >= MAX_POLL_ATTEMPTS) {
-        toast.error('Report generation is taking too long. Please try again later.');
+        toast.error(appI18n.global.t('report_generation_is_taking_too_long_please_try_again_later'));
         setGenerating(false);
         return;
     }
@@ -153,7 +154,7 @@ onMounted(async () => {
                     <rect x="14" y="14" width="7" height="7" />
                 </svg>
             </span>
-            <h5 class="mb-0 fw-bold text-uppercase" style="letter-spacing:1px;">CREATE PROFILES</h5>
+            <h5 class="mb-0 fw-bold text-uppercase" style="letter-spacing:1px;">{{ $t('create_profiles') }}</h5>
         </div>
 
         <app-loader v-if="pageLoader" />
@@ -195,7 +196,7 @@ onMounted(async () => {
                                 {{ director.email }}
                             </div>
                             <div v-if="director.username || director.name" class="profile-username mt-1">
-                                <strong>user name:</strong> {{ director.username ??
+                                <strong>{{ $t('user_name') }}:</strong> {{ director.username ??
                                     director.name?.toLowerCase().replace(/\s+/g, '') }}
                             </div>
                         </div>
@@ -206,13 +207,13 @@ onMounted(async () => {
                         <!-- Deposit | Withdraw -->
                         <div class="d-flex align-items-start mb-3">
                             <div class="fin-col text-end pe-4">
-                                <div class="fin-label">Total Deposit</div>
+                                <div class="fin-label">{{ $t('total_deposit') }}</div>
                                 <div class="fin-amount">{{ numberWithCurrencySymbol(statistics.total_deposit ?? 0) }}
                                 </div>
                             </div>
                             <div class="fin-vr"></div>
                             <div class="fin-col ps-4">
-                                <div class="fin-label">Total Withdraw</div>
+                                <div class="fin-label">{{ $t('total_withdraw') }}</div>
                                 <div class="fin-amount">{{ numberWithCurrencySymbol(statistics.total_withdraw ?? 0) }}
                                 </div>
                             </div>
@@ -246,7 +247,7 @@ onMounted(async () => {
 
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div class="section-shop-name">
-                        Shop : <strong>{{ shop.shop_name }}</strong>
+                        {{ $t('shop') }} : <strong>{{ shop.shop_name }}</strong>
                     </div>
                     <button v-if="canAccess('generate_director_shop_profile_pdf')"
                         class="btn btn-outline-secondary btn-sm edit-btn" :disabled="shopPdfGenerating[index]"
@@ -275,10 +276,10 @@ onMounted(async () => {
 
                 <div class="custom-table">
                     <div class="table-header-row">
-                        <div class="th">Shop Name</div>
-                        <div class="th">Total Deposit</div>
-                        <div class="th">Total Withdraw</div>
-                        <div class="th">Total Balance<br>
+                        <div class="th">{{ $t('shop_name') }}</div>
+                        <div class="th">{{ $t('total_deposit') }}</div>
+                        <div class="th">{{ $t('total_withdraw') }}</div>
+                        <div class="th">{{ $t('total_balance') }}<br>
                             <small class="text-muted fw-normal">(Deposit - Withdrawal = Balance)</small>
                         </div>
                     </div>

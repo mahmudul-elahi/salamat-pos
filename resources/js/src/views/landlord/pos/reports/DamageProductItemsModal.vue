@@ -48,7 +48,7 @@ onMounted(fetchItems);
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="Damaged Items" modal-size="extra-large"
+    <app-modal :modal-id="modalId" :title="$t('damaged_items')" modal-size="extra-large"
         :show-footer="false" scrollable header-classes="items-modal-header" body-classes="items-modal-body"
         @close="emit('close')">
         <template v-slot:body>
@@ -56,11 +56,11 @@ onMounted(fetchItems);
             <div v-else class="items-modal">
                 <div class="summary-strip">
                     <div class="summary-cell">
-                        <span class="summary-label">Reference No</span>
+                        <span class="summary-label">{{ $t('reference_no') }}</span>
                         <span class="summary-value">{{ summary.referenceNo || '-' }}</span>
                     </div>
                     <div class="summary-cell">
-                        <span class="summary-label">Warehouse</span>
+                        <span class="summary-label">{{ $t('warehouse') }}</span>
                         <span class="summary-value">{{ summary.warehouse || '-' }}</span>
                     </div>
                     <div class="summary-cell">
@@ -72,11 +72,11 @@ onMounted(fetchItems);
                         <span class="badge-square-light text-capitalize" :class="statusBadgeClass">{{ summary.status }}</span>
                     </div>
                     <div class="summary-cell">
-                        <span class="summary-label">Created By</span>
+                        <span class="summary-label">{{ $t('created_by') }}</span>
                         <span class="summary-value">{{ summary.createdBy || '-' }}</span>
                     </div>
                     <div class="summary-cell text-end">
-                        <span class="summary-label">Approved By</span>
+                        <span class="summary-label">{{ $t('approved_by') }}</span>
                         <span class="summary-value fw-bold">{{ summary.approvedBy || 'Not approved yet' }}</span>
                     </div>
                 </div>
@@ -86,8 +86,8 @@ onMounted(fetchItems);
                         <thead>
                             <tr>
                                 <th>{{ t('name') }}</th>
-                                <th>SKU</th>
-                                <th>Variant</th>
+                                <th>{{ $t('sku') }}</th>
+                                <th>{{ $t('variant') }}</th>
                                 <th>{{ t('serial_number') }}</th>
                             </tr>
                         </thead>

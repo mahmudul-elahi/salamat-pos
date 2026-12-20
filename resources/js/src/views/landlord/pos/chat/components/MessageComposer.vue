@@ -146,11 +146,11 @@ async function sendRecording() {
 
         <div v-else-if="!isWindowOpen" class="composer-notice">
             <Clock width="18" height="18" class="flex-shrink-0" />
-            <span v-if="isWhatsApp">More than 24 hours since the last message. WhatsApp now only allows a template message.</span>
+            <span v-if="isWhatsApp">{{ $t('more_than_24_hours_since_the_last_message_whatsapp_now_only') }}</span>
             <span v-else>
                 More than 24 hours since the last message. You can reply on {{ channel.label }} once the customer writes again.
             </span>
-            <button v-if="isWhatsApp" type="button" class="btn btn-primary" @click="showTemplateModal = true">Send a template</button>
+            <button v-if="isWhatsApp" type="button" class="btn btn-primary" @click="showTemplateModal = true">{{ $t('send_a_template') }}</button>
         </div>
 
         <template v-else>
@@ -160,7 +160,7 @@ async function sendRecording() {
                     <strong>Reply to {{ store.replyingTo.direction === "outbound" ? "your message" : customerName(conversation) }}</strong>
                     <span>{{ messagePreview(store.replyingTo) }}</span>
                 </div>
-                <button type="button" class="icon-button" aria-label="Don't reply to this message" @click="store.replyingTo = null">
+                <button type="button" class="icon-button" :aria-label="$t('don_t_reply_to_this_message')" @click="store.replyingTo = null">
                     <Xmark width="18" height="18" />
                 </button>
             </div>
@@ -171,7 +171,7 @@ async function sendRecording() {
                     <strong>{{ file.name }}</strong>
                     <span>{{ (file.size / 1024 / 1024).toFixed(1) }} MB</span>
                 </div>
-                <button type="button" class="icon-button" aria-label="Remove the file" :disabled="isSending" @click="file = null">
+                <button type="button" class="icon-button" :aria-label="$t('remove_the_file')" :disabled="isSending" @click="file = null">
                     <Xmark width="18" height="18" />
                 </button>
             </div>
@@ -179,17 +179,17 @@ async function sendRecording() {
             <div v-if="recorder.isRecording.value" class="composer-row">
                 <span class="recording-dot"></span>
                 <span class="flex-grow-1">Recording {{ recorder.duration.value }}</span>
-                <button type="button" class="icon-button" aria-label="Delete the recording" @click="recorder.cancel">
+                <button type="button" class="icon-button" :aria-label="$t('delete_the_recording')" @click="recorder.cancel">
                     <Trash width="20" height="20" />
                 </button>
-                <button type="button" class="send-button" aria-label="Send the recording" @click="sendRecording">
+                <button type="button" class="send-button" :aria-label="$t('send_the_recording')" @click="sendRecording">
                     <SendDiagonal width="19" height="19" />
                 </button>
             </div>
 
             <form v-else class="composer-row" @submit.prevent="send">
                 <EmojiPicker @select="insertEmoji" />
-                <button type="button" class="icon-button" title="Attach a file" aria-label="Attach a file" :disabled="isSending" @click="fileInput.click()">
+                <button type="button" class="icon-button" :title="$t('attach_a_file')" :aria-label="$t('attach_a_file')" :disabled="isSending" @click="fileInput.click()">
                     <Attachment width="20" height="20" />
                 </button>
                 <input ref="fileInput" type="file" class="d-none" @change="onFileInput" />
@@ -198,7 +198,7 @@ async function sendRecording() {
                     v-model="text"
                     rows="1"
                     :maxlength="channel.maxLength"
-                    placeholder="Write a reply"
+                    :placeholder="$t('write_a_reply')"
                     :aria-label="`Reply on ${channel.label}`"
                     @keydown.enter.exact="!$event.isComposing && ($event.preventDefault(), send())"
                     @keydown.esc="store.replyingTo = null"
@@ -208,19 +208,19 @@ async function sendRecording() {
                     v-if="!text.trim() && !file"
                     type="button"
                     class="icon-button"
-                    title="Record a voice message"
-                    aria-label="Record a voice message"
+                    :title="$t('record_a_voice_message')"
+                    :aria-label="$t('record_a_voice_message')"
                     @click="startRecording"
                 >
                     <Microphone width="20" height="20" />
                 </button>
-                <button type="submit" class="send-button" aria-label="Send" :disabled="!canSend">
+                <button type="submit" class="send-button" :aria-label="$t('send')" :disabled="!canSend">
                     <span v-if="isSending" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
                     <SendDiagonal v-else width="19" height="19" />
                 </button>
             </form>
 
-            <p v-if="isUnassigned && !isSupperAdmin()" class="composer-hint">Your reply assigns this conversation to you.</p>
+            <p v-if="isUnassigned && !isSupperAdmin()" class="composer-hint">{{ $t('your_reply_assigns_this_conversation_to_you') }}</p>
         </template>
 
         <TemplatePickerModal

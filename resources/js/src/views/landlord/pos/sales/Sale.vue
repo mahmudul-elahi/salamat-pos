@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { ref, markRaw, h } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -18,6 +20,7 @@ import SaleSellerModal from "@/views/landlord/pos/sales/SaleSellerModal.vue";
 import SalePathaoModal from "@/views/landlord/pos/courier/SalePathaoModal.vue";
 import SaleSteadfastModal from "@/views/landlord/pos/courier/SaleSteadfastModal.vue";
 import SaleRedxModal from "@/views/landlord/pos/courier/SaleRedxModal.vue";
+import SaleCarryBeeModal from "@/views/landlord/pos/courier/SaleCarryBeeModal.vue";
 import router from "@/router/index.js";
 
 const { t } = useI18n();
@@ -87,7 +90,7 @@ const options = ref({
             })
         },
         {
-            title: 'S.Cost',
+            title: appI18n.global.t('s_cost'),
             type: 'object',
             key: 'shipping_cost',
             //accountAble: true,
@@ -133,11 +136,11 @@ const options = ref({
             key: 'status',
             modifier: (status) => {
                 if (status === 'due')
-                    return `<div class="mb-2"><span class="badge-square-light bg-danger text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-danger text-capitalize">${tv(status)}</span></div>`;
                 else if (status === 'partially_paid')
-                    return `<div class="mb-2"><span class="badge-square-light bg-info text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-info text-capitalize">${tv(status)}</span></div>`;
                 else
-                    return `<div class="mb-2"><span class="badge-square-light bg-success text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-success text-capitalize">${tv(status)}</span></div>`;
             }
         },
         {
@@ -147,12 +150,12 @@ const options = ref({
             componentName: h(SellerProfile),
         },
         {
-            title: 'Courir Order',
+            title: appI18n.global.t('courir_order'),
             type: 'custom-html',
             key: 'courier_order',
             modifier: (courier_order) => {
                 if (courier_order) {
-                    return `<div class="mb-2"><span class="badge-square-light bg-warning text-capitalize">${courier_order?.status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-warning text-capitalize">${tv(courier_order?.status)}</span></div>`;
                 } else {
                     return `-`;
                 }
@@ -162,7 +165,7 @@ const options = ref({
             title: t('action'),
             type: 'action',
             align: 'right',
-            permission: canAccess("download_sale_details") || canAccess("update_sales") || canAccess("delete_sales") || canAccess("create_sale_payment") || canAccess("update_seller_sales") || canAccess("create_pathao_order") || canAccess("create_steadfast_order") || canAccess("create_redx_order"),
+            permission: canAccess("download_sale_details") || canAccess("update_sales") || canAccess("delete_sales") || canAccess("create_sale_payment") || canAccess("update_seller_sales") || canAccess("create_pathao_order") || canAccess("create_steadfast_order") || canAccess("create_redx_order") || canAccess("create_carrybee_order"),
         },
     ],
 
@@ -265,22 +268,28 @@ const options = ref({
             modifier: () => canAccess('update_seller_sales'),
         },
         {
-            title: 'Send via Pathao',
+            title: appI18n.global.t('send_via_pathao'),
             type: 'send_pathao',
             icon: markRaw(DeliveryTruck),
             modifier: (row) => row.status !== 'return' && canAccess('create_pathao_order'),
         },
         {
-            title: 'Send via Steadfast',
+            title: appI18n.global.t('send_via_steadfast'),
             type: 'send_steadfast',
             icon: markRaw(Package),
             modifier: (row) => row.status !== 'return' && canAccess('create_steadfast_order'),
         },
         {
-            title: 'Send via REDX',
+            title: appI18n.global.t('send_via_redx'),
             type: 'send_redx',
             icon: markRaw(Package),
             modifier: (row) => row.status !== 'return' && canAccess('create_redx_order'),
+        },
+        {
+            title: appI18n.global.t('send_via_carrybee'),
+            type: 'send_carrybee',
+            icon: markRaw(Package),
+            modifier: (row) => row.status !== 'return' && canAccess('create_carrybee_order'),
         }
     ],
 })
@@ -299,6 +308,8 @@ const isSteadfastModalActive = ref(false)
 const steadfastModalRow = ref(null)
 const isRedxModalActive = ref(false)
 const redxModalRow = ref(null)
+const isCarryBeeModalActive = ref(false)
+const carryBeeModalRow = ref(null)
 const actionTiger = (row, action) => {
     if (action.type === 'edit') {
         router.push(`/edit-sale/${row.id}`)
@@ -324,6 +335,9 @@ const actionTiger = (row, action) => {
     } else if (action.type === 'send_redx') {
         redxModalRow.value = row
         isRedxModalActive.value = true
+    } else if (action.type === 'send_carrybee') {
+        carryBeeModalRow.value = row
+        isCarryBeeModalActive.value = true
     }
 }
 
@@ -353,6 +367,9 @@ const actionTiger = (row, action) => {
 
         <sale-redx-modal v-if="isRedxModalActive" modal-id="sale-redx-modal" :table-id="tableId"
             :sale="redxModalRow" @close="isRedxModalActive = false" />
+
+        <sale-carry-bee-modal v-if="isCarryBeeModalActive" modal-id="sale-carrybee-modal" :table-id="tableId"
+            :sale="carryBeeModalRow" @close="isCarryBeeModalActive = false" />
 
     </div>
 </template>

@@ -21,7 +21,7 @@ const changeLang = (lang) => {
 <template>
     <li class="nav-item nav-language dropdown py-0" @click.stop>
         <a class="nav-link dropdown-toggle d-flex justify-content-center align-items-center nav-toggle-icon" href="#"
-           id="dropdownLanguage" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Change Language">
+           id="dropdownLanguage" data-bs-toggle="dropdown" aria-expanded="false" :aria-label="$t('change_language')">
             <!-- Display the selected flag using the flag icon plugin -->
             <span class="rounded-flag-icon">
                 <Language />

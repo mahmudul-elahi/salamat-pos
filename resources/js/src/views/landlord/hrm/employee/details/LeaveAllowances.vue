@@ -59,8 +59,8 @@ const availColor = (availability, allowance) => {
         <!-- Header -->
         <div class="la-header">
             <div>
-                <h6 class="la-title">Leave Allowances</h6>
-                <p class="la-sub">Annual entitlement vs usage per leave type</p>
+                <h6 class="la-title">{{ $t('leave_allowances') }}</h6>
+                <p class="la-sub">{{ $t('annual_entitlement_vs_usage_per_leave_type') }}</p>
             </div>
         </div>
 
@@ -72,7 +72,7 @@ const availColor = (availability, allowance) => {
             <div class="la-empty-icon">
                 <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
             </div>
-            <p>No leave types configured</p>
+            <p>{{ $t('no_leave_types_configured') }}</p>
         </div>
 
         <!-- Cards grid -->
@@ -123,7 +123,7 @@ const availColor = (availability, allowance) => {
                                 class="la-avail-num"
                                 :style="{ color: availColor(leave.availability, leave.allowance) }"
                             >{{ leave.availability }}</span>
-                            <span class="la-avail-label">days left</span>
+                            <span class="la-avail-label">{{ $t('days_left') }}</span>
                         </div>
                     </div>
 
@@ -145,17 +145,17 @@ const availColor = (availability, allowance) => {
                     <div class="la-stats">
                         <div class="la-stat">
                             <span class="la-stat-val">{{ leave.allowance }}</span>
-                            <span class="la-stat-lbl">Allowance</span>
+                            <span class="la-stat-lbl">{{ $t('allowance') }}</span>
                         </div>
                         <div class="la-stat-divider"></div>
                         <div class="la-stat">
                             <span class="la-stat-val">{{ leave.earned }}</span>
-                            <span class="la-stat-lbl">Earned</span>
+                            <span class="la-stat-lbl">{{ $t('earned') }}</span>
                         </div>
                         <div class="la-stat-divider"></div>
                         <div class="la-stat">
                             <span class="la-stat-val la-stat-val--taken">{{ leave.taken }}</span>
-                            <span class="la-stat-lbl">Taken</span>
+                            <span class="la-stat-lbl">{{ $t('taken') }}</span>
                         </div>
                         <div class="la-stat-divider"></div>
                         <div class="la-stat">
@@ -163,7 +163,7 @@ const availColor = (availability, allowance) => {
                                 class="la-stat-val"
                                 :style="{ color: availColor(leave.availability, leave.allowance) }"
                             >{{ leave.availability }}</span>
-                            <span class="la-stat-lbl">Available</span>
+                            <span class="la-stat-lbl">{{ $t('available') }}</span>
                         </div>
                     </div>
 

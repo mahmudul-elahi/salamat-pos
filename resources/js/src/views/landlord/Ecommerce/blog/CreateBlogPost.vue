@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
@@ -77,7 +78,7 @@ const submit = () => {
         ...formData.value,
         tags: tags.value,
     }).then(() => {
-        toast.success('Blog post created successfully');
+        toast.success(appI18n.global.t('blog_post_created_successfully'));
         router.push({ name: 'blogPosts' });
     }).catch((err) => {
         if (err.response?.status === 422) {

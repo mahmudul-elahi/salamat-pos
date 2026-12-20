@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, nextTick } from 'vue';
 import { Modal } from 'bootstrap';
 import { NavArrowLeft, Check, Xmark, Printer } from '@iconoir/vue';
@@ -26,16 +27,16 @@ const confirmConfig = {
     approve: {
         icon: Check,
         iconClass: 'text-success',
-        title: 'Approve Damage Entry?',
-        message: 'These serials will be removed from sellable stock immediately. This cannot be undone.',
+        title: appI18n.global.t('approve_damage_entry'),
+        message: appI18n.global.t('these_serials_will_be_removed_from_sellable_stock_immediatel'),
         btnClass: 'btn-success',
         btnLabel: 'Approve',
     },
     cancel: {
         icon: Xmark,
         iconClass: 'text-danger',
-        title: 'Cancel Damage Entry?',
-        message: 'This damage record will be marked as cancelled.',
+        title: appI18n.global.t('cancel_damage_entry'),
+        message: appI18n.global.t('this_damage_record_will_be_marked_as_cancelled'),
         btnClass: 'btn-danger',
         btnLabel: 'Cancel Entry',
     },
@@ -79,7 +80,7 @@ const load = async () => {
         const { data } = await Axios.get(`${DAMAGE_PRODUCTS}/${props.id}`);
         damageProduct.value = data;
     } catch {
-        toast.error('Failed to load damage entry.');
+        toast.error(appI18n.global.t('failed_to_load_damage_entry'));
     } finally {
         loading.value = false;
     }
@@ -185,7 +186,7 @@ ${el.innerHTML}
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Damage Product Detail" />
+        <app-breadcrumb :page-title="$t('damage_product_detail')" />
         <app-loader v-if="loading" />
 
         <template v-else-if="damageProduct">
@@ -197,7 +198,7 @@ ${el.innerHTML}
                         <div class="d-flex align-items-center gap-3">
                             <button class="btn btn-light btn-sm d-flex align-items-center gap-1"
                                 @click="router.push({ name: 'damageProducts' })">
-                                <NavArrowLeft style="width:15px;height:15px;" /> Back
+                                <NavArrowLeft style="width:15px;height:15px;" /> {{ $t('back_2') }}
                             </button>
                             <div>
                                 <span style="font-size:1rem;font-weight:700;color:#212529;">
@@ -216,7 +217,7 @@ ${el.innerHTML}
                                 style="background:#fff7ed;border:1px solid #fed7aa;color:#92400e;font-weight:600;"
                                 @click="printDamage">
                                 <Printer style="width:15px;height:15px;" />
-                                Print
+                                {{ $t('print') }}
                             </button>
                             <template v-if="damageProduct.status === 'draft' && (canAccess('approve_damage_products') || canAccess('cancel_damage_products'))">
                             <button v-if="canAccess('approve_damage_products')"
@@ -227,7 +228,7 @@ ${el.innerHTML}
                                 @click="openConfirm('approve')">
                                 <span v-if="actionLoading" class="spinner-border spinner-border-sm"></span>
                                 <Check v-else style="width:15px;height:15px;" />
-                                Approve
+                                {{ $t('approve') }}
                             </button>
                             <button v-if="canAccess('cancel_damage_products')"
                                 class="btn btn-sm px-4 d-flex align-items-center gap-2"
@@ -235,7 +236,7 @@ ${el.innerHTML}
                                 :disabled="actionLoading" @click="openConfirm('cancel')">
                                 <span v-if="actionLoading" class="spinner-border spinner-border-sm"></span>
                                 <Xmark v-else style="width:15px;height:15px;" />
-                                Cancel
+                                {{ $t('cancel') }}
                             </button>
                             </template>
                         </div>
@@ -245,44 +246,44 @@ ${el.innerHTML}
                     <div v-if="damageProduct.status === 'draft' && hasUnavailable()"
                         class="mb-3 px-3 py-2 rounded-2 d-flex align-items-center gap-2"
                         style="background:#fff5f5;border:1px solid #ffd0d0;font-size:0.83rem;color:#e03131;">
-                        ⚠️ Some serials are no longer available in this shop. Approval is blocked.
+                        {{ $t('some_serials_are_no_longer_available_in_this_shop_approval_i') }}
                     </div>
 
                     <!-- Info cards -->
                     <div class="row g-3 mb-4">
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Shop</div>
+                                <div class="info-label">{{ $t('shop') }}</div>
                                 <div class="info-value">{{ damageProduct.tenant?.name ?? '-' }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Damage Date</div>
+                                <div class="info-label">{{ $t('damage_date') }}</div>
                                 <div class="info-value">{{ damageProduct.damage_date }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Created By</div>
+                                <div class="info-label">{{ $t('created_by') }}</div>
                                 <div class="info-value">{{ damageProduct.created_by ?? '-' }}</div>
                             </div>
                         </div>
                         <div v-if="damageProduct.approved_by" class="col-6 col-md-2">
                             <div class="info-card info-card--approved">
-                                <div class="info-label" style="color:#2f9e44;">Approved By</div>
+                                <div class="info-label" style="color:#2f9e44;">{{ $t('approved_by') }}</div>
                                 <div class="info-value" style="color:#2f9e44;">{{ damageProduct.approved_by }}</div>
                             </div>
                         </div>
                         <div v-if="damageProduct.cancelled_by" class="col-6 col-md-2">
                             <div class="info-card info-card--cancelled">
-                                <div class="info-label" style="color:#e03131;">Cancelled By</div>
+                                <div class="info-label" style="color:#e03131;">{{ $t('cancelled_by') }}</div>
                                 <div class="info-value" style="color:#e03131;">{{ damageProduct.cancelled_by }}</div>
                             </div>
                         </div>
                         <div v-if="damageProduct.note" class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Note</div>
+                                <div class="info-label">{{ $t('note') }}</div>
                                 <div class="info-value" style="font-weight:400;font-size:0.85rem;">{{ damageProduct.note }}</div>
                             </div>
                         </div>
@@ -300,11 +301,11 @@ ${el.innerHTML}
                                 <thead>
                                     <tr>
                                         <th class="vdp-th">#</th>
-                                        <th class="vdp-th">Serial No.</th>
-                                        <th class="vdp-th">Product</th>
-                                        <th class="vdp-th">SKU</th>
-                                        <th class="vdp-th">Variant</th>
-                                        <th v-if="damageProduct.status === 'draft'" class="vdp-th text-center">Status</th>
+                                        <th class="vdp-th">{{ $t('serial_no') }}</th>
+                                        <th class="vdp-th">{{ $t('product') }}</th>
+                                        <th class="vdp-th">{{ $t('sku') }}</th>
+                                        <th class="vdp-th">{{ $t('variant') }}</th>
+                                        <th v-if="damageProduct.status === 'draft'" class="vdp-th text-center">{{ $t('status') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -322,8 +323,8 @@ ${el.innerHTML}
                                             <span v-else class="vdp-muted">-</span>
                                         </td>
                                         <td v-if="damageProduct.status === 'draft'" class="vdp-td text-center">
-                                            <span v-if="item.is_available" class="vdp-status vdp-status--ok">Available</span>
-                                            <span v-else class="vdp-status vdp-status--err">Not Available</span>
+                                            <span v-if="item.is_available" class="vdp-status vdp-status--ok">{{ $t('available') }}</span>
+                                            <span v-else class="vdp-status vdp-status--err">{{ $t('not_available') }}</span>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -348,26 +349,26 @@ ${el.innerHTML}
                                     <span class="mobile-item-value vdp-muted">{{ idx + 1 }}</span>
                                 </div>
                                 <div class="mobile-item-field">
-                                    <span class="mobile-item-label">Serial No.</span>
+                                    <span class="mobile-item-label">{{ $t('serial_no') }}</span>
                                     <span class="mobile-item-value vdp-serial">{{ item.serial_number }}</span>
                                 </div>
                                 <div class="mobile-item-field">
-                                    <span class="mobile-item-label">Product</span>
+                                    <span class="mobile-item-label">{{ $t('product') }}</span>
                                     <span class="mobile-item-value vdp-bold">{{ item.product_name }}</span>
                                 </div>
                                 <div class="mobile-item-field">
-                                    <span class="mobile-item-label">SKU</span>
+                                    <span class="mobile-item-label">{{ $t('sku') }}</span>
                                     <span class="mobile-item-value">{{ item.sku }}</span>
                                 </div>
                                 <div v-if="item.attributes" class="mobile-item-field">
-                                    <span class="mobile-item-label">Variant</span>
+                                    <span class="mobile-item-label">{{ $t('variant') }}</span>
                                     <span class="mobile-item-value"><span class="vdp-badge">{{ item.attributes }}</span></span>
                                 </div>
                                 <div v-if="damageProduct.status === 'draft'" class="mobile-item-field">
-                                    <span class="mobile-item-label">Status</span>
+                                    <span class="mobile-item-label">{{ $t('status') }}</span>
                                     <span class="mobile-item-value">
-                                        <span v-if="item.is_available" class="vdp-status vdp-status--ok">Available</span>
-                                        <span v-else class="vdp-status vdp-status--err">Not Available</span>
+                                        <span v-if="item.is_available" class="vdp-status vdp-status--ok">{{ $t('available') }}</span>
+                                        <span v-else class="vdp-status vdp-status--err">{{ $t('not_available') }}</span>
                                     </span>
                                 </div>
                             </div>
@@ -388,7 +389,7 @@ ${el.innerHTML}
                     <div class="dpi-masthead clearfix">
                         <div class="dpi-title-row">
                             <div>
-                                <div class="dpi-kicker">Damage Product Note</div>
+                                <div class="dpi-kicker">{{ $t('damage_product_note') }}</div>
                                 <div class="dpi-ref">{{ damageProduct.reference_no }}</div>
                             </div>
                             <div class="dpi-meta">
@@ -402,7 +403,7 @@ ${el.innerHTML}
                     </div>
 
                     <div class="dpi-shop-card">
-                        <div class="dpi-shop-label">Shop</div>
+                        <div class="dpi-shop-label">{{ $t('shop') }}</div>
                         <div class="dpi-shop-name">{{ damageProduct.tenant?.name ?? '-' }}</div>
                     </div>
 
@@ -411,10 +412,10 @@ ${el.innerHTML}
                             <thead>
                                 <tr>
                                     <th style="width:38px;">#</th>
-                                    <th>Serial No.</th>
-                                    <th>Product</th>
-                                    <th>SKU</th>
-                                    <th>Variant</th>
+                                    <th>{{ $t('serial_no') }}</th>
+                                    <th>{{ $t('product') }}</th>
+                                    <th>{{ $t('sku') }}</th>
+                                    <th>{{ $t('variant') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -439,24 +440,24 @@ ${el.innerHTML}
                         </table>
                     </div>
 
-                    <div v-if="damageProduct.note" class="dpi-note"><strong>Note / Reason:</strong> {{ damageProduct.note }}</div>
+                    <div v-if="damageProduct.note" class="dpi-note"><strong>{{ $t('note_reason') }}:</strong> {{ damageProduct.note }}</div>
 
                     <div class="dpi-signatures">
                         <div class="dpi-sig">
                             <div class="dpi-sig-line">{{ damageProduct.created_by ?? '-' }}</div>
-                            <div class="dpi-sig-role">Prepared By</div>
+                            <div class="dpi-sig-role">{{ $t('prepared_by') }}</div>
                         </div>
                         <div class="dpi-sig">
                             <div class="dpi-sig-line">{{ damageProduct.approved_by ?? ' ' }}</div>
-                            <div class="dpi-sig-role">Approved By</div>
+                            <div class="dpi-sig-role">{{ $t('approved_by') }}</div>
                         </div>
                         <div class="dpi-sig">
                             <div class="dpi-sig-line">&nbsp;</div>
-                            <div class="dpi-sig-role">Witnessed By</div>
+                            <div class="dpi-sig-role">{{ $t('witnessed_by') }}</div>
                         </div>
                     </div>
 
-                    <div class="dpi-footer">This is a system-generated damage product note.</div>
+                    <div class="dpi-footer">{{ $t('this_is_a_system_generated_damage_product_note') }}</div>
                 </div>
             </div>
         </template>

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {computed, onMounted, ref} from "vue";
 import {useToast} from "vue-toastification";
 import {Building, EditPencil, Mail, MapPin, Phone, UserPlus, Xmark} from "@iconoir/vue";
@@ -19,11 +20,11 @@ const props = defineProps({
 defineEmits(["close"]);
 
 const PRIORITIES = [
-    {value: null, label: "None", color: "#637381"},
-    {value: "low", label: "Low", color: "#2b7a5d"},
-    {value: "medium", label: "Medium", color: "#2563a8"},
-    {value: "high", label: "High", color: "#b45309"},
-    {value: "urgent", label: "Urgent", color: "#c02636"},
+    {value: null, label: appI18n.global.t('none'), color: "#637381"},
+    {value: "low", label: appI18n.global.t('low'), color: "#2b7a5d"},
+    {value: "medium", label: appI18n.global.t('medium'), color: "#2563a8"},
+    {value: "high", label: appI18n.global.t('high'), color: "#b45309"},
+    {value: "urgent", label: appI18n.global.t('urgent'), color: "#c02636"},
 ];
 
 const toast = useToast();
@@ -47,10 +48,10 @@ const contactDetails = computed(() => {
 
     const {phone, email, business_name: company, district, area, address} = contact.value;
     return [
-        {icon: Phone, label: "Phone", value: phone, href: `tel:${phone}`},
-        {icon: Mail, label: "Email", value: email, href: `mailto:${email}`},
-        {icon: Building, label: "Company", value: company},
-        {icon: MapPin, label: "Address", value: [address, area?.name, district?.name].filter(Boolean).join(", ")},
+        {icon: Phone, label: appI18n.global.t('phone'), value: phone, href: `tel:${phone}`},
+        {icon: Mail, label: appI18n.global.t('email'), value: email, href: `mailto:${email}`},
+        {icon: Building, label: appI18n.global.t('company'), value: company},
+        {icon: MapPin, label: appI18n.global.t('address'), value: [address, area?.name, district?.name].filter(Boolean).join(", ")},
     ].filter(({value}) => value);
 });
 
@@ -58,10 +59,10 @@ const contactDetails = computed(() => {
 const prefillPhone = computed(() => (props.conversation.channel === "whatsapp" ? props.conversation.external_id : null));
 
 const facts = computed(() => [
-    {label: "App", value: channel.value.label},
-    {label: "First contact", value: formatDateTime(props.conversation.created_at)},
-    {label: "Last customer message", value: formatDateTime(props.conversation.last_customer_message_at)},
-    {label: "Customer ID", value: props.conversation.external_id},
+    {label: appI18n.global.t('app'), value: channel.value.label},
+    {label: appI18n.global.t('first_contact'), value: formatDateTime(props.conversation.created_at)},
+    {label: appI18n.global.t('last_customer_message'), value: formatDateTime(props.conversation.last_customer_message_at)},
+    {label: appI18n.global.t('customer_id'), value: props.conversation.external_id},
 ]);
 
 async function save(action) {
@@ -92,10 +93,10 @@ onMounted(async () => {
 </script>
 
 <template>
-    <aside class="info-panel" aria-label="Customer details">
+    <aside class="info-panel" :aria-label="$t('customer_details')">
         <header class="info-header">
-            <h6>Customer details</h6>
-            <button type="button" class="round-button" aria-label="Close the details" @click="$emit('close')">
+            <h6>{{ $t('customer_details') }}</h6>
+            <button type="button" class="round-button" :aria-label="$t('close_the_details')" @click="$emit('close')">
                 <Xmark width="20" height="20" />
             </button>
         </header>
@@ -107,10 +108,10 @@ onMounted(async () => {
                 {{ contact ? "Saved in Contacts" : "Not saved in Contacts" }}
             </div>
             <button v-if="contact" type="button" class="btn btn-primary" @click="showEditContactModal = true">
-                <EditPencil width="17" height="17" /> Edit contact
+                <EditPencil width="17" height="17" /> {{ $t('edit_contact') }}
             </button>
             <button v-else-if="canEdit" type="button" class="btn btn-primary" @click="showAddContactModal = true">
-                <UserPlus width="17" height="17" /> Add to Contacts
+                <UserPlus width="17" height="17" /> {{ $t('add_to_contacts') }}
             </button>
         </section>
 
@@ -124,7 +125,7 @@ onMounted(async () => {
 
         <section class="info-card">
             <div class="info-field">
-                <div class="field-name">Agent</div>
+                <div class="field-name">{{ $t('agent') }}</div>
                 <div class="field-agent">
                     <span v-if="conversation.assigned_agent" class="agent-initial">{{ [...conversation.assigned_agent.name][0] }}</span>
                     {{ conversation.assigned_agent?.name ?? "Nobody yet" }}
@@ -132,7 +133,7 @@ onMounted(async () => {
             </div>
 
             <div class="info-field">
-                <label class="field-name" for="chat-team">Team</label>
+                <label class="field-name" for="chat-team">{{ $t('team') }}</label>
                 <select
                     v-if="isSupperAdmin() && teams.length"
                     id="chat-team"
@@ -141,7 +142,7 @@ onMounted(async () => {
                     :disabled="isSaving"
                     @change="save(() => store.assignTeam(conversation.id, $event.target.value))"
                 >
-                    <option value="" disabled>Choose a team</option>
+                    <option value="" disabled>{{ $t('choose_a_team') }}</option>
                     <option v-for="team in teams" :key="team.id" :value="team.id">{{ team.icon }} {{ team.name }}</option>
                 </select>
                 <div v-else>{{ conversation.assigned_team?.name ?? "No team" }}</div>
@@ -149,8 +150,8 @@ onMounted(async () => {
         </section>
 
         <section class="info-card">
-            <div class="field-name">Priority</div>
-            <div class="priority-options" role="group" aria-label="Priority">
+            <div class="field-name">{{ $t('priority') }}</div>
+            <div class="priority-options" role="group" :aria-label="$t('priority')">
                 <button
                     v-for="priority in PRIORITIES"
                     :key="priority.label"
@@ -165,10 +166,10 @@ onMounted(async () => {
                 </button>
             </div>
 
-            <div class="field-name mt-3">Labels</div>
+            <div class="field-name mt-3">{{ $t('labels') }}</div>
             <ConversationLabels :conversation="conversation" :can-edit="canEdit && canAccess('labels_chat_conversations')" />
 
-            <p v-if="!canEdit" class="info-hint">Claim this conversation to change its priority and labels.</p>
+            <p v-if="!canEdit" class="info-hint">{{ $t('claim_this_conversation_to_change_its_priority_and_labels') }}</p>
         </section>
 
         <section class="info-card">

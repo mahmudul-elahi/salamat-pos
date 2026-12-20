@@ -30,43 +30,43 @@ const handleMediaSelected = (url) => {
             <h6 class="mb-0">{{ BLOCK_TYPES[node.type].label }} settings</h6>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" id="block-active" v-model="node.is_active" />
-                <label class="form-check-label" for="block-active">Visible</label>
+                <label class="form-check-label" for="block-active">{{ $t('visible') }}</label>
             </div>
         </div>
 
         <template v-if="node.type === 'tab'">
             <div class="mb-3">
-                <label class="form-label">Tab label</label>
+                <label class="form-label">{{ $t('tab_label') }}</label>
                 <input type="text" class="form-control" v-model="node.props.label" />
             </div>
         </template>
 
         <template v-else-if="node.type === 'tabs'">
-            <p class="text-muted mb-0">Add tabs below, then select a tab to edit its label and content.</p>
+            <p class="text-muted mb-0">{{ $t('add_tabs_below_then_select_a_tab_to_edit_its_label_and_conte') }}</p>
         </template>
 
         <template v-else-if="node.type === 'section'">
             <div class="mb-3">
-                <label class="form-label">Background color</label>
+                <label class="form-label">{{ $t('background_color') }}</label>
                 <input type="color" class="form-control form-control-color" v-model="node.props.background_color" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Padding</label>
+                <label class="form-label">{{ $t('padding') }}</label>
                 <select class="form-select" v-model="node.props.padding">
-                    <option value="sm">Small</option>
-                    <option value="md">Medium</option>
-                    <option value="lg">Large</option>
+                    <option value="sm">{{ $t('small') }}</option>
+                    <option value="md">{{ $t('medium') }}</option>
+                    <option value="lg">{{ $t('large') }}</option>
                 </select>
             </div>
         </template>
 
         <template v-else-if="node.type === 'heading'">
             <div class="mb-3">
-                <label class="form-label">Text</label>
+                <label class="form-label">{{ $t('text') }}</label>
                 <input type="text" class="form-control" v-model="node.props.text" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Level</label>
+                <label class="form-label">{{ $t('level') }}</label>
                 <select class="form-select" v-model="node.props.level">
                     <option value="h1">H1</option>
                     <option value="h2">H2</option>
@@ -75,11 +75,11 @@ const handleMediaSelected = (url) => {
                 </select>
             </div>
             <div class="mb-3">
-                <label class="form-label">Align</label>
+                <label class="form-label">{{ $t('align') }}</label>
                 <select class="form-select" v-model="node.props.align">
-                    <option value="left">Left</option>
-                    <option value="center">Center</option>
-                    <option value="right">Right</option>
+                    <option value="left">{{ $t('left') }}</option>
+                    <option value="center">{{ $t('center') }}</option>
+                    <option value="right">{{ $t('right') }}</option>
                 </select>
             </div>
             <div class="mb-3">
@@ -87,7 +87,7 @@ const handleMediaSelected = (url) => {
                 <div class="d-flex gap-2">
                     <input type="color" class="form-control form-control-color"
                            :value="node.props.color || '#000000'" @input="node.props.color = $event.target.value" />
-                    <button type="button" class="btn btn-sm btn-outline-secondary" @click="node.props.color = ''">Clear</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @click="node.props.color = ''">{{ $t('clear') }}</button>
                 </div>
             </div>
             <div class="mb-3">
@@ -96,15 +96,15 @@ const handleMediaSelected = (url) => {
             </div>
             <div class="form-check form-switch mb-2">
                 <input class="form-check-input" type="checkbox" id="heading-accent" v-model="node.props.accent_underline" />
-                <label class="form-check-label" for="heading-accent">Show accent underline</label>
+                <label class="form-check-label" for="heading-accent">{{ $t('show_accent_underline') }}</label>
             </div>
             <div v-if="node.props.accent_underline" class="d-flex gap-2 mb-3">
                 <div>
-                    <label class="form-label small mb-1">Color</label>
+                    <label class="form-label small mb-1">{{ $t('color') }}</label>
                     <input type="color" class="form-control form-control-color" v-model="node.props.accent_color" />
                 </div>
                 <div class="flex-grow-1">
-                    <label class="form-label small mb-1">Width (px)</label>
+                    <label class="form-label small mb-1">{{ $t('width_px') }}</label>
                     <input type="number" min="10" class="form-control" v-model="node.props.accent_width" />
                 </div>
             </div>
@@ -112,12 +112,12 @@ const handleMediaSelected = (url) => {
 
         <template v-else-if="node.type === 'paragraph'">
             <div class="mb-3">
-                <label class="form-label">Text</label>
+                <label class="form-label">{{ $t('text') }}</label>
                 <TiptapEditor v-model="node.props.text" />
-                <small class="text-muted">Select text to bold it, color it, turn it into a link, etc.</small>
+                <small class="text-muted">{{ $t('select_text_to_bold_it_color_it_turn_it_into_a_link_etc') }}</small>
             </div>
             <div class="mb-3">
-                <label class="form-label">Tag</label>
+                <label class="form-label">{{ $t('tag') }}</label>
                 <select class="form-select" v-model="node.props.tag">
                     <option value="p">Paragraph (&lt;p&gt;, block)</option>
                     <option value="span">Span (&lt;span&gt;, inline)</option>
@@ -128,7 +128,7 @@ const handleMediaSelected = (url) => {
                 <div class="d-flex gap-2">
                     <input type="color" class="form-control form-control-color"
                            :value="node.props.color || '#000000'" @input="node.props.color = $event.target.value" />
-                    <button type="button" class="btn btn-sm btn-outline-secondary" @click="node.props.color = ''">Clear</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @click="node.props.color = ''">{{ $t('clear') }}</button>
                 </div>
             </div>
             <div class="mb-3">
@@ -136,95 +136,95 @@ const handleMediaSelected = (url) => {
                 <input type="number" min="8" class="form-control" v-model="node.props.font_size" placeholder="e.g. 16" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Align</label>
+                <label class="form-label">{{ $t('align') }}</label>
                 <select class="form-select" v-model="node.props.align">
-                    <option value="left">Left</option>
-                    <option value="center">Center</option>
-                    <option value="right">Right</option>
+                    <option value="left">{{ $t('left') }}</option>
+                    <option value="center">{{ $t('center') }}</option>
+                    <option value="right">{{ $t('right') }}</option>
                 </select>
             </div>
         </template>
 
         <template v-else-if="node.type === 'image'">
             <div class="mb-3">
-                <Attachment label="Image" id="block-image" v-model="node.props.url" :show-input="false"
+                <Attachment :label="$t('image')" id="block-image" v-model="node.props.url" :show-input="false"
                             @click="openMediaLibrary" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Alt text</label>
+                <label class="form-label">{{ $t('alt_text_2') }}</label>
                 <input type="text" class="form-control" v-model="node.props.alt" />
             </div>
         </template>
 
         <template v-else-if="node.type === 'button'">
             <div class="mb-3">
-                <label class="form-label">Label</label>
+                <label class="form-label">{{ $t('label') }}</label>
                 <input type="text" class="form-control" v-model="node.props.label" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Link URL</label>
+                <label class="form-label">{{ $t('link_url') }}</label>
                 <input type="text" class="form-control" v-model="node.props.url" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Style</label>
+                <label class="form-label">{{ $t('style') }}</label>
                 <select class="form-select" v-model="node.props.style">
-                    <option value="primary">Primary</option>
-                    <option value="outline">Outline</option>
+                    <option value="primary">{{ $t('primary') }}</option>
+                    <option value="outline">{{ $t('outline') }}</option>
                 </select>
             </div>
         </template>
 
         <template v-else-if="node.type === 'profile_card'">
             <div class="mb-3">
-                <Attachment label="Photo" id="block-profile-image" v-model="node.props.image_url" :show-input="false"
+                <Attachment :label="$t('photo')" id="block-profile-image" v-model="node.props.image_url" :show-input="false"
                             @click="openMediaLibrary('image_url')" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Name</label>
+                <label class="form-label">{{ $t('name') }}</label>
                 <input type="text" class="form-control" v-model="node.props.name" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Title</label>
+                <label class="form-label">{{ $t('title') }}</label>
                 <input type="text" class="form-control" v-model="node.props.title" />
             </div>
         </template>
 
         <template v-else-if="node.type === 'feature_item'">
             <div class="mb-3">
-                <label class="form-label">Title</label>
+                <label class="form-label">{{ $t('title') }}</label>
                 <input type="text" class="form-control" v-model="node.props.title" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Text</label>
+                <label class="form-label">{{ $t('text') }}</label>
                 <textarea class="form-control" rows="3" v-model="node.props.text"></textarea>
             </div>
             <div class="mb-3">
-                <label class="form-label">Bullet color</label>
+                <label class="form-label">{{ $t('bullet_color') }}</label>
                 <input type="color" class="form-control form-control-color" v-model="node.props.bullet_color" />
             </div>
         </template>
 
         <template v-else-if="node.type === 'divider'">
-            <p class="text-muted mb-0">A plain horizontal divider line - no settings.</p>
+            <p class="text-muted mb-0">{{ $t('a_plain_horizontal_divider_line_no_settings') }}</p>
         </template>
 
         <template v-else-if="node.type === 'cards'">
             <div class="mb-3">
-                <label class="form-label">Minimum card width (px)</label>
+                <label class="form-label">{{ $t('minimum_card_width_px') }}</label>
                 <input type="number" min="120" step="10" class="form-control" v-model="node.props.min_width" />
-                <small class="text-muted">Cards wrap to a new row automatically once they can't fit at this width.</small>
+                <small class="text-muted">{{ $t('cards_wrap_to_a_new_row_automatically_once_they_can_t_fit_at') }}</small>
             </div>
         </template>
 
         <template v-else-if="node.type === 'card'">
             <div class="mb-3">
-                <label class="form-label">Background color</label>
+                <label class="form-label">{{ $t('background_color') }}</label>
                 <input type="color" class="form-control form-control-color" v-model="node.props.background_color" />
             </div>
         </template>
 
         <template v-else-if="node.type === 'row'">
-            <p class="text-muted mb-0">Add columns below, then select a column to set its width and content.</p>
+            <p class="text-muted mb-0">{{ $t('add_columns_below_then_select_a_column_to_set_its_width_and') }}</p>
         </template>
 
         <template v-else-if="node.type === 'column'">
@@ -235,11 +235,11 @@ const handleMediaSelected = (url) => {
         </template>
 
         <template v-else-if="node.type === 'timeline'">
-            <p class="text-muted mb-0">Add timeline items below - each renders as a dot on the timeline with its own content.</p>
+            <p class="text-muted mb-0">{{ $t('add_timeline_items_below_each_renders_as_a_dot_on_the_timeli') }}</p>
         </template>
 
         <template v-else-if="node.type === 'timeline_item'">
-            <p class="text-muted mb-0">Add a Heading and/or Paragraph below for this milestone's content.</p>
+            <p class="text-muted mb-0">{{ $t('add_a_heading_and_or_paragraph_below_for_this_milestone_s_co') }}</p>
         </template>
 
         <hr class="my-3" />
@@ -247,7 +247,7 @@ const handleMediaSelected = (url) => {
         <BorderControls :node="node" />
 
         <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" @click="emit('delete', node)">
-            Delete block
+            {{ $t('delete_block') }}
         </button>
 
         <media-modal v-if="mediaModalActive" modal-id="block-media-modal" @selected="handleMediaSelected"

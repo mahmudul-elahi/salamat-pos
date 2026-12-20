@@ -30,7 +30,7 @@ const options = ref({
     showFilter: false,
     columns: [
         {
-            title: t('Shop'),
+            title: t('shop'),
             type: 'component',
             key: 'tenant',
             componentName: h(WareHouseProfile),

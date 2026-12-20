@@ -23,7 +23,7 @@ function selectEmoji(emoji) {
 
 <template>
     <div class="emoji-picker position-relative">
-        <button type="button" class="emoji-toggle" title="Emoji" aria-label="Emoji" :aria-expanded="isOpen" @click="isOpen = !isOpen">
+        <button type="button" class="emoji-toggle" :title="$t('emoji')" :aria-label="$t('emoji')" :aria-expanded="isOpen" @click="isOpen = !isOpen">
             <EmojiSatisfied width="20" height="20" />
         </button>
 

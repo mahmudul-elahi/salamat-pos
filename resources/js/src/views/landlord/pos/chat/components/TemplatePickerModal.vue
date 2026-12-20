@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {onMounted, ref} from "vue";
 import {useToast} from "vue-toastification";
 import Axios from "@/services/axios/index.js";
@@ -26,7 +27,7 @@ async function loadTemplates() {
         const {data} = await Axios.get(WHATSAPP_TEMPLATES);
         templates.value = data;
     } catch (error) {
-        toast.error("Failed to load templates");
+        toast.error(appI18n.global.t('failed_to_load_templates'));
     } finally {
         loadingTemplates.value = false;
     }
@@ -34,7 +35,7 @@ async function loadTemplates() {
 
 const submit = async () => {
     if (!selectedTemplateName.value) {
-        toast.error("Please choose a template");
+        toast.error(appI18n.global.t('please_choose_a_template'));
         return;
     }
 
@@ -49,7 +50,7 @@ const submit = async () => {
             body_params: bodyParams.value ? bodyParams.value.split(",").map((p) => p.trim()) : [],
         });
 
-        toast.success("Template message sent");
+        toast.success(appI18n.global.t('template_message_sent'));
         emit("close");
     } catch (error) {
         toast.error(error?.response?.data?.message || "Failed to send template message");
@@ -64,8 +65,8 @@ onMounted(loadTemplates);
 <template>
     <app-modal
         :modal-id="modalId"
-        title="Send Template Message"
-        save-button-label="Send"
+        :title="$t('send_template_message')"
+        :save-button-label="$t('send')"
         :preloader="preloader"
         @submit="submit"
         @close="$emit('close')"
@@ -75,27 +76,27 @@ onMounted(loadTemplates);
 
             <template v-else>
                 <div v-if="!templates.length" class="alert alert-warning">
-                    No approved templates found. Sync templates from Meta once real credentials are configured.
+                    {{ $t('no_approved_templates_found_sync_templates_from_meta_once_re') }}
                 </div>
 
                 <app-input
                     v-else
                     type="select"
                     id="whatsapp_template_name"
-                    label="Template"
+                    :label="$t('template')"
                     label-required
                     :options="templates"
                     list-key-field="name"
                     list-value-field="name"
-                    choose-label="Choose a template"
+                    :choose-label="$t('choose_a_template')"
                     v-model="selectedTemplateName"
                 />
 
                 <app-input
                     type="text"
                     id="whatsapp_template_params"
-                    label="Body parameters (comma separated)"
-                    placeholder="e.g. John, #12345"
+                    :label="$t('body_parameters_comma_separated')"
+                    :placeholder="$t('e_g_john_12345')"
                     v-model="bodyParams"
                     class="mt-3"
                 />

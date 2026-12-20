@@ -16,7 +16,7 @@ const items = computed(() => {
 </script>
 
 <template>
-    <div class="channel-tabs" role="group" aria-label="Chat apps">
+    <div class="channel-tabs" role="group" :aria-label="$t('chat_apps')">
         <button
             v-for="item in items"
             :key="item.label"

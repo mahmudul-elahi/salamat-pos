@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed } from "vue";
 import { Search, Xmark, Phone, Hashtag, OpenNewWindow } from "@iconoir/vue";
 import Axios from "@/services/axios/index.js";
@@ -24,10 +25,10 @@ const mode = computed(() => {
     const q = query.value.replace(/[\s-]+/g, "");
     if (!q) return null;
     const digits = q.replace(/^\+/, "");
-    if (/^(88)?01\d{9}$/.test(digits)) return { key: "number", label: "Customer phone" };
-    if (/^\d{4}$/.test(digits)) return { key: "last4", label: "Card / wallet last 4" };
-    if (/^[A-Za-z0-9*]{6,40}$/.test(q)) return { key: "trx", label: "Transaction ID" };
-    return { key: "invalid", label: "Enter a phone, 4 digits or an ID" };
+    if (/^(88)?01\d{9}$/.test(digits)) return { key: "number", label: appI18n.global.t('customer_phone') };
+    if (/^\d{4}$/.test(digits)) return { key: "last4", label: appI18n.global.t('card_wallet_last_4') };
+    if (/^[A-Za-z0-9*]{6,40}$/.test(q)) return { key: "trx", label: appI18n.global.t('transaction_id') };
+    return { key: "invalid", label: appI18n.global.t('enter_a_phone_4_digits_or_an_id') };
 });
 
 const search = async () => {
@@ -85,7 +86,7 @@ const orderStatusTone = (status) => ({
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="SSLCommerz Payment Search" modal-size="extra-large" :show-footer="false"
+    <app-modal :modal-id="modalId" :title="$t('sslcommerz_payment_search')" modal-size="extra-large" :show-footer="false"
         footer-classes="justify-content-start border-0 pt-0" @close="$emit('close')">
         <template #body>
             <div class="ps-ssl">
@@ -93,9 +94,9 @@ const orderStatusTone = (status) => ({
                     <div class="bs-input-wrap">
                         <Search class="bs-input-icon" />
                         <input v-model="query" type="text" class="form-control bs-input" maxlength="40" autofocus
-                            placeholder="Search by customer phone, card last 4 digits, or transaction ID">
+                            :placeholder="$t('search_by_customer_phone_card_last_4_digits_or_transaction_i')">
                         <span v-if="mode" class="bs-mode" :class="`bs-mode--${mode.key}`">{{ mode.label }}</span>
-                        <button v-if="query" type="button" class="bs-clear" aria-label="Clear" @click="clear">
+                        <button v-if="query" type="button" class="bs-clear" :aria-label="$t('clear')" @click="clear">
                             <Xmark />
                         </button>
                     </div>
@@ -115,22 +116,22 @@ const orderStatusTone = (status) => ({
                     <div class="bs-guide-item">
                         <Phone class="bs-guide-icon" />
                         <div>
-                            <p class="fw-semibold mb-0">Customer phone</p>
-                            <p class="text-muted small mb-0">01XXXXXXXXX: every online order of that customer, paid or not.</p>
+                            <p class="fw-semibold mb-0">{{ $t('customer_phone') }}</p>
+                            <p class="text-muted small mb-0">{{ $t('01xxxxxxxxx_every_online_order_of_that_customer_paid_or_not') }}</p>
                         </div>
                     </div>
                     <div class="bs-guide-item">
                         <Hashtag class="bs-guide-icon" />
                         <div>
-                            <p class="fw-semibold mb-0">Card / wallet last 4</p>
-                            <p class="text-muted small mb-0">The last 4 digits of the card or wallet the customer paid with.</p>
+                            <p class="fw-semibold mb-0">{{ $t('card_wallet_last_4') }}</p>
+                            <p class="text-muted small mb-0">{{ $t('the_last_4_digits_of_the_card_or_wallet_the_customer_paid_wi') }}</p>
                         </div>
                     </div>
                     <div class="bs-guide-item">
                         <Search class="bs-guide-icon" />
                         <div>
-                            <p class="fw-semibold mb-0">Transaction ID</p>
-                            <p class="text-muted small mb-0">Bank transaction ID or validation ID from the SSLCommerz receipt.</p>
+                            <p class="fw-semibold mb-0">{{ $t('transaction_id') }}</p>
+                            <p class="text-muted small mb-0">{{ $t('bank_transaction_id_or_validation_id_from_the_sslcommerz_rec') }}</p>
                         </div>
                     </div>
                 </div>
@@ -143,35 +144,35 @@ const orderStatusTone = (status) => ({
                         </div>
                         <div v-if="rows.length" class="bs-stats">
                             <div>
-                                <p class="bs-label mb-0">Orders</p>
+                                <p class="bs-label mb-0">{{ $t('orders') }}</p>
                                 <p class="bs-stat mb-0">{{ rows.length }}</p>
                             </div>
                             <div>
-                                <p class="bs-label mb-0">Recorded paid</p>
+                                <p class="bs-label mb-0">{{ $t('recorded_paid') }}</p>
                                 <p class="bs-stat bs-stat--money mb-0">{{ numberWithCurrencySymbol(paidTotal) }}</p>
                             </div>
                             <div>
-                                <p class="bs-label mb-0">Not paid yet</p>
+                                <p class="bs-label mb-0">{{ $t('not_paid_yet') }}</p>
                                 <p class="bs-stat mb-0">{{ unpaidCount }}</p>
                             </div>
                         </div>
                     </div>
 
                     <div v-if="!rows.length" class="bs-empty text-muted">
-                        <p class="mb-0">No online payments found.</p>
+                        <p class="mb-0">{{ $t('no_online_payments_found') }}</p>
                     </div>
 
                     <div v-else class="table-responsive bs-table-wrap">
                         <table class="table align-middle mb-0 bs-table">
                             <thead>
                                 <tr>
-                                    <th>Date</th>
-                                    <th>Order</th>
-                                    <th>Customer</th>
-                                    <th>Paid with</th>
-                                    <th>Bank TrxID</th>
-                                    <th class="text-end">Amount</th>
-                                    <th class="text-center">Payment</th>
+                                    <th>{{ $t('date') }}</th>
+                                    <th>{{ $t('order') }}</th>
+                                    <th>{{ $t('customer') }}</th>
+                                    <th>{{ $t('paid_with') }}</th>
+                                    <th>{{ $t('bank_trxid') }}</th>
+                                    <th class="text-end">{{ $t('amount') }}</th>
+                                    <th class="text-center">{{ $t('payment') }}</th>
                                     <th class="text-end"></th>
                                 </tr>
                             </thead>
@@ -203,7 +204,7 @@ const orderStatusTone = (status) => ({
                                         <span class="d-block fw-semibold">
                                             {{ numberWithCurrencySymbol(row.paid_amount ?? row.grand_total) }}
                                         </span>
-                                        <span v-if="row.paid_amount === null" class="text-muted small">order total</span>
+                                        <span v-if="row.paid_amount === null" class="text-muted small">{{ $t('order_total') }}</span>
                                         <span v-else-if="row.paid_amount < row.grand_total" class="text-muted small">
                                             of {{ numberWithCurrencySymbol(row.grand_total) }}
                                         </span>
@@ -216,7 +217,7 @@ const orderStatusTone = (status) => ({
                                     <td class="text-end">
                                         <button type="button" class="btn btn-sm btn-outline-primary text-nowrap"
                                             @click="verifyOrder = { id: row.order_id, transaction_id: row.transaction_id }">
-                                            Verify
+                                            {{ $t('verify') }}
                                         </button>
                                     </td>
                                 </tr>

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, ref, watch } from 'vue';
 import {
     SEARCH_PRODUCTS,
@@ -85,9 +86,9 @@ watch(barcodeProductId, async (productId) => {
 const applyBarcode = async () => {
     barcodeErrors.value = {};
 
-    if (!barcodeProductId.value) { toast.error("Please select a product"); return; }
-    if (!barcodeVariantId.value) { toast.error("Please select a variant"); return; }
-    if (!barcodeSerial.value.trim()) { toast.error("Please enter serial / IMEI"); return; }
+    if (!barcodeProductId.value) { toast.error(appI18n.global.t('please_select_a_product')); return; }
+    if (!barcodeVariantId.value) { toast.error(appI18n.global.t('please_select_a_variant')); return; }
+    if (!barcodeSerial.value.trim()) { toast.error(appI18n.global.t('please_enter_serial_imei')); return; }
 
     const variant = barcodeVariantOptions.value.find(v => v.id == barcodeVariantId.value);
     barcodeApplying.value = true;
@@ -174,7 +175,7 @@ const addProduct = (product) => {
             note: '',
         });
     } else {
-        toast.error("Product already added")
+        toast.error(appI18n.global.t('product_already_added'))
     }
 
     searchQuery.value = "";
@@ -302,7 +303,7 @@ const errors = ref({});
 const preloader = ref(false);
 const submit = async () => {
     if (!productList.value.length) {
-        toast.error("Please add at least one product");
+        toast.error(appI18n.global.t('please_add_at_least_one_product'));
         return;
     }
     preloader.value = true;
@@ -501,7 +502,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                     </li>
                                 </ul>
                                 <div v-else>
-                                    <p class="para">No product found</p>
+                                    <p class="para">{{ $t('no_product_found') }}</p>
                                 </div>
                             </div>
 
@@ -569,7 +570,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                         </td>
                                     </tr>
                                     <tr v-else>
-                                        <td colspan="7" class="text-center">No products added</td>
+                                        <td colspan="7" class="text-center">{{ $t('no_products_added') }}</td>
                                     </tr>
 
                                 </tbody>
@@ -599,7 +600,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
 
                             <div class="col-md-6">
                                 <app-input type="number" id="order_tax" v-model="formData.order_tax"
-                                    :disabled="!productList.length" :label="$t('order_tax')" :placeholder="$t('0.00')"
+                                    :disabled="!productList.length" :label="$t('order_tax')" placeholder="0.00"
                                     min="0" max="100" @keydown="blockInvalidKeys" @paste="blockNegativePaste"
                                     @input="changeOrderTax" />
 

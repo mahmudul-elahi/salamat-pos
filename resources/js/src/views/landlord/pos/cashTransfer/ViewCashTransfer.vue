@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, nextTick } from 'vue';
 import { Modal } from 'bootstrap';
 import { NavArrowLeft, Check, Xmark, Printer } from '@iconoir/vue';
@@ -26,16 +27,16 @@ const confirmConfig = {
     approve: {
         icon: Check,
         iconClass: 'text-success',
-        title: 'Approve Cash Transfer?',
-        message: 'This will mark the cash transfer as approved. This action cannot be undone.',
+        title: appI18n.global.t('approve_cash_transfer'),
+        message: appI18n.global.t('this_will_mark_the_cash_transfer_as_approved_this_action_can'),
         btnClass: 'btn-success',
         btnLabel: 'Approve',
     },
     cancel: {
         icon: Xmark,
         iconClass: 'text-danger',
-        title: 'Cancel Transfer?',
-        message: 'This transfer will be marked as cancelled.',
+        title: appI18n.global.t('cancel_transfer'),
+        message: appI18n.global.t('this_transfer_will_be_marked_as_cancelled'),
         btnClass: 'btn-danger',
         btnLabel: 'Cancel Transfer',
     },
@@ -82,7 +83,7 @@ const load = async () => {
         const { data } = await Axios.get(`${CASH_TRANSFERS}/${props.id}`);
         transfer.value = data;
     } catch {
-        toast.error('Failed to load transfer.');
+        toast.error(appI18n.global.t('failed_to_load_transfer'));
     } finally {
         loading.value = false;
     }
@@ -179,7 +180,7 @@ ${el.innerHTML}
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Cash Transfer Detail" />
+        <app-breadcrumb :page-title="$t('cash_transfer_detail')" />
         <app-loader v-if="loading" />
 
         <template v-else-if="transfer">
@@ -191,7 +192,7 @@ ${el.innerHTML}
                         <div class="d-flex align-items-center gap-3">
                             <button class="btn btn-light btn-sm d-flex align-items-center gap-1"
                                 @click="router.push({ name: 'cashTransfers' })">
-                                <NavArrowLeft style="width:15px;height:15px;" /> Back
+                                <NavArrowLeft style="width:15px;height:15px;" /> {{ $t('back_2') }}
                             </button>
                             <div>
                                 <span style="font-size:1rem;font-weight:700;color:#212529;">
@@ -210,7 +211,7 @@ ${el.innerHTML}
                                 style="background:#fff7ed;border:1px solid #fed7aa;color:#92400e;font-weight:600;"
                                 @click="printTransfer">
                                 <Printer style="width:15px;height:15px;" />
-                                Print
+                                {{ $t('print') }}
                             </button>
                             <template v-if="transfer.status === 'draft' && (canAccess('approve_cash_transfers') || canAccess('cancel_cash_transfers'))">
                             <button v-if="canAccess('approve_cash_transfers')"
@@ -220,7 +221,7 @@ ${el.innerHTML}
                                 @click="openConfirm('approve')">
                                 <span v-if="actionLoading" class="spinner-border spinner-border-sm"></span>
                                 <Check v-else style="width:15px;height:15px;" />
-                                Approve
+                                {{ $t('approve') }}
                             </button>
                             <button v-if="canAccess('cancel_cash_transfers')"
                                 class="btn btn-sm px-4 d-flex align-items-center gap-2"
@@ -229,7 +230,7 @@ ${el.innerHTML}
                                 @click="openConfirm('cancel')">
                                 <span v-if="actionLoading" class="spinner-border spinner-border-sm"></span>
                                 <Xmark v-else style="width:15px;height:15px;" />
-                                Cancel
+                                {{ $t('cancel') }}
                             </button>
                             </template>
                         </div>
@@ -237,7 +238,7 @@ ${el.innerHTML}
 
                     <!-- Amount highlight -->
                     <div class="ct-amount-banner mb-4">
-                        <div class="ct-amount-banner__label">Transfer Amount</div>
+                        <div class="ct-amount-banner__label">{{ $t('transfer_amount') }}</div>
                         <div class="ct-amount-banner__value">{{ numberWithCurrencySymbol(transfer.amount) }}</div>
                     </div>
 
@@ -245,49 +246,49 @@ ${el.innerHTML}
                     <div class="row g-3 mb-2">
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">From Shop</div>
+                                <div class="info-label">{{ $t('from_shop') }}</div>
                                 <div class="info-value">{{ transfer.from_tenant?.name ?? '-' }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">To Shop</div>
+                                <div class="info-label">{{ $t('to_shop') }}</div>
                                 <div class="info-value">{{ transfer.to_tenant?.name ?? '-' }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Transfer Date</div>
+                                <div class="info-label">{{ $t('transfer_date') }}</div>
                                 <div class="info-value">{{ transfer.transfer_date }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Created At</div>
+                                <div class="info-label">{{ $t('created_at') }}</div>
                                 <div class="info-value" style="font-size:0.82rem;">{{ transfer.created_at }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Created By</div>
+                                <div class="info-label">{{ $t('created_by') }}</div>
                                 <div class="info-value">{{ transfer.created_by ?? '-' }}</div>
                             </div>
                         </div>
                         <div v-if="transfer.approved_by" class="col-6 col-md-2">
                             <div class="info-card info-card--approved">
-                                <div class="info-label" style="color:#2f9e44;">Approved By</div>
+                                <div class="info-label" style="color:#2f9e44;">{{ $t('approved_by') }}</div>
                                 <div class="info-value" style="color:#2f9e44;">{{ transfer.approved_by }}</div>
                             </div>
                         </div>
                         <div v-if="transfer.cancelled_by" class="col-6 col-md-2">
                             <div class="info-card info-card--cancelled">
-                                <div class="info-label" style="color:#e03131;">Cancelled By</div>
+                                <div class="info-label" style="color:#e03131;">{{ $t('cancelled_by') }}</div>
                                 <div class="info-value" style="color:#e03131;">{{ transfer.cancelled_by }}</div>
                             </div>
                         </div>
                         <div v-if="transfer.note" class="col-12 col-md-4">
                             <div class="info-card">
-                                <div class="info-label">Note</div>
+                                <div class="info-label">{{ $t('note') }}</div>
                                 <div class="info-value" style="font-weight:400;font-size:0.85rem;">{{ transfer.note }}</div>
                             </div>
                         </div>
@@ -303,7 +304,7 @@ ${el.innerHTML}
                     <div class="cti-masthead clearfix">
                         <div class="cti-title-row">
                             <div>
-                                <div class="cti-kicker">Cash Transfer Voucher</div>
+                                <div class="cti-kicker">{{ $t('cash_transfer_voucher') }}</div>
                                 <div class="cti-ref">{{ transfer.reference_no }}</div>
                             </div>
                             <div class="cti-meta">
@@ -318,39 +319,39 @@ ${el.innerHTML}
 
                     <div class="cti-route">
                         <div class="cti-route-card">
-                            <div class="cti-route-label">From</div>
+                            <div class="cti-route-label">{{ $t('from') }}</div>
                             <div class="cti-route-shop">{{ transfer.from_tenant?.name ?? '-' }}</div>
                         </div>
                         <div class="cti-route-arrow">&rarr;</div>
                         <div class="cti-route-card cti-route-card--to">
-                            <div class="cti-route-label">To</div>
+                            <div class="cti-route-label">{{ $t('to') }}</div>
                             <div class="cti-route-shop">{{ transfer.to_tenant?.name ?? '-' }}</div>
                         </div>
                     </div>
 
                     <div class="cti-amount-wrap">
-                        <div class="cti-amount-label">Transfer Amount</div>
+                        <div class="cti-amount-label">{{ $t('transfer_amount') }}</div>
                         <div class="cti-amount-value">{{ numberWithCurrencySymbol(transfer.amount) }}</div>
                     </div>
 
-                    <div v-if="transfer.note" class="cti-note"><strong>Note:</strong> {{ transfer.note }}</div>
+                    <div v-if="transfer.note" class="cti-note"><strong>{{ $t('note') }}:</strong> {{ transfer.note }}</div>
 
                     <div class="cti-signatures">
                         <div class="cti-sig">
                             <div class="cti-sig-line">{{ transfer.created_by ?? '-' }}</div>
-                            <div class="cti-sig-role">Prepared By</div>
+                            <div class="cti-sig-role">{{ $t('prepared_by') }}</div>
                         </div>
                         <div class="cti-sig">
                             <div class="cti-sig-line">{{ transfer.approved_by ?? ' ' }}</div>
-                            <div class="cti-sig-role">Approved By</div>
+                            <div class="cti-sig-role">{{ $t('approved_by') }}</div>
                         </div>
                         <div class="cti-sig">
                             <div class="cti-sig-line">&nbsp;</div>
-                            <div class="cti-sig-role">Received By</div>
+                            <div class="cti-sig-role">{{ $t('received_by') }}</div>
                         </div>
                     </div>
 
-                    <div class="cti-footer">This is a system-generated cash transfer voucher.</div>
+                    <div class="cti-footer">{{ $t('this_is_a_system_generated_cash_transfer_voucher') }}</div>
                 </div>
             </div>
         </template>

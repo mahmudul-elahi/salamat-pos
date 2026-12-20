@@ -63,7 +63,7 @@ const submit = async () => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Add Care" />
+        <app-breadcrumb :page-title="$t('add_care')" />
         <div class="card">
             <div class="card-body">
                 <div class="row g-4">
@@ -72,7 +72,7 @@ const submit = async () => {
                             v-model="formData.name" :errors="$errors(errors, 'name')" />
                     </div>
                     <div class="col-xl-2">
-                        <app-input type="number" id="value" label="Value (%)" label-required placeholder="1 - 100"
+                        <app-input type="number" id="value" :label="$t('value_2')" label-required placeholder="1 - 100"
                             v-model="formData.value" @input="clampValue" :errors="$errors(errors, 'value')" />
                     </div>
                     <div class="col-xl-12">

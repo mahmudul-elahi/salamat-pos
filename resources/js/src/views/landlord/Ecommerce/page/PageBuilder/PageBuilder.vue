@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, computed } from "vue";
 import draggable from "vuedraggable";
 import { useRoute, useRouter } from "vue-router";
@@ -30,7 +31,7 @@ const fetchTree = () => {
             page.value = data.page;
             blocks.value = hydrateTree(data.blocks);
         })
-        .catch(() => toast.error('Failed to load page sections'))
+        .catch(() => toast.error(appI18n.global.t('failed_to_load_page_sections')))
         .finally(() => loading.value = false);
 }
 
@@ -62,7 +63,7 @@ const save = () => {
     saving.value = true;
     Axios.post(PAGE_BLOCKS(pageId), { blocks: dehydrateTree(blocks.value) })
         .then(() => {
-            toast.success('Page sections saved successfully');
+            toast.success(appI18n.global.t('page_sections_saved_successfully'));
             fetchTree();
             selected.value = null;
         })
@@ -79,7 +80,7 @@ const save = () => {
                     <ArrowLeft width="18" height="18" />
                 </button>
                 <div>
-                    <h5 class="mb-0">Section Builder</h5>
+                    <h5 class="mb-0">{{ $t('section_builder') }}</h5>
                     <small class="text-muted" v-if="page">{{ page.title }} &middot; /{{ page.slug }}</small>
                 </div>
             </div>
@@ -102,10 +103,10 @@ const save = () => {
 
                 <div class="d-flex gap-2 mt-2">
                     <button type="button" class="btn btn-outline-primary" @click="addBlock('section')">
-                        <Plus width="14" height="14" /> Add Section
+                        <Plus width="14" height="14" /> {{ $t('add_section') }}
                     </button>
                     <button type="button" class="btn btn-outline-primary" @click="addBlock('tabs')">
-                        <Plus width="14" height="14" /> Add Tabs
+                        <Plus width="14" height="14" /> {{ $t('add_tabs') }}
                     </button>
                 </div>
             </div>
@@ -113,7 +114,7 @@ const save = () => {
             <div class="col-lg-4">
                 <div class="page-builder__panel">
                     <Inspector v-if="selected" :node="selected" @delete="deleteBlock" />
-                    <p v-else class="text-muted mb-0">Select a block to edit its content.</p>
+                    <p v-else class="text-muted mb-0">{{ $t('select_a_block_to_edit_its_content') }}</p>
                 </div>
             </div>
         </div>

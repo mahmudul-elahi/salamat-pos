@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, ref, watch, onMounted } from 'vue';
 import {
     SELECTED_SHOPS, SALES, SALE_SEARCH_PRODUCTS, SELECTED_PAYMENT_METHODS, SELECTED_CONTACTS, SELECTED_SELLERS
@@ -39,7 +40,7 @@ const { isModalActive, closeModal } = useOpenModal()
 // Search Product
 const searchProducts = async () => {
     if (!profileData?.value?.tenant && !formData.value.tenant_id) {
-        toast.error("Please select warehouse/store")
+        toast.error(appI18n.global.t('please_select_warehouse_store'))
         return;
     }
     if (!searchQuery.value.trim()) {
@@ -93,7 +94,7 @@ const addProduct = (product) => {
             total: calculateProductTotal(product),
         });
     } else {
-        toast.error("Product already added")
+        toast.error(appI18n.global.t('product_already_added'))
     }
 
     searchQuery.value = "";
@@ -346,14 +347,14 @@ const fetchSaleData = async () => {
             };
         });
     } catch (err) {
-        toast.error("Failed to load sale data");
+        toast.error(appI18n.global.t('failed_to_load_sale_data'));
     } finally {
         pageLoader.value = false;
     }
 };
 const submit = async () => {
     if (!productList.value.length) {
-        toast.error("Please add at least one product");
+        toast.error(appI18n.global.t('please_add_at_least_one_product'));
         return;
     }
     const invalidPayment = payments.value.find(
@@ -361,7 +362,7 @@ const submit = async () => {
     );
 
     if (invalidPayment) {
-        toast.error("Please select a payment method for each entered amount");
+        toast.error(appI18n.global.t('please_select_a_payment_method_for_each_entered_amount'));
         preloader.value = false;
         return;
     }
@@ -402,7 +403,7 @@ const submit = async () => {
 
     try {
         await Axios.patch(`${SALES}/${props.id}`, payload);
-        toast.success('Sale updated successfully');
+        toast.success(appI18n.global.t('sale_updated_successfully'));
         await router.push({ name: 'sales' });
     } catch (error) {
         if (error.response?.status === 422) errors.value = error.response.data.errors;
@@ -565,7 +566,7 @@ const isCustomerCloseModal = () => {
                                     </li>
                                 </ul>
                                 <div v-else>
-                                    <p class="para">No product found</p>
+                                    <p class="para">{{ $t('no_product_found') }}</p>
                                 </div>
                             </div>
 
@@ -600,7 +601,7 @@ const isCustomerCloseModal = () => {
                                                 <select class="form-select form-select-sm"
                                                     v-model="product.selected_care_id"
                                                     @change="onCareChange(product)">
-                                                    <option :value="null">No Care</option>
+                                                    <option :value="null">{{ $t('no_care') }}</option>
                                                     <option v-for="care in product.cares" :key="care.id" :value="care.id">
                                                         {{ care.name }} ({{ care.value }}%)
                                                     </option>
@@ -624,14 +625,14 @@ const isCustomerCloseModal = () => {
                                         </td>
                                         <td>
                                             <app-input type="number" class="w-70" :id="`mrp_${index}`"
-                                                v-model="product.price" placeholder="MRP" @keydown="blockInvalidKeys"
+                                                v-model="product.price" :placeholder="$t('mrp')" @keydown="blockInvalidKeys"
                                                 @paste="blockNegativePaste" min="1"
                                                 :errors="getItemsError('price', index)" />
 
                                         </td>
                                         <td>
                                             <app-input type="number" class="w-70" :id="`sale_price_${index}`"
-                                                v-model="product.sale_price" placeholder="Sale Price"
+                                                v-model="product.sale_price" :placeholder="$t('sale_price')"
                                                 @keydown="blockInvalidKeys" @paste="blockNegativePaste" min="1"
                                                 @input="() => { validateDiscountAmount(product); syncCareCharges(); }"
                                                 :errors="getItemsError('sale_price', index)" />
@@ -653,7 +654,7 @@ const isCustomerCloseModal = () => {
                                         </td>
                                     </tr>
                                     <tr v-else>
-                                        <td colspan="10" class="text-center">No products added</td>
+                                        <td colspan="10" class="text-center">{{ $t('no_products_added') }}</td>
                                     </tr>
 
                                 </tbody>

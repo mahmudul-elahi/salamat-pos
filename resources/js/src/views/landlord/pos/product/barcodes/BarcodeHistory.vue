@@ -201,7 +201,7 @@ const actionTiger = (row, action) => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Barcode History" />
+        <app-breadcrumb :page-title="$t('barcode_history')" />
         <!-- Datatable -->
         <app-datatable :id="tableId" :options="options" @action="actionTiger" />
 

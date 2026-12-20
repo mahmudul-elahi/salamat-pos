@@ -1,4 +1,5 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
 import { ref, markRaw, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import usePermission from "@/composable/permission/usePermission.js";
@@ -60,7 +61,7 @@ const options = ref({
                     Female: 'danger'
                 };
                 const color = colors[gender] || 'secondary';
-                return `<span class="badge-square-light bg-${color}">${gender.charAt(0).toUpperCase() + gender.slice(1)}</span>`;
+                return `<span class="badge-square-light bg-${color}">${tv(gender.charAt(0).toUpperCase() + gender.slice(1))}</span>`;
             }
         },
         {
@@ -125,7 +126,7 @@ const actionTiger = (row, action) => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Applicants" />
+        <app-breadcrumb :page-title="$t('applicants')" />
 
         <app-datatable :id="tableId" :options="options" :button-visible="false" @action="actionTiger" />
 

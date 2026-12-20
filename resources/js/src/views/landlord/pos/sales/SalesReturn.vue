@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { SALES_RETURNS, SALE_RETURNS_PAYMENT, SELECTED_SHOPS, SELECTED_CUSTOMERS, SELECTED_BRAND } from "@/services/endpoints/landlord.js";
@@ -70,7 +71,7 @@ const options = ref({
         },
 
         {
-            title: 'Created By',
+            title: appI18n.global.t('created_by'),
             type: 'object',
             key: 'created_by',
             modifier: (val) => val?.name ?? '-',

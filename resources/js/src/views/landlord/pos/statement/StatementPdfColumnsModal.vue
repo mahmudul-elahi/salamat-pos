@@ -28,7 +28,7 @@ const submit = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" :title="title" save-button-label="Generate PDF"
+    <app-modal :modal-id="modalId" :title="title" :save-button-label="$t('generate_pdf')"
         @submit="submit" @close="$emit('close')">
         <template #body>
             <p v-if="alwaysIncludedText" class="text-muted mb-3">{{ alwaysIncludedText }}</p>

@@ -124,7 +124,7 @@ onUnmounted(() => {
                                 <button type="button"
                                     class="btn btn-sm btn-danger rounded-circle d-flex align-items-center justify-content-center"
                                     style="width: 32px; height: 32px"
-                                    title="Delete Payrun" @click="deleteTarget = payrun.id">
+                                    :title="$t('delete_payrun')" @click="deleteTarget = payrun.id">
                                     <Trash width="16" height="16" />
                                 </button>
                             </div>
@@ -193,8 +193,8 @@ onUnmounted(() => {
             @cancel="sendAllTarget = null" @confirm="sendAll" />
 
         <confirmation-modal v-if="deleteTarget" modal-id="delete-payrun-modal"
-            title="Delete Payrun"
-            message="Are you sure you want to delete this payrun? All payslips and their items will be permanently deleted."
+            :title="$t('delete_payrun')"
+            :message="$t('are_you_sure_you_want_to_delete_this_payrun_all_payslips_and')"
             @cancel="deleteTarget = null" @confirm="deletePayrun" />
     </div>
 </template>

@@ -74,7 +74,7 @@ onMounted(() => {
                         <span  class="search-icon">
                             <Search />
                         </span>
-                        <input v-model="search" placeholder="Search" class="form-control">
+                        <input v-model="search" :placeholder="$t('search')" class="form-control">
                     </div>
                 </li>
 

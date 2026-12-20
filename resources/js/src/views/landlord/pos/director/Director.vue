@@ -50,11 +50,11 @@ onMounted(() => fetchDirectors());
                         <rect x="14" y="14" width="7" height="7" />
                     </svg>
                 </span>
-                <h5 class="mb-0 fw-bold text-uppercase" style="letter-spacing:1px;">DIRECTOR PROFILES</h5>
+                <h5 class="mb-0 fw-bold text-uppercase" style="letter-spacing:1px;">{{ $t('director_profiles') }}</h5>
             </div>
             <button v-if="canAccess('create_news')" class="btn btn-success btn-sm px-4"
                 @click="router.push('/create-directors')">
-                Creat Profile +
+                {{ $t('creat_profile') }} +
             </button>
         </div>
 
@@ -90,13 +90,13 @@ onMounted(() => fetchDirectors());
                         <!-- Row 1: Withdraw | Deposit -->
                         <div class="d-flex align-items-start mb-2">
                             <div class="fin-col text-end pe-4">
-                                <div class="fin-label">Total Withdraw</div>
+                                <div class="fin-label">{{ $t('total_withdraw') }}</div>
                                 <div class="fin-amount">{{ numberWithCurrencySymbol(director.total_withdraw ?? 0) }}
                                 </div>
                             </div>
                             <div class="fin-divider"></div>
                             <div class="fin-col ps-4">
-                                <div class="fin-label">Total Deposit</div>
+                                <div class="fin-label">{{ $t('total_deposit') }}</div>
                                 <div class="fin-amount">{{ numberWithCurrencySymbol(director.total_deposit ?? 0) }}
                                 </div>
                             </div>

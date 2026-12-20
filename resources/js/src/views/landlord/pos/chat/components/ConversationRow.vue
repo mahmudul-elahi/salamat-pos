@@ -35,11 +35,11 @@ const time = computed(() => {
             </span>
             <span class="row-line">
                 <span class="row-preview" :class="{described: isDescribed(conversation.latest_message)}">
-                    <Reply v-if="conversation.latest_message?.direction === 'outbound'" width="14" height="14" title="Our reply" />
+                    <Reply v-if="conversation.latest_message?.direction === 'outbound'" width="14" height="14" :title="$t('our_reply')" />
                     {{ messagePreview(conversation.latest_message) }}
                 </span>
                 <span v-if="conversation.priority" class="tag" :class="`tag-${conversation.priority}`">{{ conversation.priority }}</span>
-                <span v-if="conversation.status === 'closed'" class="tag">Closed</span>
+                <span v-if="conversation.status === 'closed'" class="tag">{{ $t('closed') }}</span>
                 <span v-if="conversation.assigned_agent" class="row-agent" :title="`Assigned to ${conversation.assigned_agent.name}`">
                     {{ conversation.assigned_agent.name.split(" ")[0] }}
                 </span>

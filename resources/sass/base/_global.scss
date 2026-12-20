@@ -2,6 +2,16 @@
     :: Template default css
 -----------------------------------------------*/
 @use "variables" as vars;
+
+// Always show the page scrollbar. Otherwise, whenever a page is shorter than
+// the screen (e.g. mid page-change), the scrollbar vanishes, the page widens by
+// 7px and the fixed header (right: 7px, see _navbar.scss) jumps sideways.
+// (scrollbar-gutter would be neater, but Chrome ignores it for the custom
+// ::-webkit-scrollbar styled below.)
+html {
+    overflow-y: scroll;
+}
+
 body,
 html {
     font-size: vars.$default-font-size;
@@ -460,4 +470,54 @@ ol {
 }
 .form-center-loader {
     height: 300px;
+}
+
+// Theme switch (see Navbar.vue toggleDarkMode): the new theme is revealed by a
+// clip-path circle animated from JS, so the default cross-fade is turned off.
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+}
+
+// Stops every element's own colour transition from running during the switch.
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: none !important;
+}
+
+// Page change (see layout/Main.vue): quick fade out, then the new page fades
+// up into place. Kept short so navigation still feels instant.
+.page-enter-active {
+    transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+}
+
+.page-leave-active {
+    transition: opacity 0.12s ease-in;
+}
+
+.page-enter-from {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+.page-leave-to {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-enter-active,
+    .page-leave-active {
+        transition: none;
+    }
 }

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { COUPON, COUPON_STATUS_CHANGE } from "@/services/endpoints/Ecommerce.js";
@@ -62,7 +63,7 @@ const options = ref({
             modifier: (discount_value => numberWithCurrencySymbol(discount_value))
         },
         {
-            title: 'Visibility',
+            title: appI18n.global.t('visibility'),
             type: 'custom-html',
             key: 'is_public',
             modifier: (isPublic) => {

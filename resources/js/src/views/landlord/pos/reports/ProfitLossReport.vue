@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { h, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -106,15 +108,15 @@ const options = ref({
             modifier: (status) => {
                 if (!status) return '-';
                 if (status === 'due')
-                    return `<span class="badge-square-light bg-danger text-capitalize">${status}</span>`;
+                    return `<span class="badge-square-light bg-danger text-capitalize">${tv(status)}</span>`;
                 else if (status === 'partially_paid')
-                    return `<span class="badge-square-light bg-info text-capitalize">${status}</span>`;
+                    return `<span class="badge-square-light bg-info text-capitalize">${tv(status)}</span>`;
                 else
-                    return `<span class="badge-square-light bg-success text-capitalize">${status}</span>`;
+                    return `<span class="badge-square-light bg-success text-capitalize">${tv(status)}</span>`;
             }
         },
         {
-            title: 'Total Sale',
+            title: appI18n.global.t('total_sale'),
             type: 'object',
             accountAble: true,
             key: 'total_sale_price',
@@ -246,7 +248,7 @@ const MAX_POLL_ATTEMPTS = 150; // ~5 minutes
 
 const pollPdfStatus = (token, attempt = 0) => {
     if (attempt >= MAX_POLL_ATTEMPTS) {
-        toast.error('Report generation is taking too long. Please try again later.');
+        toast.error(appI18n.global.t('report_generation_is_taking_too_long_please_try_again_later'));
         preloader.value = false;
         return;
     }
@@ -291,7 +293,7 @@ const printProfitLossReport = () => {
         || currentFilters.value.date;
 
     if (!hasAnyFilter) {
-        toast.error('Please select at least one filter');
+        toast.error(appI18n.global.t('please_select_at_least_one_filter'));
         return;
     }
 
@@ -329,7 +331,7 @@ const generateReport = async (selectedColumns) => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Profit Loss Report" />
+        <app-breadcrumb :page-title="$t('profit_loss_report')" />
 
         <app-datatable :id="tableId" :options="options" :button-visible="canAccess('generate_profit_loss_pdf')"
             :add-button-text="preloader ? preloaderText : $t('generate_print')" @buttonAction="printProfitLossReport"

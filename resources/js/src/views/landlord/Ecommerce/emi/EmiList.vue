@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Edit, Trash } from '@iconoir/vue';
@@ -35,12 +36,12 @@ const options = ref({
     showFilter: false,
     columns: [
         {
-            title: 'Bank Name',
+            title: appI18n.global.t('bank_name'),
             type: 'text',
             key: 'bank_name',
         },
         {
-            title: 'GW Key',
+            title: appI18n.global.t('gw_key'),
             type: 'text',
             key: 'gw_key',
         },
@@ -93,7 +94,7 @@ const options = ref({
             modifier: (tenures) => fmt(tenures, 36),
         },
         {
-            title: 'Status',
+            title: appI18n.global.t('status'),
             type: 'custom-html',
             key: 'is_active',
             modifier: (val) => val
@@ -141,12 +142,12 @@ const onSaved = () => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="EMI Charge Matrix" />
+        <app-breadcrumb :page-title="$t('emi_charge_matrix')" />
 
         <app-datatable
             :id="tableId"
             :options="options"
-            add-button-text="Add Bank"
+            :add-button-text="$t('add_bank')"
             :button-visible="canAccess('create_emi_banks')"
             @buttonAction="isModalActive = true; selectedBank = null"
             @action="actionTiger" />

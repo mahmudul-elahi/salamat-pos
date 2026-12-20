@@ -29,7 +29,7 @@ const props = defineProps({
                     padding: 1px 8px;
                     letter-spacing: 0.3px;
                 ">
-                    ✓ Official Warranty
+                    {{ $t('official_warranty') }}
                 </span>
                 <span v-if="rowData.is_chinese" style="
                     display: inline-flex;
@@ -44,7 +44,7 @@ const props = defineProps({
                     padding: 1px 8px;
                     letter-spacing: 0.3px;
                 ">
-                    Chinese
+                    {{ $t('chinese') }}
                 </span>
                 <span v-if="rowData.is_unofficial" style="
                     display: inline-flex;
@@ -59,7 +59,7 @@ const props = defineProps({
                     padding: 1px 8px;
                     letter-spacing: 0.3px;
                 ">
-                    Unofficial
+                    {{ $t('unofficial') }}
                 </span>
                 <span v-if="rowData.is_refurbished" style="
                     display: inline-flex;
@@ -74,7 +74,7 @@ const props = defineProps({
                     padding: 1px 8px;
                     letter-spacing: 0.3px;
                 ">
-                    Refurbished
+                    {{ $t('refurbished') }}
                 </span>
             </div>
         </div>

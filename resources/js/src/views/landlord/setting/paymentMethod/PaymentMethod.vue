@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {ref, markRaw} from "vue";
 import {useI18n} from "vue-i18n";
 import PaymentMethodModal from "@/views/landlord/setting/paymentMethod/PaymentMethodModal.vue";
@@ -30,7 +31,7 @@ const options = ref({
     boxShadow: false,
     columns: [
         {
-            title: 'Logo',
+            title: appI18n.global.t('logo'),
             type: 'custom-html',
             key: 'logo',
             modifier: (logo) => logo
@@ -43,7 +44,7 @@ const options = ref({
             key: 'name'
         },
         {
-            title: 'Director',
+            title: appI18n.global.t('income_categories'),
             type: 'object',
             key: 'director',
             modifier: (director => director?.name)

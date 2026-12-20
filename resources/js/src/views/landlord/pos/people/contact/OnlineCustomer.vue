@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, h, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { Eye, Star, Notes, Attachment } from "@iconoir/vue";
@@ -125,19 +126,19 @@ const options = ref({
             modifier: () => true,
         },
         {
-            title: 'Rate Customer',
+            title: appI18n.global.t('rate_customer'),
             icon: markRaw(Star),
             type: 'rate',
             modifier: () => canAccess('update_online_contacts'),
         },
         {
-            title: 'Set Note',
+            title: appI18n.global.t('set_note'),
             icon: markRaw(Notes),
             type: 'note',
             modifier: () => canAccess('update_online_contacts'),
         },
         {
-            title: 'Price Document',
+            title: appI18n.global.t('price_document'),
             icon: markRaw(Attachment),
             type: 'price_document',
             modifier: () => canAccess('update_online_contact_price_documents'),

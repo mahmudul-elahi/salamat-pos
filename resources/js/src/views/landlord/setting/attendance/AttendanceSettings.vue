@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { h, ref, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
 import usePermission from '@/composable/permission/usePermission.js';
@@ -13,7 +14,7 @@ const { t } = useI18n();
 const tabs = ref([
     {
         icon: markRaw(ControlSlider),
-        title: 'Definitions',
+        title: appI18n.global.t('definitions'),
         showHeader: true,
         key: 'definitions',
         component: h(AttendanceDefinitions),
@@ -21,7 +22,7 @@ const tabs = ref([
     },
     {
         icon: markRaw(MapPin),
-        title: 'Geolocation & IP',
+        title: appI18n.global.t('geolocation_ip'),
         showHeader: true,
         key: 'geolocation',
         component: h(AttendanceGeolocation),
@@ -29,7 +30,7 @@ const tabs = ref([
     },
     // {
     //     icon: markRaw(ShieldCheck),
-    //     title: 'Ip Restriction',
+    //     title: appI18n.global.t('ip_restriction'),
     //     showHeader: true,
     //     key: 'ip_restriction',
     //     component: h(AttendanceIpRestriction),
@@ -40,7 +41,7 @@ const tabs = ref([
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Attendance Settings" />
+        <app-breadcrumb :page-title="$t('attendance_settings')" />
         <app-tab id="attendance-setting-tab" aria-label="vertical" :tabs="tabs" />
     </div>
 </template>

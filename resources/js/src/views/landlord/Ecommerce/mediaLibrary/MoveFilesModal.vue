@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, onMounted, ref, watch } from "vue";
 import { Folder, NavArrowDown, NavArrowRight } from "@iconoir/vue";
 import { useToast } from "vue-toastification";
@@ -64,7 +65,7 @@ const openPath = async (path) => {
         folders.value = data;
         folderFilter.value = "";
     } catch (error) {
-        if (requestId === latestRequest) toast.error("Failed to load the folders.");
+        if (requestId === latestRequest) toast.error(appI18n.global.t('failed_to_load_the_folders'));
         console.error(error);
     } finally {
         if (requestId === latestRequest) isLoading.value = false;
@@ -92,13 +93,13 @@ onMounted(() => openPath([]));
 
 <template>
     <app-modal :modal-id="modalId" :title="`Move ${mediaIds.length} file${mediaIds.length === 1 ? '' : 's'}`"
-        save-button-label="Move here" :preloader="preloader" :save-disabled="!canMove" @submit="submit" @close="closeModal">
+        :save-button-label="$t('move_here')" :preloader="preloader" :save-disabled="!canMove" @submit="submit" @close="closeModal">
         <template v-slot:body>
             <div class="move-files">
                 <nav class="breadcrumb mb-3">
                     <button type="button" class="breadcrumb-item move-files-crumb" :disabled="!targetFolder"
                         @click="openPath([])">
-                        All folders
+                        {{ $t('all_folders') }}
                     </button>
                     <button v-for="(folder, index) in folderPath" :key="folder.id" type="button"
                         class="breadcrumb-item move-files-crumb" :disabled="index === folderPath.length - 1"
@@ -108,7 +109,7 @@ onMounted(() => openPath([]));
                 </nav>
 
                 <input v-if="folders.length > 8" v-model="folderFilter" type="text" class="form-control mb-2"
-                    placeholder="Find a folder" aria-label="Find a folder" autocomplete="off" />
+                    :placeholder="$t('find_a_folder')" :aria-label="$t('find_a_folder')" autocomplete="off" />
 
                 <div class="move-files-box">
                     <ul ref="folderList" class="move-files-list" :class="{ 'is-loading': isLoading }"
@@ -121,23 +122,23 @@ onMounted(() => openPath([]));
                             </button>
                         </li>
                         <li v-if="!visibleFolders.length" class="move-files-empty">
-                            <template v-if="isLoading">Loading...</template>
-                            <template v-else-if="folderFilter.trim()">No folders found.</template>
-                            <template v-else>No more folders inside this one.</template>
+                            <template v-if="isLoading">{{ $t('loading') }}...</template>
+                            <template v-else-if="folderFilter.trim()">{{ $t('no_folders_found') }}</template>
+                            <template v-else>{{ $t('no_more_folders_inside_this_one') }}</template>
                         </li>
                     </ul>
-                    <button v-if="hasMoreBelow" type="button" class="move-files-more" aria-label="Show more folders"
-                        title="Show more folders" @click="scrollDown">
+                    <button v-if="hasMoreBelow" type="button" class="move-files-more" :aria-label="$t('show_more_folders')"
+                        :title="$t('show_more_folders')" @click="scrollDown">
                         <NavArrowDown />
                     </button>
                 </div>
 
                 <p class="move-files-target mb-0">
-                    <template v-if="isCurrentFolder">The files are already in this folder.</template>
+                    <template v-if="isCurrentFolder">{{ $t('the_files_are_already_in_this_folder') }}</template>
                     <template v-else-if="targetFolder">
-                        Move to <strong>{{ folderPath.map(folderLabel).join(" / ") }}</strong>
+                        {{ $t('move_to') }} <strong>{{ folderPath.map(folderLabel).join(" / ") }}</strong>
                     </template>
-                    <template v-else>Open the folder you want to move to.</template>
+                    <template v-else>{{ $t('open_the_folder_you_want_to_move_to') }}</template>
                 </p>
             </div>
         </template>

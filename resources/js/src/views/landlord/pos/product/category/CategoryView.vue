@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {ref, onMounted} from "vue";
 import draggable from "vuedraggable";
 import usePermission from "@/composable/permission/usePermission.js";
@@ -93,12 +94,12 @@ const updateOrder = async () => {
         const response = await Axios.post(UPDATE_CATEGORIES_ORDER, {categories: updatedCategories});
 
         if (response.data.success) {
-            toast.success("Categories order updated successfully!");
+            toast.success(appI18n.global.t('categories_order_updated_successfully'));
         } else {
-            toast.error("Failed to update categories order.");
+            toast.error(appI18n.global.t('failed_to_update_categories_order'));
         }
     } catch (error) {
-        toast.error("Error updating categories order.");
+        toast.error(appI18n.global.t('error_updating_categories_order'));
     }
 };
 
@@ -108,7 +109,7 @@ const deleteCategory = async () => {
         const response = await Axios.delete(deleteUrl.value);
 
         if (response.data.success) {
-            toast.success("Category deleted successfully!");
+            toast.success(appI18n.global.t('category_deleted_successfully'));
 
             isDeleteModal.value = false;
 
@@ -120,11 +121,11 @@ const deleteCategory = async () => {
             // 3. Re-fetch data
             await fetchCategories();
         } else {
-            toast.error("Failed to delete category.");
+            toast.error(appI18n.global.t('failed_to_delete_category'));
         }
     } catch (error) {
         console.error(error);
-        toast.error("Error deleting category.");
+        toast.error(appI18n.global.t('error_deleting_category'));
     }
 };
 

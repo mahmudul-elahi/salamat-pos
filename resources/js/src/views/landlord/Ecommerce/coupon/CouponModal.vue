@@ -225,12 +225,12 @@ onMounted(async () => {
                     <app-input
                         type="advance-multi-select"
                         id="pre_owned"
-                        label="Pre-Owned Product"
+                        :label="$t('pre_owned_product')"
                         list-value-field="name"
                         v-model="formData.pre_owned_id"
                         :loading-length="10"
                         :fetch-url="SELECTED_PRE_OWNED"
-                        choose-label="Choose pre-owned products" :errors="$errors(errors, 'pre_owned_id')" />
+                        :choose-label="$t('choose_pre_owned_products')" :errors="$errors(errors, 'pre_owned_id')" />
                 </div>
             </template>
             <template v-if="formData.type === 'all' || formData.type === 'brand' || formData.type === 'category' || formData.type === 'product' || formData.type === 'customer' || formData.type === 'pre_owned'">
@@ -294,13 +294,13 @@ onMounted(async () => {
                     <div class="col-xl-6">
                         <app-input type="select"
                             id="is_public"
-                            label="Visibility"
+                            :label="$t('visibility')"
                             label-required
                             list-value-field="name"
                             list-key-field="id"
                             :selected-disable="false"
                             :options="[{ id: true, name: 'Public' }, { id: false, name: 'Private' }]"
-                            choose-label="Choose visibility"
+                            :choose-label="$t('choose_visibility')"
                             v-model="formData.is_public"
                             :errors="$errors(errors, 'is_public')" />
                     </div>

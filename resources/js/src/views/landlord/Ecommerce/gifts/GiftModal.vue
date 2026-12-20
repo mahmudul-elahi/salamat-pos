@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, watch } from 'vue'
 import { GIFTS } from '@/services/endpoints/Ecommerce.js'
 import { SELECTED_PRODUCT, SELECTED_PRODUCT_VARIANTS, SELECTED_PRE_OWNED } from '@/services/endpoints/landlord.js'
@@ -142,7 +143,7 @@ const loadEditData = async () => {
 
         selectedGiftProductIds.value = productIds
     } catch {
-        toast.error('Failed to load gift data.')
+        toast.error(appI18n.global.t('failed_to_load_gift_data'))
     } finally {
         blockWatcher = false
         pageLoader.value = false
@@ -167,7 +168,7 @@ const submit = async () => {
 
     const selectedRows = giftRows.value.filter(r => isRowSelected(r))
     if (!selectedRows.length) {
-        toast.error('Please select at least one gift item.')
+        toast.error(appI18n.global.t('please_select_at_least_one_gift_item'))
         return
     }
 
@@ -189,13 +190,13 @@ const submit = async () => {
         } else {
             await Axios.post(GIFTS, payload)
         }
-        toast.success('Gift saved successfully.')
+        toast.success(appI18n.global.t('gift_saved_successfully'))
         emitter.emit('reload-' + props.tableId)
         closeModal()
     } catch ({ response }) {
         if (response?.status === 422) {
             errors.value = response.data.errors ?? {}
-            toast.error('Please fix the errors below.')
+            toast.error(appI18n.global.t('please_fix_the_errors_below'))
         } else {
             toast.error(response?.data?.message ?? 'Something went wrong.')
         }
@@ -227,7 +228,7 @@ const closeModal = () => {
                     <app-input
                         id="gift_type"
                         type="select"
-                        label="Gift For"
+                        :label="$t('gift_for')"
                         :disabled="!!selectedUrl"
                         :options="[{ id: 'regular', name: 'Regular Product' }, { id: 'pre_owned', name: 'Pre-Owned Product' }]"
                         list-value-field="name"
@@ -254,12 +255,12 @@ const closeModal = () => {
                     <app-input
                         type="advance-search-select"
                         id="pre_owned_id"
-                        label="Pre-Owned Product"
+                        :label="$t('pre_owned_product')"
                         list-value-field="name"
                         v-model="formData.pre_owned_id"
                         :loading-length="10"
                         :fetch-url="SELECTED_PRE_OWNED"
-                        choose-label="Choose a pre-owned product"
+                        :choose-label="$t('choose_a_pre_owned_product')"
                         :errors="ValidationErrors(errors, 'pre_owned_id')" />
                 </div>
 
@@ -337,11 +338,11 @@ const closeModal = () => {
                     </div>
                     <div v-else class="text-center py-3 text-muted">
                         <span class="spinner-border spinner-border-sm me-2" />
-                        Loading variants...
+                        {{ $t('loading_variants') }}
                     </div>
                 </template>
                 <div v-else class="alert alert-light text-muted text-center mt-2">
-                    Select gift products above to configure variants and quantities.
+                    {{ $t('select_gift_products_above_to_configure_variants_and_quantit') }}
                 </div>
 
             </template>

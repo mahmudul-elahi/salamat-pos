@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {computed, ref, watch, onMounted} from 'vue';
 import {
     PURCHASE_RETURN_SEARCH_PRODUCTS, SELECTED_SHOPS, PURCHASE_RETURNS
@@ -84,7 +85,7 @@ const addProduct = (product) => {
     );
 
     if (formData.value?.contact && formData.value?.contact.id !== supplierInfo.value?.id) {
-        toast.error("Different supplier detected. Please clear the current supplier first")
+        toast.error(appI18n.global.t('different_supplier_detected_please_clear_the_current_supplie'))
         return
     }
 
@@ -96,7 +97,7 @@ const addProduct = (product) => {
             note: '',
         });
     } else {
-        toast.error("Product already added")
+        toast.error(appI18n.global.t('product_already_added'))
     }
 
     searchQuery.value = "";
@@ -232,7 +233,7 @@ const preloader = ref(false);
 const pageLoader = ref(false);
 const submit = async () => {
     if (!productList.value.length) {
-        toast.error("Please add at least one product");
+        toast.error(appI18n.global.t('please_add_at_least_one_product'));
         return;
     }
 
@@ -266,7 +267,7 @@ const submit = async () => {
         await Axios.post(`${PURCHASE_RETURNS}/${props.id}`, data, {
             headers: {'Content-Type': 'multipart/form-data'}
         });
-        toast.success('Purchase Return updated successfully');
+        toast.success(appI18n.global.t('purchase_return_updated_successfully'));
         await router.push({name: 'purchaseReturn'});
     } catch (error) {
 
@@ -323,7 +324,7 @@ const fetchPurchaseReturnData = async () => {
             status: item.status || '',
         }));
     } catch (err) {
-        toast.error("Failed to load purchase data");
+        toast.error(appI18n.global.t('failed_to_load_purchase_data'));
     } finally {
         pageLoader.value = false;
     }
@@ -414,7 +415,7 @@ onMounted(() => {
                                     </li>
                                 </ul>
                                 <div v-else>
-                                    <p class="para">No product found</p>
+                                    <p class="para">{{ $t('no_product_found') }}</p>
                                 </div>
                             </div>
 
@@ -442,7 +443,7 @@ onMounted(() => {
                                     <td>
 
                                         {{ product.name }} <span v-if="product.status === 'sale'"
-                                                                 class="badge-square-light bg-danger">Sold</span>
+                                                                 class="badge-square-light bg-danger">{{ $t('sold') }}</span>
                                         <div v-if="product.attribute_values" class="badge-square-light bg-success">
                                             {{ product.attribute_values }}
                                         </div>
@@ -489,7 +490,7 @@ onMounted(() => {
                                     </td>
                                 </tr>
                                 <tr v-else>
-                                    <td colspan="7" class="text-center">No products added</td>
+                                    <td colspan="7" class="text-center">{{ $t('no_products_added') }}</td>
                                 </tr>
 
                                 </tbody>
@@ -536,7 +537,7 @@ onMounted(() => {
                                     v-model="formData.order_tax"
                                     :disabled="!productList.length"
                                     :label="$t('order_tax')"
-                                    :placeholder="$t('0.00')"
+                                    placeholder="0.00"
                                     min="0"
                                     max="100"
                                     @keydown="blockInvalidKeys"

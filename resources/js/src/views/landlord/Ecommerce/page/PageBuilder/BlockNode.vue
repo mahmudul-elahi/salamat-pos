@@ -79,7 +79,7 @@ const rootStyle = (node) => {
             <span class="drag-handle block-node__handle"><Menu width="14" height="14" /></span>
             <span class="block-node__label">{{ meta(node.type).label }}</span>
             <span v-if="node.type === 'tab'" class="block-node__tab-name">{{ node.props.label || 'Untitled tab' }}</span>
-            <span v-if="!node.is_active" class="badge-square-light bg-secondary ms-2">Hidden</span>
+            <span v-if="!node.is_active" class="badge-square-light bg-secondary ms-2">{{ $t('hidden') }}</span>
             <button type="button" class="btn btn-sm btn-icon block-node__delete" @click.stop="emit('delete', node)">
                 <Trash width="14" height="14" />
             </button>
@@ -94,7 +94,7 @@ const rootStyle = (node) => {
                                    @delete="(n) => node.children.splice(node.children.indexOf(n), 1)" />
                     </template>
                 </draggable>
-                <p v-if="!node.children.length" class="block-node__empty-hint">Empty - add a block below</p>
+                <p v-if="!node.children.length" class="block-node__empty-hint">{{ $t('empty_add_a_block_below') }}</p>
 
                 <div class="block-node__add-row">
                     <button v-for="type in CHILD_BLOCK_TYPES" :key="type" type="button"
@@ -114,11 +114,11 @@ const rootStyle = (node) => {
                         </template>
                     </draggable>
                 </div>
-                <p v-if="!node.children.length" class="block-node__empty-hint">No columns yet - add one below</p>
+                <p v-if="!node.children.length" class="block-node__empty-hint">{{ $t('no_columns_yet_add_one_below') }}</p>
 
                 <div class="block-node__add-row">
                     <button type="button" class="btn btn-sm btn-outline-secondary" @click.stop="addChild('column')">
-                        <Plus width="12" height="12" /> Column
+                        <Plus width="12" height="12" /> {{ $t('column') }}
                     </button>
                 </div>
             </template>
@@ -134,11 +134,11 @@ const rootStyle = (node) => {
                         </template>
                     </draggable>
                 </div>
-                <p v-if="!node.children.length" class="block-node__empty-hint">No cards yet - add one below</p>
+                <p v-if="!node.children.length" class="block-node__empty-hint">{{ $t('no_cards_yet_add_one_below') }}</p>
 
                 <div class="block-node__add-row">
                     <button type="button" class="btn btn-sm btn-outline-secondary" @click.stop="addChild('card')">
-                        <Plus width="12" height="12" /> Card
+                        <Plus width="12" height="12" /> {{ $t('card') }}
                     </button>
                 </div>
             </template>
@@ -146,7 +146,7 @@ const rootStyle = (node) => {
             <template v-else-if="node.type === 'profile_card'">
                 <div class="block-node__profile-card"
                      :style="node.props.image_url ? { backgroundImage: `url(${node.props.image_url})` } : {}">
-                    <div v-if="!node.props.image_url" class="block-node__image-placeholder">No image selected</div>
+                    <div v-if="!node.props.image_url" class="block-node__image-placeholder">{{ $t('no_image_selected') }}</div>
                     <div class="block-node__profile-card-caption">
                         <div class="block-node__profile-card-name">{{ node.props.name || 'Full Name' }}</div>
                         <div class="block-node__profile-card-title">{{ node.props.title || 'Job Title' }}</div>
@@ -163,11 +163,11 @@ const rootStyle = (node) => {
                                    @delete="(n) => node.children.splice(node.children.indexOf(n), 1)" />
                     </template>
                 </draggable>
-                <p v-if="!node.children.length" class="block-node__empty-hint">No tabs yet - add one below</p>
+                <p v-if="!node.children.length" class="block-node__empty-hint">{{ $t('no_tabs_yet_add_one_below') }}</p>
 
                 <div class="block-node__add-row">
                     <button type="button" class="btn btn-sm btn-outline-secondary" @click.stop="addChild('tab')">
-                        <Plus width="12" height="12" /> Tab
+                        <Plus width="12" height="12" /> {{ $t('tab') }}
                     </button>
                 </div>
             </template>
@@ -181,11 +181,11 @@ const rootStyle = (node) => {
                                    @delete="(n) => node.children.splice(node.children.indexOf(n), 1)" />
                     </template>
                 </draggable>
-                <p v-if="!node.children.length" class="block-node__empty-hint">No timeline items yet - add one below</p>
+                <p v-if="!node.children.length" class="block-node__empty-hint">{{ $t('no_timeline_items_yet_add_one_below') }}</p>
 
                 <div class="block-node__add-row">
                     <button type="button" class="btn btn-sm btn-outline-secondary" @click.stop="addChild('timeline_item')">
-                        <Plus width="12" height="12" /> Timeline Item
+                        <Plus width="12" height="12" /> {{ $t('timeline_item') }}
                     </button>
                 </div>
             </template>
@@ -228,7 +228,7 @@ const rootStyle = (node) => {
 
             <template v-else-if="node.type === 'image'">
                 <img v-if="node.props.url" :src="node.props.url" :alt="node.props.alt || ''" class="block-node__image" />
-                <div v-else class="block-node__image-placeholder">No image selected</div>
+                <div v-else class="block-node__image-placeholder">{{ $t('no_image_selected') }}</div>
             </template>
 
             <template v-else-if="node.type === 'button'">

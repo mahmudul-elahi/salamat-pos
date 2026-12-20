@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, ref, watch, onMounted } from 'vue';
 import {
     SELECTED_CUSTOMERS, SELECTED_SHOPS, SALES, SALE_SEARCH_PRODUCTS, SELECTED_PAYMENT_METHODS
@@ -239,7 +240,7 @@ const fetchOrderData = async () => {
 
     } catch (err) {
         console.error(err);
-        toast.error("Failed to load order data");
+        toast.error(appI18n.global.t('failed_to_load_order_data'));
     } finally {
         pageLoader.value = false;
     }
@@ -248,7 +249,7 @@ const fetchOrderData = async () => {
 
 const submit = async () => {
     if (!productList.value.length) {
-        toast.error("Please add at least one product");
+        toast.error(appI18n.global.t('please_add_at_least_one_product'));
         return;
     }
     const invalidPayment = payments.value.find(
@@ -256,7 +257,7 @@ const submit = async () => {
     );
 
     if (invalidPayment) {
-        toast.error("Please select a payment method for each entered amount");
+        toast.error(appI18n.global.t('please_select_a_payment_method_for_each_entered_amount'));
         preloader.value = false;
         return;
     }
@@ -316,7 +317,7 @@ const submit = async () => {
         await Axios.post(`${ORDERS}/${props.id}`, data, {
             headers: { 'Content-Type': 'multipart/form-data' }
         });
-        toast.success('Order discount updated successfully');
+        toast.success(appI18n.global.t('order_discount_updated_successfully'));
         await router.push({ name: 'orders' });
     } catch (error) {
         if (error.response?.status === 422) errors.value = error.response.data.errors;
@@ -459,7 +460,7 @@ const isCustomerCloseModal = () => {
                                     <tr v-if="productList.length" v-for="(product, index) in productList" :key="product.id" :class="{ 'table-disabled-row': product.status === 'sale' }">
                                         <td>{{ index + 1 }}</td>
                                         <td>
-                                            {{ product.name }} <span v-if="product.status === 'sale'" class="badge-square-light bg-danger">Sold</span>
+                                            {{ product.name }} <span v-if="product.status === 'sale'" class="badge-square-light bg-danger">{{ $t('sold') }}</span>
                                             <div v-if="product.attribute_values" class="badge-square-light bg-success">
                                                 {{ product.attribute_values }}
                                             </div>
@@ -475,7 +476,7 @@ const isCustomerCloseModal = () => {
                                                 class="w-70"
                                                 :id="`mrp_${index}`"
                                                 v-model="product.price"
-                                                placeholder="MRP"
+                                                :placeholder="$t('mrp')"
                                                 @keydown="blockInvalidKeys"
                                                 @paste="blockNegativePaste"
                                                 min="1"
@@ -518,7 +519,7 @@ const isCustomerCloseModal = () => {
                                                 class="w-70"
                                                 :id="`discount_${index}`"
                                                 v-model="product.discount_value"
-                                                placeholder="Amount"
+                                                :placeholder="$t('amount')"
                                                 @keydown="blockInvalidKeys"
                                                 @paste="blockNegativePaste"
                                                 @input="validateDiscountAmount(product)"
@@ -541,7 +542,7 @@ const isCustomerCloseModal = () => {
                                         </td>
                                     </tr>
                                     <tr v-else>
-                                        <td colspan="10" class="text-center">No products added</td>
+                                        <td colspan="10" class="text-center">{{ $t('no_products_added') }}</td>
                                     </tr>
 
                                 </tbody>

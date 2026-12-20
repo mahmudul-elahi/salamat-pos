@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, ref, watch, onMounted } from 'vue';
 import {
     SELECTED_SHOPS,
@@ -76,7 +77,7 @@ const addProduct = (product) => {
     );
 
     if (formData.value?.contact && formData.value?.contact.id !== customerInfo.value?.id) {
-        toast.error("Different customer detected. Please clear the current customer first")
+        toast.error(appI18n.global.t('different_customer_detected_please_clear_the_current_custome'))
         return
     }
 
@@ -91,7 +92,7 @@ const addProduct = (product) => {
             total: calculateProductTotal(product),
         });
     } else {
-        toast.error("Product already added")
+        toast.error(appI18n.global.t('product_already_added'))
     }
 
     searchQuery.value = "";
@@ -231,7 +232,7 @@ const errors = ref({});
 const preloader = ref(false);
 const submit = async () => {
     if (!productList.value.length) {
-        toast.error("Please add at least one product");
+        toast.error(appI18n.global.t('please_add_at_least_one_product'));
         return;
     }
     preloader.value = true;
@@ -270,7 +271,7 @@ const submit = async () => {
         await Axios.post(`${SALES_RETURNS}/${props.id}`, data, {
             headers: { 'Content-Type': 'multipart/form-data' }
         });
-        toast.success('Sale Return updated successfully');
+        toast.success(appI18n.global.t('sale_return_updated_successfully'));
         await router.push({ name: 'salesReturn' });
     } catch (error) {
         if (error.response?.status === 422) errors.value = error.response.data.errors;
@@ -320,7 +321,7 @@ const fetchSaleReturnData = async () => {
         }));
     } catch (err) {
 
-        toast.error("Failed to load sale return data");
+        toast.error(appI18n.global.t('failed_to_load_sale_return_data'));
     } finally {
         pageLoader.value = false;
     }
@@ -379,7 +380,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                     </li>
                                 </ul>
                                 <div v-else>
-                                    <p class="para">No product found</p>
+                                    <p class="para">{{ $t('no_product_found') }}</p>
                                 </div>
                             </div>
 
@@ -452,7 +453,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
 
 
                                             <app-input type="number" class="w-70" :id="`discount_${index}`"
-                                                v-model="product.discount_amount" placeholder="Amount"
+                                                v-model="product.discount_amount" :placeholder="$t('amount')"
                                                 @keydown="blockInvalidKeys" @paste="blockNegativePaste"
                                                 @input="validateDiscountAmount(product)"
                                                 :readonly="!product.discount_type" min="1"
@@ -473,7 +474,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                         </td>
                                     </tr>
                                     <tr v-else>
-                                        <td colspan="7" class="text-center">No products added</td>
+                                        <td colspan="7" class="text-center">{{ $t('no_products_added') }}</td>
                                     </tr>
 
                                 </tbody>

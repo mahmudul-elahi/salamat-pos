@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { markRaw, ref } from "vue";
 import { Eye, Trash } from "@iconoir/vue";
 import { CASH_TRANSFERS } from "@/services/endpoints/landlord.js";
@@ -18,7 +20,7 @@ const statusBadge = (status) => {
         cancelled: { color: '#e03131', bg: '#fff0f0' },
     };
     const s = map[status] ?? map.draft;
-    return `<span style="padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;background:${s.bg};color:${s.color};">${status.charAt(0).toUpperCase() + status.slice(1)}</span>`;
+    return `<span style="padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;background:${s.bg};color:${s.color};">${tv(status.charAt(0).toUpperCase() + status.slice(1))}</span>`;
 };
 
 const options = ref({
@@ -35,46 +37,46 @@ const options = ref({
     showFilter: false,
     columns: [
         {
-            title: 'Ref #',
+            title: appI18n.global.t('ref'),
             type: 'text',
             key: 'reference_no',
         },
         {
-            title: 'From Shop',
+            title: appI18n.global.t('from_shop'),
             type: 'object',
             key: 'from_tenant',
             modifier: (t) => t?.name ?? '-',
         },
         {
-            title: 'To Shop',
+            title: appI18n.global.t('to_shop'),
             type: 'object',
             key: 'to_tenant',
             modifier: (t) => t?.name ?? '-',
         },
         {
-            title: 'Amount',
+            title: appI18n.global.t('amount'),
             type: 'object',
             key: 'amount',
             modifier: (v) => numberWithCurrencySymbol(v),
         },
         {
-            title: 'Date',
+            title: appI18n.global.t('date'),
             type: 'text',
             key: 'transfer_date',
         },
         {
-            title: 'Created At',
+            title: appI18n.global.t('created_at'),
             type: 'text',
             key: 'created_at',
         },
         {
-            title: 'Status',
+            title: appI18n.global.t('status'),
             type: 'custom-html',
             key: 'status',
             modifier: statusBadge,
         },
         {
-            title: 'Action',
+            title: appI18n.global.t('action'),
             type: 'action',
             align: 'right',
             permission: canAccess("view_cash_transfers") || canAccess("delete_cash_transfers"),
@@ -82,13 +84,13 @@ const options = ref({
     ],
     actions: [
         {
-            title: 'View',
+            title: appI18n.global.t('view'),
             type: 'view',
             icon: markRaw(Eye),
             modifier: () => canAccess('view_cash_transfers'),
         },
         {
-            title: 'Delete',
+            title: appI18n.global.t('delete'),
             type: 'delete',
             icon: markRaw(Trash),
             modifier: (row) => row.status === 'draft' && canAccess('delete_cash_transfers'),
@@ -110,9 +112,9 @@ const actionTiger = (row, action) => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Cash Transfer" />
+        <app-breadcrumb :page-title="$t('cash_transfer')" />
 
-        <app-datatable :id="tableId" :options="options" add-button-text="New Transfer"
+        <app-datatable :id="tableId" :options="options" :add-button-text="$t('new_transfer')"
             :button-visible="canAccess('create_cash_transfers')"
             @buttonAction="router.push({ name: 'createCashTransfer' })" @action="actionTiger" />
 

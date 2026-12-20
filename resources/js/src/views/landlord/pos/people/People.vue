@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, h, markRaw, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { Edit, Trash, Eye, Star, Notes, Attachment, ClockRotateRight } from "@iconoir/vue";
@@ -267,7 +268,7 @@ const options = ref({
                 || (rowKind(row) === 'supplier' && canAccess('update_suppliers')),
         },
         {
-            title: 'Rate',
+            title: appI18n.global.t('rate'),
             type: 'rate',
             icon: markRaw(Star),
             modifier: (row) => (rowKind(row) === 'offline' && canAccess('update_customer_ratings'))
@@ -275,7 +276,7 @@ const options = ref({
                 || (rowKind(row) === 'online' && canAccess('update_online_contacts')),
         },
         {
-            title: 'Set Note',
+            title: appI18n.global.t('set_note'),
             type: 'note',
             icon: markRaw(Notes),
             modifier: (row) => (rowKind(row) === 'offline' && canAccess('update_customer_notes'))
@@ -283,7 +284,7 @@ const options = ref({
                 || (rowKind(row) === 'online' && canAccess('update_online_contacts')),
         },
         {
-            title: 'Price Document',
+            title: appI18n.global.t('price_document'),
             type: 'price_document',
             icon: markRaw(Attachment),
             modifier: (row) => (rowKind(row) === 'offline' && canAccess('update_customer_price_documents'))

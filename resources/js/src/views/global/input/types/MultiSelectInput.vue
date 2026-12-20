@@ -89,7 +89,7 @@ const changed = () => {
                     <span class="search-icon">
                         <Search />                    
                     </span>
-                    <input v-model="searchValue" placeholder="Search" class="form-control">
+                    <input v-model="searchValue" :placeholder="$t('search')" class="form-control">
                 </div>
             </li>
             <li v-for="(option, index) in options" :key="index">

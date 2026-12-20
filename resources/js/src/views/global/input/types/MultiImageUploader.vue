@@ -142,7 +142,7 @@ const isVideoFile = (file) => {
                     </small>
                 </div>
                 <button class="clear-file p-0 px-1 border-0 position-absolute fs-4 fw-normal lh-1 rounded-circle"
-                    type="button" @click.stop.prevent="remove($event, index)" title="Remove file">
+                    type="button" @click.stop.prevent="remove($event, index)" :title="$t('remove_file')">
                     <span>&times;</span>
                 </button>
             </div>

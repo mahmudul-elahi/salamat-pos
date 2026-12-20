@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {ref, onMounted} from "vue"
 import {formDataAssigner, serverDateFormat} from "@/utils/helper.js";
 import {
@@ -86,7 +87,7 @@ const fetchIncome = async () => {
             images: incomeData.attachments || [],
         };
     } catch (error) {
-        toast.error('Failed to fetch income data.');
+        toast.error(appI18n.global.t('failed_to_fetch_income_data'));
         console.error('Fetch error:', error);
     } finally {
         pageLoader.value = false;

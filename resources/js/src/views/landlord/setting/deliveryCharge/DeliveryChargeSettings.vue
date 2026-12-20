@@ -45,7 +45,7 @@ onMounted(fetchSettings);
         <app-breadcrumb :page-title="$t('delivery_charge_settings')" />
 
         <div class="dc-area-link">
-            These are the default charges used when an area doesn't have its own shipping charge configured.
+            {{ $t('these_are_the_default_charges_used_when_an_area_doesn_t_have') }}
             <router-link to="/area-shipping-charges">Manage per-area shipping charges &rarr;</router-link>
         </div>
 
@@ -56,11 +56,11 @@ onMounted(fetchSettings);
             <div class="dc-row">
                 <div class="dc-row__label">
                     <p class="dc-row__title">
-                        Inside Dhaka City
-                        <span class="dc-unit">(BDT)</span>
+                        {{ $t('inside_dhaka_city') }}
+                        <span class="dc-unit">({{ $t('bdt') }})</span>
                         <span class="dc-required">*</span>
                     </p>
-                    <p class="dc-row__sub">Flat delivery fee charged for orders shipped inside Dhaka city.</p>
+                    <p class="dc-row__sub">{{ $t('flat_delivery_fee_charged_for_orders_shipped_inside_dhaka_ci') }}</p>
                 </div>
                 <div class="dc-row__body">
                     <app-input id="inside_dhaka_charge" type="number" v-model="formData.inside_dhaka_charge"
@@ -74,11 +74,11 @@ onMounted(fetchSettings);
             <div class="dc-row">
                 <div class="dc-row__label">
                     <p class="dc-row__title">
-                        Outside Dhaka City
-                        <span class="dc-unit">(BDT)</span>
+                        {{ $t('outside_dhaka_city') }}
+                        <span class="dc-unit">({{ $t('bdt') }})</span>
                         <span class="dc-required">*</span>
                     </p>
-                    <p class="dc-row__sub">Flat delivery fee charged for orders shipped outside Dhaka city.</p>
+                    <p class="dc-row__sub">{{ $t('flat_delivery_fee_charged_for_orders_shipped_outside_dhaka_c') }}</p>
                 </div>
                 <div class="dc-row__body">
                     <app-input id="outside_dhaka_charge" type="number" v-model="formData.outside_dhaka_charge"
@@ -92,7 +92,7 @@ onMounted(fetchSettings);
                     @click="submit">
                     <app-button-loader v-if="preloader" />
                     <CheckCircle v-else width="16" height="16" />
-                    Save
+                    {{ $t('save') }}
                 </button>
             </div>
         </div>

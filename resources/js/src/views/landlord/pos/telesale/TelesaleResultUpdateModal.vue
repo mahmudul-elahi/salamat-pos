@@ -17,7 +17,7 @@ const submit = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" :title="$t('update_result')" save-button-label="Save" :preloader="preloader"
+    <app-modal :modal-id="modalId" :title="$t('update_result')" :save-button-label="$t('save')" :preloader="preloader"
         @submit="submit" @close="closeModal">
         <template #body>
             <form @submit.prevent="submit">

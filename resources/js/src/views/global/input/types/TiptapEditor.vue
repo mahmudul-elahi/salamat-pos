@@ -132,7 +132,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="tiptap">
-        <div class="control-group" role="toolbar" aria-label="Editor toolbar">
+        <div class="control-group" role="toolbar" :aria-label="$t('editor_toolbar')">
             <div class="button-group">
                 <!-- Bold -->
                 <button
@@ -141,7 +141,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive('bold') }"
                     @mousedown.prevent
                     @click="editor.chain().focus().toggleBold().run()"
-                    title="Bold (Ctrl+B)"
+                    :title="$t('bold_ctrl_b')"
                     aria-pressed="editor.isActive('bold')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 4h7a4 4 0 0 1 0 8H6z" />
@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive('italic') }"
                     @mousedown.prevent
                     @click="editor.chain().focus().toggleItalic().run()"
-                    title="Italic (Ctrl+I)"
+                    :title="$t('italic_ctrl_i')"
                     aria-pressed="editor.isActive('italic')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="19" y1="4" x2="10" y2="4" />
@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
 
                 <!-- Font size -->
                 <select v-model="currentFontSize" @change="onFontSizeChange" class="font-size-dropdown">
-                    <option value="">Default</option>
+                    <option value="">{{ $t('default') }}</option>
                     <option value="12px">12px</option>
                     <option value="14px">14px</option>
                     <option value="16px">16px</option>
@@ -185,7 +185,7 @@ onBeforeUnmount(() => {
                     @change="editor.chain().focus().setMark('textStyle', { fontFamily: $event.target.value }).run()"
                     :value="editor.getAttributes('textStyle').fontFamily || ''"
                     class="font-size-dropdown">
-                    <option value="">Default Font</option>
+                    <option value="">{{ $t('default_font') }}</option>
                     <option value="Arial">Arial</option>
                     <option value="Courier New">Courier New</option>
                     <option value="Georgia">Georgia</option>
@@ -197,11 +197,11 @@ onBeforeUnmount(() => {
                     @change="editor.chain().focus().setMark('textStyle', { lineHeight: $event.target.value }).run()"
                     :value="editor.getAttributes('textStyle').lineHeight || ''"
                     class="font-size-dropdown">
-                    <option value="">Default Height</option>
-                    <option value="1">Single (1.0)</option>
+                    <option value="">{{ $t('default_height') }}</option>
+                    <option value="1">{{ $t('single_1_0') }}</option>
                     <option value="1.15">1.15</option>
                     <option value="1.5">1.5</option>
-                    <option value="2">Double (2.0)</option>
+                    <option value="2">{{ $t('double_2_0') }}</option>
                     <option value="2.5">2.5</option>
                 </select>
                 <div class="color-picker-container">
@@ -210,7 +210,7 @@ onBeforeUnmount(() => {
                         class="color-input toolbar-btn"
                         @input="editor.chain().focus().setMark('textStyle', { color: $event.target.value }).run()"
                         :value="editor.getAttributes('textStyle').color || '#000000'"
-                        title="Text Color" />
+                        :title="$t('text_color')" />
                 </div>
 
                 <!-- Strike -->
@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive('strike') }"
                     @mousedown.prevent
                     @click="editor.chain().focus().toggleStrike().run()"
-                    title="Strike (Ctrl+Shift+S)"
+                    :title="$t('strike_ctrl_shift_s')"
                     aria-pressed="editor.isActive('strike')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="4" y1="12" x2="20" y2="12" />
@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive('code') }"
                     @mousedown.prevent
                     @click="editor.chain().focus().toggleCode().run()"
-                    title="Code (Ctrl+E)"
+                    :title="$t('code_ctrl_e')"
                     aria-pressed="editor.isActive('code')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="16 18 22 12 16 6" />
@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive('highlight') }"
                     @mousedown.prevent
                     @click="editor.chain().focus().toggleHighlight().run()"
-                    title="Highlight"
+                    :title="$t('highlight')"
                     aria-pressed="editor.isActive('highlight')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2" y="11" width="20" height="6" rx="2" ry="2" />
@@ -266,7 +266,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive({ textAlign: 'left' }) }"
                     @mousedown.prevent
                     @click="editor.chain().focus().setTextAlign('left').run()"
-                    title="Align Left"
+                    :title="$t('align_left')"
                     aria-pressed="editor.isActive({ textAlign: 'left' })">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="3" y1="6" x2="21" y2="6" />
@@ -282,7 +282,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive({ textAlign: 'center' }) }"
                     @mousedown.prevent
                     @click="editor.chain().focus().setTextAlign('center').run()"
-                    title="Align Center"
+                    :title="$t('align_center')"
                     aria-pressed="editor.isActive({ textAlign: 'center' })">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="6" y1="6" x2="18" y2="6" />
@@ -298,7 +298,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive({ textAlign: 'right' }) }"
                     @mousedown.prevent
                     @click="editor.chain().focus().setTextAlign('right').run()"
-                    title="Align Right"
+                    :title="$t('align_right')"
                     aria-pressed="editor.isActive({ textAlign: 'right' })">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="3" y1="6" x2="21" y2="6" />
@@ -314,7 +314,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive({ textAlign: 'justify' }) }"
                     @mousedown.prevent
                     @click="editor.chain().focus().setTextAlign('justify').run()"
-                    title="Justify"
+                    :title="$t('justify')"
                     aria-pressed="editor.isActive({ textAlign: 'justify' })">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="3" y1="6" x2="21" y2="6" />
@@ -329,7 +329,7 @@ onBeforeUnmount(() => {
                     class="toolbar-btn"
                     @mousedown.prevent
                     @click="editor.chain().focus().unsetAllMarks().run()"
-                    title="Clear Marks">
+                    :title="$t('clear_marks')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18" />
                         <line x1="6" y1="6" x2="18" y2="18" />
@@ -342,7 +342,7 @@ onBeforeUnmount(() => {
                     class="toolbar-btn"
                     @mousedown.prevent
                     @click="editor.chain().focus().clearNodes().run()"
-                    title="Clear Nodes">
+                    :title="$t('clear_nodes')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="4" y="4" width="16" height="16" rx="2" />
                         <line x1="4" y1="4" x2="20" y2="20" />
@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
                     :class="{ active: editor.isActive('paragraph') }"
                     @mousedown.prevent
                     @click="editor.chain().focus().setParagraph().run()"
-                    title="Paragraph"
+                    :title="$t('paragraph')"
                     aria-pressed="editor.isActive('paragraph')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 12h14" />
@@ -380,7 +380,7 @@ onBeforeUnmount(() => {
                 </template>
 
                 <!-- Bullet list -->
-                <button type="button" class="toolbar-btn" :class="{ active: editor.isActive('bulletList') }" @mousedown.prevent @click="editor.chain().focus().toggleBulletList().run()" title="Bullet List" aria-pressed="editor.isActive('bulletList')">
+                <button type="button" class="toolbar-btn" :class="{ active: editor.isActive('bulletList') }" @mousedown.prevent @click="editor.chain().focus().toggleBulletList().run()" :title="$t('bullet_list')" aria-pressed="editor.isActive('bulletList')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="5" cy="12" r="2" />
                         <line x1="10" y1="12" x2="21" y2="12" />
@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <!-- Ordered list -->
-                <button type="button" class="toolbar-btn" :class="{ active: editor.isActive('orderedList') }" @mousedown.prevent @click="editor.chain().focus().toggleOrderedList().run()" title="Ordered List" aria-pressed="editor.isActive('orderedList')">
+                <button type="button" class="toolbar-btn" :class="{ active: editor.isActive('orderedList') }" @mousedown.prevent @click="editor.chain().focus().toggleOrderedList().run()" :title="$t('ordered_list')" aria-pressed="editor.isActive('orderedList')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <text x="4" y="7" font-size="7" font-weight="bold">1.</text>
                         <line x1="10" y1="6" x2="21" y2="6" />
@@ -404,7 +404,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <!-- Table insert -->
-                <button type="button" class="toolbar-btn" @mousedown.prevent @click="editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()" title="Insert Table">
+                <button type="button" class="toolbar-btn" @mousedown.prevent @click="editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()" :title="$t('insert_table')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                         <line x1="3" y1="9" x2="21" y2="9" />
@@ -415,14 +415,14 @@ onBeforeUnmount(() => {
                 </button>
 
                 <!-- Delete Table -->
-                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().deleteTable().run()" title="Delete Table">
+                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().deleteTable().run()" :title="$t('delete_table')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                         <line x1="3" y1="3" x2="21" y2="21" />
                     </svg>
                 </button>
                 <!-- Add Row Before -->
-                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().addRowBefore().run()" title="Add Row Before" aria-pressed="false">
+                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().addRowBefore().run()" :title="$t('add_row_before')" aria-pressed="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 3v6" />
                         <path d="M8 9h8" />
@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <!-- Add Row After -->
-                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().addRowAfter().run()" title="Add Row After" aria-pressed="false">
+                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().addRowAfter().run()" :title="$t('add_row_after')" aria-pressed="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 21v-6" />
                         <path d="M8 15h8" />
@@ -440,7 +440,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <!-- Delete Row -->
-                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().deleteRow().run()" title="Delete Row" aria-pressed="false">
+                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().deleteRow().run()" :title="$t('delete_row')" aria-pressed="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="7" width="18" height="10" rx="2" ry="2" />
                         <line x1="3" y1="12" x2="21" y2="12" />
@@ -448,7 +448,7 @@ onBeforeUnmount(() => {
                     </svg>
                 </button>
                 <!-- Add Column Before -->
-                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().addColumnBefore().run()" title="Add Column Before" aria-pressed="false">
+                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().addColumnBefore().run()" :title="$t('add_column_before')" aria-pressed="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 12h6" />
                         <path d="M9 8v8" />
@@ -456,7 +456,7 @@ onBeforeUnmount(() => {
                     </svg>
                 </button>
                 <!-- Add Column After -->
-                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().addColumnAfter().run()" title="Add Column After" aria-pressed="false">
+                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().addColumnAfter().run()" :title="$t('add_column_after')" aria-pressed="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 12h-6" />
                         <path d="M15 8v8" />
@@ -465,7 +465,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <!-- Delete Column -->
-                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().deleteColumn().run()" title="Delete Column" aria-pressed="false">
+                <button type="button" class="toolbar-btn" :disabled="!editor.isActive('table')" @mousedown.prevent @click="editor.chain().focus().deleteColumn().run()" :title="$t('delete_column')" aria-pressed="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="7" y="3" width="10" height="18" rx="2" ry="2" />
                         <line x1="12" y1="3" x2="12" y2="21" />
@@ -475,7 +475,7 @@ onBeforeUnmount(() => {
 
 
                 <!-- Undo -->
-                <button type="button" class="toolbar-btn" @mousedown.prevent @click="editor.chain().focus().undo().run()" title="Undo (Ctrl+Z)">
+                <button type="button" class="toolbar-btn" @mousedown.prevent @click="editor.chain().focus().undo().run()" :title="$t('undo_ctrl_z')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
                         <path d="M3 7v6h6" />
                         <path d="M3 13a9 9 0 1 0 9-9" />
@@ -483,7 +483,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <!-- Redo -->
-                <button type="button" class="toolbar-btn" @mousedown.prevent @click="editor.chain().focus().redo().run()" title="Redo (Ctrl+Y)">
+                <button type="button" class="toolbar-btn" @mousedown.prevent @click="editor.chain().focus().redo().run()" :title="$t('redo_ctrl_y')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
                         <path d="M21 7v6h-6" />
                         <path d="M21 13a9 9 0 1 1-9-9" />

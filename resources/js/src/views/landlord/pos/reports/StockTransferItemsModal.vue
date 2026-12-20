@@ -57,15 +57,15 @@ onMounted(fetchItems);
             <div v-else class="items-modal">
                 <div class="summary-strip">
                     <div class="summary-cell">
-                        <span class="summary-label">Reference No</span>
+                        <span class="summary-label">{{ $t('reference_no') }}</span>
                         <span class="summary-value">{{ summary.referenceNo || '-' }}</span>
                     </div>
                     <div class="summary-cell">
-                        <span class="summary-label">From Warehouse</span>
+                        <span class="summary-label">{{ $t('from_warehouse') }}</span>
                         <span class="summary-value">{{ summary.fromWarehouse || '-' }}</span>
                     </div>
                     <div class="summary-cell">
-                        <span class="summary-label">To Warehouse</span>
+                        <span class="summary-label">{{ $t('to_warehouse') }}</span>
                         <span class="summary-value">{{ summary.toWarehouse || '-' }}</span>
                     </div>
                     <div class="summary-cell">
@@ -77,11 +77,11 @@ onMounted(fetchItems);
                         <span class="badge-square-light text-capitalize" :class="statusBadgeClass">{{ summary.status }}</span>
                     </div>
                     <div class="summary-cell">
-                        <span class="summary-label">Sent By</span>
+                        <span class="summary-label">{{ $t('sent_by') }}</span>
                         <span class="summary-value">{{ summary.createdBy || '-' }}</span>
                     </div>
                     <div class="summary-cell text-end">
-                        <span class="summary-label">Received By</span>
+                        <span class="summary-label">{{ $t('received_by') }}</span>
                         <span class="summary-value fw-bold">{{ summary.receivedBy || 'Not received yet' }}</span>
                     </div>
                 </div>
@@ -91,8 +91,8 @@ onMounted(fetchItems);
                         <thead>
                             <tr>
                                 <th>{{ t('name') }}</th>
-                                <th>SKU</th>
-                                <th>Variant</th>
+                                <th>{{ $t('sku') }}</th>
+                                <th>{{ $t('variant') }}</th>
                                 <th>{{ t('serial_number') }}</th>
                             </tr>
                         </thead>

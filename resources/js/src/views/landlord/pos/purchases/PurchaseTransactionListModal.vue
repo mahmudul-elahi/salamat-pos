@@ -1,5 +1,5 @@
 <template>
-    <app-modal :modal-id="modalId" modal-size="extra-large" title="Transaction History" :preloader="preloader"
+    <app-modal :modal-id="modalId" modal-size="extra-large" :title="$t('transaction_history')" :preloader="preloader"
         @submit="submit" @close="closeModal" :show-footer="false">
 
         <template v-slot:body>
@@ -9,12 +9,12 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Invoice Number</th>
-                            <th>Date</th>
-                            <th>Amount</th>
-                            <th>Method</th>
-                            <th>Note</th>
-                            <th>Action</th>
+                            <th>{{ $t('invoice_number') }}</th>
+                            <th>{{ $t('date') }}</th>
+                            <th>{{ $t('amount') }}</th>
+                            <th>{{ $t('method') }}</th>
+                            <th>{{ $t('note') }}</th>
+                            <th>{{ $t('action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -29,12 +29,12 @@
                             <td>
                                 <button class="btn btn-sm btn-primary"
                                     @click="() => window.open(txn.invoice_url, '_blank')">
-                                    Delete
+                                    {{ $t('delete') }}
                                 </button>
                             </td>
                         </tr>
                         <tr v-if="!transactions.length">
-                            <td colspan="7" class="text-center py-2">No transactions found.</td>
+                            <td colspan="7" class="text-center py-2">{{ $t('no_transactions_found') }}</td>
                         </tr>
                     </tbody>
                 </table>

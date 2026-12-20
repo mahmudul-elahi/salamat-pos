@@ -87,11 +87,11 @@ onMounted(fetchSettings);
             <!-- Leave Year Start Month -->
             <div class="ls-section">
                 <div class="ls-section-label">
-                    <p class="ls-section-title">Leave Year</p>
-                    <p class="ls-section-sub">Define when the leave year begins for this organisation</p>
+                    <p class="ls-section-title">{{ $t('leave_year') }}</p>
+                    <p class="ls-section-sub">{{ $t('define_when_the_leave_year_begins_for_this_organisation') }}</p>
                 </div>
                 <div class="ls-section-body">
-                    <app-input id="start_month" type="select" label="Start Month" :options="MONTHS" list-key-field="id"
+                    <app-input id="start_month" type="select" :label="$t('start_month')" :options="MONTHS" list-key-field="id"
                         list-value-field="value" v-model="formData.start_month"
                         :errors="$errors(errors, 'start_month')" />
                 </div>
@@ -102,13 +102,13 @@ onMounted(fetchSettings);
             <!-- Paid Leave Statuses -->
             <div class="ls-section">
                 <div class="ls-section-label">
-                    <p class="ls-section-title">Paid Leave Eligibility</p>
-                    <p class="ls-section-sub">Employee statuses that qualify for paid leave</p>
+                    <p class="ls-section-title">{{ $t('paid_leave_eligibility') }}</p>
+                    <p class="ls-section-sub">{{ $t('employee_statuses_that_qualify_for_paid_leave') }}</p>
                 </div>
                 <div class="ls-section-body">
-                    <app-input id="statuses_for_paid_leave" type="advance-multi-select" label="Employee Statuses"
+                    <app-input id="statuses_for_paid_leave" type="advance-multi-select" :label="$t('employee_statuses')"
                         list-value-field="name" :loading-length="10" :fetch-url="HRM_EMPLOYEE_STATUSES"
-                        choose-label="Choose statuses for paid leave" v-model="formData.statuses_for_paid_leave"
+                        :choose-label="$t('choose_statuses_for_paid_leave')" v-model="formData.statuses_for_paid_leave"
                         :errors="$errors(errors, 'statuses_for_paid_leave')" />
                 </div>
             </div>
@@ -118,13 +118,13 @@ onMounted(fetchSettings);
             <!-- Unpaid Leave Statuses -->
             <div class="ls-section">
                 <div class="ls-section-label">
-                    <p class="ls-section-title">Unpaid Leave Eligibility</p>
-                    <p class="ls-section-sub">Employee statuses that qualify for unpaid leave</p>
+                    <p class="ls-section-title">{{ $t('unpaid_leave_eligibility') }}</p>
+                    <p class="ls-section-sub">{{ $t('employee_statuses_that_qualify_for_unpaid_leave') }}</p>
                 </div>
                 <div class="ls-section-body">
-                    <app-input id="statuses_for_unpaid_leave" type="advance-multi-select" label="Employee Statuses"
+                    <app-input id="statuses_for_unpaid_leave" type="advance-multi-select" :label="$t('employee_statuses')"
                         list-value-field="name" :loading-length="10" :fetch-url="HRM_EMPLOYEE_STATUSES"
-                        choose-label="Choose statuses for unpaid leave" v-model="formData.statuses_for_unpaid_leave"
+                        :choose-label="$t('choose_statuses_for_unpaid_leave')" v-model="formData.statuses_for_unpaid_leave"
                         :errors="$errors(errors, 'statuses_for_unpaid_leave')" />
                 </div>
             </div>
@@ -134,21 +134,19 @@ onMounted(fetchSettings);
                 <button type="submit" class="btn ls-save-btn d-flex align-items-center gap-2" :disabled="preloader">
                     <app-button-loader v-if="preloader" />
                     <CheckCircle v-else />
-                    Save Settings
+                    {{ $t('save_settings') }}
                 </button>
 
                 <div class="ls-assign-wrap" v-if="canAccess('assign_leave_settings')">
                     <div class="ls-assign-info">
-                        <p class="ls-assign-title">Assign Leaves to Employees</p>
-                        <p class="ls-assign-sub">Dispatches a background job that creates or refreshes leave
-                            entitlements for all eligible employees based on the settings above. Records manually edited
-                            will not be overwritten.</p>
+                        <p class="ls-assign-title">{{ $t('assign_leaves_to_employees') }}</p>
+                        <p class="ls-assign-sub">{{ $t('dispatches_a_background_job_that_creates_or_refreshes_leave') }}</p>
                     </div>
                     <button type="button" class="btn btn-outline-primary d-flex align-items-center gap-2"
                         :disabled="assigning" @click="showAssignConfirm = true">
                         <app-button-loader v-if="assigning" />
                         <Refresh v-else />
-                        Assign Leaves
+                        {{ $t('assign_leaves') }}
                     </button>
                 </div>
             </div>
@@ -157,9 +155,9 @@ onMounted(fetchSettings);
     </div>
 
     <confirmation-modal v-if="showAssignConfirm" modal-id="assign-leaves-confirm-modal" :icon="WarningTriangle"
-        modal-class="text-warning" title="Assign Leaves to All Employees?"
-        message="This will dispatch a background job to create or refresh leave entitlements for <strong>all eligible employees</strong>. Are you sure you want to proceed?"
-        first-button-name="Yes, Assign" first-button-class="btn btn-warning" second-button-name="Cancel"
+        modal-class="text-warning" :title="$t('assign_leaves_to_all_employees')"
+        message="This will dispatch a background job to create or refresh leave entitlements for <strong>{{ $t('all_eligible_employees') }}</strong>. Are you sure you want to proceed?"
+        :first-button-name="$t('yes_assign')" first-button-class="btn btn-warning" :second-button-name="$t('cancel')"
         second-button-class="btn btn-outline-secondary" :preloader="assigning" @confirm="assignLeaves"
         @cancel="showAssignConfirm = false" />
 </template>

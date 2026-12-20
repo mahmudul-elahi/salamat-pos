@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, markRaw } from 'vue';
 import { useRoute } from 'vue-router';
 import Axios from '@/services/axios/index.js';
@@ -68,7 +69,7 @@ onMounted(fetchSummary);
 
 const tabs = ref([
     {
-        title: 'Personal Information',
+        title: appI18n.global.t('personal_information'),
         key: 'personal_info',
         component: markRaw(PersonalInformation),
         icon: markRaw(User),
@@ -76,7 +77,7 @@ const tabs = ref([
         permission: canAccess('profile_employees')
     },
     {
-        title: 'Contact Information',
+        title: appI18n.global.t('contact_information'),
         key: 'contact_info',
         component: markRaw(ContactInformation),
         icon: markRaw(Phone),
@@ -84,7 +85,7 @@ const tabs = ref([
         permission: canAccess('view_employees_contacts')
     },
     {
-        title: 'Address Information',
+        title: appI18n.global.t('address_information'),
         key: 'address_info',
         component: markRaw(AddressInformation),
         icon: markRaw(MapPin),
@@ -92,7 +93,7 @@ const tabs = ref([
         permission: canAccess('view_employees_contact_address')
     },
     {
-        title: 'Employment Overview',
+        title: appI18n.global.t('employment_overview'),
         key: 'employment_overview',
         component: markRaw(EmploymentOverview),
         icon: markRaw(Suitcase),
@@ -100,7 +101,7 @@ const tabs = ref([
         permission: canAccess('profile_employees')
     },
     {
-        title: 'Attendance',
+        title: appI18n.global.t('attendance'),
         key: 'attendance',
         component: markRaw(AttendanceTab),
         icon: markRaw(ClipboardCheck),
@@ -108,7 +109,7 @@ const tabs = ref([
         permission: canAccess('view_attendances') || canAccess('attendance_stats_employees')
     },
     {
-        title: 'Attendance Calendar View',
+        title: appI18n.global.t('attendance_calendar_view'),
         key: 'attendances',
         component: markRaw(AttendanceOverview),
         icon: markRaw(Calendar),
@@ -116,7 +117,7 @@ const tabs = ref([
         permission: canAccess('attendance_calendar_employees') || canAccess('attendance_stats_employees')
     },
     {
-        title: 'Leave Allowances',
+        title: appI18n.global.t('leave_allowances'),
         key: 'leave_allowances',
         component: markRaw(LeaveAllowances),
         icon: markRaw(ShieldCheck),
@@ -124,7 +125,7 @@ const tabs = ref([
         permission: canAccess('leave_allowances_employees')
     },
     {
-        title: 'Leave',
+        title: appI18n.global.t('leave'),
         key: 'leave',
         component: markRaw(Leave),
         icon: markRaw(BookmarkBook),
@@ -132,7 +133,7 @@ const tabs = ref([
         permission: canAccess('leave_summary_employees')
     },
     {
-        title: 'Payroll',
+        title: appI18n.global.t('payroll'),
         key: 'payroll',
         component: markRaw(Payroll),
         icon: markRaw(MoneySquare),
@@ -140,7 +141,7 @@ const tabs = ref([
         permission: canAccess('view_payslips')
     },
     {
-        title: 'Job History',
+        title: appI18n.global.t('job_history'),
         key: 'job_history',
         component: markRaw(JobHistory),
         icon: markRaw(StatsReport),
@@ -148,7 +149,7 @@ const tabs = ref([
         permission: canAccess('job_history_employees')
     },
     {
-        title: 'Documents',
+        title: appI18n.global.t('documents'),
         key: 'documents',
         component: markRaw(Documents),
         icon: markRaw(Attachment),
@@ -186,7 +187,7 @@ const tabs = ref([
                         </div>
                         <span class="emp-online-dot"></span>
                         <button type="button" class="emp-avatar-upload-btn" :class="{ 'is-uploading': avatarUploading }"
-                            :disabled="avatarUploading" @click="avatarInput.click()" title="Change profile picture">
+                            :disabled="avatarUploading" @click="avatarInput.click()" :title="$t('change_profile_picture')">
                             <span v-if="avatarUploading" class="emp-avatar-spinner"></span>
                             <Camera v-else />
                         </button>
@@ -218,7 +219,7 @@ const tabs = ref([
                             <LogIn />
                         </div>
                         <div class="emp-stat-info">
-                            <span class="emp-stat-lbl">Check In</span>
+                            <span class="emp-stat-lbl">{{ $t('check_in') }}</span>
                             <span class="emp-stat-val">{{ summary?.last_check_in ?? '—' }}</span>
                         </div>
                     </div>
@@ -228,7 +229,7 @@ const tabs = ref([
                             <LogOut />
                         </div>
                         <div class="emp-stat-info">
-                            <span class="emp-stat-lbl">Check Out</span>
+                            <span class="emp-stat-lbl">{{ $t('check_out') }}</span>
                             <span class="emp-stat-val">{{ summary?.last_check_out ?? '—' }}</span>
                         </div>
                     </div>
@@ -238,7 +239,7 @@ const tabs = ref([
                             <Calendar />
                         </div>
                         <div class="emp-stat-info">
-                            <span class="emp-stat-lbl">Work Shift</span>
+                            <span class="emp-stat-lbl">{{ $t('work_shift') }}</span>
                             <span class="emp-stat-val">{{ summary?.work_shift ?? '—' }}</span>
                         </div>
                     </div>
@@ -248,7 +249,7 @@ const tabs = ref([
                             <Clock />
                         </div>
                         <div class="emp-stat-info">
-                            <span class="emp-stat-lbl">Today Duration</span>
+                            <span class="emp-stat-lbl">{{ $t('today_duration') }}</span>
                             <span class="emp-stat-val">{{ summary?.today_work_duration ?? '—' }}</span>
                         </div>
                     </div>

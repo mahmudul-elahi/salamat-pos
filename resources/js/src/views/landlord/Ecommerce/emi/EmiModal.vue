@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed, watch } from 'vue';
 import { EMI_BANKS } from '@/services/endpoints/Ecommerce.js';
 import Axios from '@/services/axios/index.js';
@@ -49,10 +50,10 @@ const submit = async () => {
     try {
         if (isEdit.value) {
             await Axios.put(`${EMI_BANKS}/${props.bank.id}`, payload);
-            toast.success('Updated successfully');
+            toast.success(appI18n.global.t('updated_successfully'));
         } else {
             await Axios.post(EMI_BANKS, payload);
-            toast.success('Created successfully');
+            toast.success(appI18n.global.t('created_successfully'));
         }
         if (props.tableId) emitter.emit(`reload-${props.tableId}`);
         emit('saved');
@@ -80,17 +81,17 @@ const submit = async () => {
                 <div class="modal-body">
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label class="form-label fw-medium">Bank Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" v-model="form.bank_name" placeholder="e.g. AB Bank PLC" />
+                            <label class="form-label fw-medium">{{ $t('bank_name') }} <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" v-model="form.bank_name" :placeholder="$t('e_g_ab_bank_plc')" />
                             <div v-if="errors.bank_name" class="text-danger small mt-1">{{ errors.bank_name[0] }}</div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-medium">Gateway Key <span class="text-danger">*</span></label>
+                            <label class="form-label fw-medium">{{ $t('gateway_key') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" v-model="form.gw_key" placeholder="e.g. abbank" />
                             <div v-if="errors.gw_key" class="text-danger small mt-1">{{ errors.gw_key[0] }}</div>
                         </div>
                         <div class="col-md-2">
-                            <label class="form-label fw-medium">Status</label>
+                            <label class="form-label fw-medium">{{ $t('status') }}</label>
                             <div class="form-check form-switch mt-2">
                                 <input class="form-check-input" type="checkbox" v-model="form.is_active" />
                                 <label class="form-check-label">{{ form.is_active ? 'Active' : 'Inactive' }}</label>
@@ -98,16 +99,16 @@ const submit = async () => {
                         </div>
                     </div>
 
-                    <label class="form-label fw-medium mb-2">Tenure Rates</label>
+                    <label class="form-label fw-medium mb-2">{{ $t('tenure_rates') }}</label>
                     <div v-if="errors.tenures" class="text-danger small mb-2">{{ errors.tenures[0] }}</div>
                     <div class="table-responsive">
                         <table class="table table-bordered align-middle mb-0">
                             <thead class="table-light text-center">
                                 <tr>
-                                    <th style="width:50px">Enable</th>
-                                    <th>Tenure</th>
-                                    <th>Charge Rate (%)</th>
-                                    <th style="width:80px">Active</th>
+                                    <th style="width:50px">{{ $t('enable') }}</th>
+                                    <th>{{ $t('tenure') }}</th>
+                                    <th>{{ $t('charge_rate') }}</th>
+                                    <th style="width:80px">{{ $t('active') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -136,7 +137,7 @@ const submit = async () => {
                 </div>
 
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" @click="$emit('close')">Cancel</button>
+                    <button class="btn btn-secondary" @click="$emit('close')">{{ $t('cancel') }}</button>
                     <button class="btn btn-primary" :disabled="loading" @click="submit">
                         {{ loading ? 'Saving...' : 'Save' }}
                     </button>

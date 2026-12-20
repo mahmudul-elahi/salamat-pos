@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { onMounted, ref } from "vue";
 import { useToast } from "vue-toastification";
 import { SALE_INVOICE_DATA } from "@/services/endpoints/landlord.js";
@@ -20,7 +21,7 @@ const loadInvoiceData = () => {
     preloader.value = true;
     Axios.get(`${SALE_INVOICE_DATA}/${props.id}`)
         .then(({ data }) => { invoice.value = data; })
-        .catch(() => toast.error("Failed to load invoice data."))
+        .catch(() => toast.error(appI18n.global.t('failed_to_load_invoice_data')))
         .finally(() => { preloader.value = false; });
 };
 
@@ -100,7 +101,7 @@ onMounted(() => loadInvoiceData());
         <app-breadcrumb :page-title="$t('sale_details_preview')">
             <template #breadcrumb-actions>
                 <button v-if="invoice" class="btn btn-primary btn-sm" @click="printInvoice">
-                    <i class="bi bi-printer me-1"></i> Print Invoice
+                    <i class="bi bi-printer me-1"></i> {{ $t('print_invoice') }}
                 </button>
             </template>
         </app-breadcrumb>
@@ -113,39 +114,39 @@ onMounted(() => loadInvoiceData());
             <!-- Bill To + Invoice Info -->
             <div class="meta-container clearfix">
                 <div class="bill-to">
-                    <h3 class="bill-title">Bill To</h3>
+                    <h3 class="bill-title">{{ $t('bill_to') }}</h3>
                     <table class="bill-table">
                         <tr>
-                            <td class="label-col">Name</td>
+                            <td class="label-col">{{ $t('name') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice?.customer?.name || '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="label-col">Business</td>
+                            <td class="label-col">{{ $t('business') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice?.customer?.company_name || '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="label-col">Phone</td>
+                            <td class="label-col">{{ $t('phone') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice?.customer?.phone || '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="label-col">Email</td>
+                            <td class="label-col">{{ $t('email') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice?.customer?.email || '-' }}</td>
                         </tr>
                         <tr v-if="invoice?.customer?.address">
-                            <td class="label-col">Address</td>
+                            <td class="label-col">{{ $t('address') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice.customer.address }}</td>
                         </tr>
                     </table>
                 </div>
                 <div class="invoice-info">
-                    <h1 class="invoice-heading">INVOICE</h1>
-                    <div class="info-row"><b>Date :</b> {{ invoice.sale.date }}</div>
-                    <div class="info-row"><b>Tracking No :</b></div>
+                    <h1 class="invoice-heading">{{ $t('invoice') }}</h1>
+                    <div class="info-row"><b>{{ $t('date') }} :</b> {{ invoice.sale.date }}</div>
+                    <div class="info-row"><b>{{ $t('tracking_no') }} :</b></div>
                     <div class="barcode-area">
                         <img class="barcode-img" :src="invoice.barcode" alt="barcode">
                         <div style="font-size: 10px; margin-top: 3px;">{{ invoice.sale.full_invoice_number }}</div>
@@ -160,12 +161,12 @@ onMounted(() => loadInvoiceData());
                 <thead>
                     <tr>
                         <th style="width: 30px;">#</th>
-                        <th>Product</th>
-                        <th style="width: 90px; text-align: center;">Serial Number</th>
-                        <th style="width: 50px; text-align: center;">Qty</th>
-                        <th style="width: 70px;">MRP</th>
-                        <th style="width: 70px;">Discount</th>
-                        <th style="width: 80px;">Unit Price</th>
+                        <th>{{ $t('product') }}</th>
+                        <th style="width: 90px; text-align: center;">{{ $t('serial_number') }}</th>
+                        <th style="width: 50px; text-align: center;">{{ $t('qty') }}</th>
+                        <th style="width: 70px;">{{ $t('mrp') }}</th>
+                        <th style="width: 70px;">{{ $t('discount') }}</th>
+                        <th style="width: 80px;">{{ $t('unit_price') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -209,12 +210,12 @@ onMounted(() => loadInvoiceData());
                 <div class="summary-left">
                     <table class="summary-table">
                         <tr>
-                            <td class="s-label">Total Quantity</td>
+                            <td class="s-label">{{ $t('total_quantity') }}</td>
                             <td>: {{ invoice.total_quantity }} PCS</td>
                         </tr>
                         <tr>
                             <td class="s-label">
-                                Payment Method &<br>({{ ucfirst(invoice.sale.status) }})
+                                {{ $t('payment_method_2') }}<br>({{ ucfirst(invoice.sale.status) }})
                             </td>
                             <td v-if="invoice.payment_summary.length === 0">: ৳ 0.00</td>
                             <td v-else>
@@ -225,7 +226,7 @@ onMounted(() => loadInvoiceData());
                         </tr>
                         <tr>
                             <td class="s-label">
-                                Additional Charge
+                                {{ $t('additional_charge') }}
                                 <template v-if="invoice.sale.additional_charge_name">
                                     <br>({{ invoice.sale.additional_charge_name }})
                                 </template>
@@ -233,11 +234,11 @@ onMounted(() => loadInvoiceData());
                             <td>: ৳ {{ fmt(invoice.sale.additional_charge) }}</td>
                         </tr>
                         <tr>
-                            <td class="s-label">Shipping Charge</td>
+                            <td class="s-label">{{ $t('shipping_charge') }}</td>
                             <td>: ৳ {{ fmt(invoice.sale.shipping_cost) }}</td>
                         </tr>
                         <tr>
-                            <td class="s-label">Order Tax</td>
+                            <td class="s-label">{{ $t('order_tax') }}</td>
                             <td>: ৳ {{ fmt(invoice.sale.order_tax) }}</td>
                         </tr>
                     </table>
@@ -245,15 +246,15 @@ onMounted(() => loadInvoiceData());
                 <div class="summary-right">
                     <table class="summary-table">
                         <tr class="total-mrp-row">
-                            <td class="sr-label">Total MRP :</td>
+                            <td class="sr-label">{{ $t('total_mrp') }} :</td>
                             <td class="sr-value">৳ {{ fmt(invoice.total_unit_price) }}</td>
                         </tr>
                         <tr>
-                            <td class="sr-label" style="font-weight: 600;">Coupon Amount:</td>
+                            <td class="sr-label" style="font-weight: 600;">{{ $t('coupon_amount') }}:</td>
                             <td class="sr-value">৳ {{ fmt(invoice.coupon_amount) }}</td>
                         </tr>
                         <tr>
-                            <td class="sr-label" style="font-weight: 600;">Total Discount (-) :</td>
+                            <td class="sr-label" style="font-weight: 600;">{{ $t('total_discount') }} (-) :</td>
                             <td class="sr-value">৳ {{ fmt(invoice.total_discount) }}</td>
                         </tr>
                         <tr>
@@ -261,20 +262,20 @@ onMounted(() => loadInvoiceData());
                             <td class="sr-value" style="font-weight: 600;">৳ {{ fmt(invoice.sale.grand_total) }}</td>
                         </tr>
                         <tr>
-                            <td class="sr-label" style="font-weight: bold; padding-top: 10px;">Paid :</td>
+                            <td class="sr-label" style="font-weight: bold; padding-top: 10px;">{{ $t('paid') }} :</td>
                             <td class="sr-value" style="font-weight: 600; padding-top: 10px;">৳ {{
                                 fmt(invoice.received_amount)
                             }}</td>
                         </tr>
                         <tr>
-                            <td class="sr-label" style="font-weight: bold;">Due :</td>
+                            <td class="sr-label" style="font-weight: bold;">{{ $t('due') }} :</td>
                             <td class="sr-value" style="font-weight: 600;">৳ {{ fmt(invoice.due_amount) }}</td>
                         </tr>
                     </table>
                 </div>
             </div>
 
-            <div class="footer-msg">Thank You For your Purchase!</div>
+            <div class="footer-msg">{{ $t('thank_you_for_your_purchase') }}</div>
         </div>
     </div>
 </template>

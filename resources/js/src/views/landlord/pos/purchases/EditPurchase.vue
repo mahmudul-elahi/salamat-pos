@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, ref, watch, onMounted } from 'vue';
 import {
     SEARCH_PRODUCTS,
@@ -82,7 +83,7 @@ const addProduct = (product) => {
             note: '',
         });
     } else {
-        toast.error("Product already added")
+        toast.error(appI18n.global.t('product_already_added'))
     }
 
     searchQuery.value = "";
@@ -218,7 +219,7 @@ const preloader = ref(false);
 const pageLoader = ref(false);
 const submit = async () => {
     if (!productList.value.length) {
-        toast.error("Please add at least one product");
+        toast.error(appI18n.global.t('please_add_at_least_one_product'));
         return;
     }
 
@@ -249,7 +250,7 @@ const submit = async () => {
     //data.append('_method', 'PATCH');
     try {
         await Axios.patch(`${PURCHASES}/${props.id}`, data);
-        toast.success('Purchase updated successfully');
+        toast.success(appI18n.global.t('purchase_updated_successfully'));
         await router.push({ name: 'purchases' });
     } catch (error) {
         if (error.response?.status === 422) errors.value = error.response.data.errors;
@@ -305,7 +306,7 @@ const fetchPurchaseData = async () => {
             status: item.status || '',
         }));
     } catch (err) {
-        toast.error("Failed to load purchase data");
+        toast.error(appI18n.global.t('failed_to_load_purchase_data'));
     } finally {
         pageLoader.value = false;
     }
@@ -388,7 +389,7 @@ onMounted(() => {
                                     </li>
                                 </ul>
                                 <div v-else>
-                                    <p class="para">No product found</p>
+                                    <p class="para">{{ $t('no_product_found') }}</p>
                                 </div>
                             </div>
 
@@ -416,7 +417,7 @@ onMounted(() => {
                                         <td>
 
                                             {{ product.name }} <span v-if="product.status === 'sale'"
-                                                class="badge-square-light bg-danger">Sold</span>
+                                                class="badge-square-light bg-danger">{{ $t('sold') }}</span>
                                             <div v-if="product.attribute_values" class="badge-square-light bg-success">
                                                 {{ product.attribute_values }}
                                             </div>
@@ -459,7 +460,7 @@ onMounted(() => {
                                         </td>
                                     </tr>
                                     <tr v-else>
-                                        <td colspan="7" class="text-center">No products added</td>
+                                        <td colspan="7" class="text-center">{{ $t('no_products_added') }}</td>
                                     </tr>
 
                                 </tbody>

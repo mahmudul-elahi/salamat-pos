@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {ref} from "vue";
 import {useToast} from "vue-toastification";
 import {SELECTED_SELLERS} from "@/services/endpoints/landlord.js";
@@ -20,7 +21,7 @@ const preloader = ref(false);
 
 const submit = async () => {
     if (!agentId.value) {
-        toast.error("Please choose an agent");
+        toast.error(appI18n.global.t('please_choose_an_agent'));
         return;
     }
 
@@ -32,7 +33,7 @@ const submit = async () => {
             await store.assign(props.conversationId, agentId.value);
         }
 
-        toast.success("Conversation assigned successfully");
+        toast.success(appI18n.global.t('conversation_assigned_successfully'));
         emit("close");
     } catch (error) {
         toast.error(error?.response?.data?.message || "Failed to assign conversation");
@@ -46,7 +47,7 @@ const submit = async () => {
     <app-modal
         :modal-id="modalId"
         :title="mode === 'reassign' ? 'Reassign Conversation' : 'Assign Conversation'"
-        save-button-label="Assign"
+        :save-button-label="$t('assign')"
         :preloader="preloader"
         @submit="submit"
         @close="$emit('close')"
@@ -55,14 +56,14 @@ const submit = async () => {
             <app-input
                 type="advance-search-select"
                 id="chat_agent_id"
-                label="Agent"
+                :label="$t('agent')"
                 label-required
                 list-key-field="id"
                 list-value-field="name"
                 v-model="agentId"
                 :loading-length="10"
                 :fetch-url="`${SELECTED_SELLERS}?active_only=1`"
-                choose-label="Choose an agent"
+                :choose-label="$t('choose_an_agent')"
             />
         </template>
     </app-modal>

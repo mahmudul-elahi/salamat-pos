@@ -30,7 +30,7 @@ const submit = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="Rename Folder" :preloader="preloader" @submit="submit" @close="closeModal">
+    <app-modal :modal-id="modalId" :title="$t('rename_folder')" :preloader="preloader" @submit="submit" @close="closeModal">
         <template v-slot:body>
             <div class="mb-4" @keydown.enter.prevent="submit">
                 <app-input type="text" id="rename_folder_name" :label="$t('folder_name')" label-required

@@ -46,7 +46,7 @@ async function run(action) {
 
 <template>
     <header class="chat-header">
-        <button type="button" class="icon-button back-button" aria-label="Back to the conversations" @click="store.closeConversation">
+        <button type="button" class="icon-button back-button" :aria-label="$t('back_to_the_conversations')" @click="store.closeConversation">
             <NavArrowLeft width="22" height="22" />
         </button>
         <CustomerAvatar :conversation="conversation" />
@@ -60,24 +60,24 @@ async function run(action) {
 
         <div class="header-actions">
             <button v-if="canClaim" type="button" class="btn btn-primary" :disabled="isBusy" @click="run(store.claim)">
-                <UserBadgeCheck width="17" height="17" /> Claim
+                <UserBadgeCheck width="17" height="17" /> {{ $t('claim') }}
             </button>
             <button v-if="canAssign" type="button" class="btn btn-assign" :disabled="isBusy" @click="showAssignModal = true">
-                <UserPlus width="17" height="17" /> Assign
+                <UserPlus width="17" height="17" /> {{ $t('assign') }}
             </button>
             <button v-if="isClosed && canReopen" type="button" class="btn btn-reopen" :disabled="isBusy" @click="run(store.reopen)">
-                <Refresh width="17" height="17" /> Reopen
+                <Refresh width="17" height="17" /> {{ $t('reopen') }}
             </button>
             <button v-else-if="!isClosed && canClose" type="button" class="btn btn-close-chat" :disabled="isBusy" @click="run(store.close)">
-                <Check width="17" height="17" /> Close
+                <Check width="17" height="17" /> {{ $t('close') }}
             </button>
             <button
                 type="button"
                 class="icon-button"
                 :class="{active: showInfoPanel}"
                 :aria-pressed="showInfoPanel"
-                aria-label="Customer details"
-                title="Customer details"
+                :aria-label="$t('customer_details')"
+                :title="$t('customer_details')"
                 @click="$emit('toggle-info')"
             >
                 <InfoCircle width="20" height="20" />

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { onMounted, ref, watch } from 'vue';
 import {
     PRODUCTS,
@@ -332,7 +333,7 @@ const submit = async () => {
     errors.value = {};
     try {
         await Axios.post(PRODUCTS, data, { headers: { 'Content-Type': 'multipart/form-data' } });
-        toast.success('Product saved successfully');
+        toast.success(appI18n.global.t('product_saved_successfully'));
         await router.push({ name: 'products' });
     } catch (error) {
         if (error.response?.status === 422) {
@@ -433,7 +434,7 @@ onMounted(() => {
                                     </div>
                                     <div class="col-xl-12">
                                         <app-input type="editor" class="editor-height" id="short_description"
-                                            label="Key Features" v-model="formData.short_description"
+                                            :label="$t('key_features')" v-model="formData.short_description"
                                             :editorOptions="editorOptions"
                                             :errors="$errors(errors, 'short_description')" />
                                     </div>
@@ -599,7 +600,7 @@ onMounted(() => {
                                 <div class="form-check mb-4">
                                     <input class="form-check-input" id="select_all" type="checkbox"
                                         @click="selectAll($event)" />
-                                    <label class="form-check-label" id="select_all">Select All</label>
+                                    <label class="form-check-label" id="select_all">{{ $t('select_all') }}</label>
                                 </div>
 
                                 <div class="vs-list">
@@ -609,7 +610,7 @@ onMounted(() => {
                                         <div>{{ $t('variant_title') }}</div>
                                         <div>{{ $t('sku') }}</div>
                                         <div>{{ $t('max_retail_price') }}</div>
-                                        <div>Discount(%)</div>
+                                        <div>{{ $t('discount_2') }}</div>
                                         <div>{{ $t('discount_fixed') }}</div>
                                         <div>{{ $t('in_stock') }}</div>
                                     </div>
@@ -645,7 +646,7 @@ onMounted(() => {
                                                 :errors="getVariantError('sku', index)" />
                                             <button class="btn btn-sm btn-outline-success mt-1 w-100"
                                                 @click.prevent="generateSkuForRow(index)">
-                                                Generate SKU
+                                                {{ $t('generate_sku') }}
                                             </button>
                                         </div>
 

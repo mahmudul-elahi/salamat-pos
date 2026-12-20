@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -85,7 +86,7 @@ const options = ref({
             },
         },
         {
-            title: 'Director',
+            title: appI18n.global.t('income_categories'),
             type: 'custom-html',
             key: 'user',
             modifier: (user) => {
@@ -120,7 +121,7 @@ const options = ref({
             permission: canFilterByShop(),
         },
         {
-            title: 'Created By',
+            title: appI18n.global.t('created_by'),
             type: 'text',
             key: 'created_by_name',
         },
@@ -148,7 +149,7 @@ const options = ref({
             permission: true,
         },
         {
-            label: 'Director',
+            label: appI18n.global.t('income_categories'),
             type: 'advance-search-select',
             key: 'director',
             listKeyField: 'id',
@@ -189,7 +190,7 @@ const onFilterChange = (filters) => {
 };
 
 const pdfToggleableColumns = [
-    { key: 'user', label: 'Director' },
+    { key: 'user', label: appI18n.global.t('income_categories') },
     { key: 'narration', label: t('payment_method') },
     { key: 'amount', label: t('amount') },
 ];
@@ -211,7 +212,7 @@ const generateReport = async (selectedColumns) => {
         const fileURL = URL.createObjectURL(file);
         window.open(fileURL);
     } catch (error) {
-        toast.error("Failed to generate withdrawal statement PDF");
+        toast.error(appI18n.global.t('failed_to_generate_withdrawal_statement_pdf'));
     }
 };
 </script>
@@ -226,7 +227,7 @@ const generateReport = async (selectedColumns) => {
 
         <statement-pdf-columns-modal v-if="isColumnsModalActive" modal-id="withdrawal-statement-pdf-columns-modal"
             :columns="pdfToggleableColumns"
-            always-included-text="SL, Date &amp; Title are always included."
+            :always-included-text="$t('sl_date_title_are_always_included')"
             @generate="generateReport" @close="isColumnsModalActive = false"/>
     </div>
 </template>

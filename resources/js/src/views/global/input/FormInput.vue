@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, watch, computed } from "vue";
 import { format } from "date-fns";
 import PasswordInput from "@/views/global/input/types/PasswordInput.vue";
@@ -155,20 +156,20 @@ const error = computed(() => {
 });
 const emit = defineEmits(["update:modelValue", "changeRadio", "changeFile"]);
 const presetRanges = ref([
-    { label: "Today", range: [new Date(), new Date()] },
+    { label: appI18n.global.t('today'), range: [new Date(), new Date()] },
     {
-        label: "This month",
+        label: appI18n.global.t('this_month'),
         range: [startOfMonth(new Date()), endOfMonth(new Date())],
     },
     {
-        label: "Last month",
+        label: appI18n.global.t('last_month'),
         range: [
             startOfMonth(subMonths(new Date(), 1)),
             endOfMonth(subMonths(new Date(), 1)),
         ],
     },
     {
-        label: "This year",
+        label: appI18n.global.t('this_year'),
         range: [startOfYear(new Date()), endOfYear(new Date())],
     },
 ]);

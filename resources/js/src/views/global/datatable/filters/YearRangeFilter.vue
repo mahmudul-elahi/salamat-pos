@@ -46,21 +46,21 @@ onMounted(() => {
         <div class="d-flex align-items-center year-selector-wrapper">
             <!-- Previous Year Button -->
             <button class="btn btn-white prev-btn" @click="prevYear"
-                    aria-label="previous year"
-                    title="previous year">
+                    :aria-label="$t('previous_year')"
+                    :title="$t('previous_year')">
                 <NavArrowLeft/>
             </button>
 
             <!-- Selected Year Button -->
             <button class="btn btn-white selected-year-btn" @click="showPicker = !showPicker"
-                    aria-label="select year"
-                    title="select year">
+                    :aria-label="$t('select_year')"
+                    :title="$t('select_year')">
                 {{ selectedYear }}
             </button>
 
             <!-- Next Year Button -->
-            <button class="btn btn-white next-btn" @click="nextYear" aria-label="next year"
-                    title="next year">
+            <button class="btn btn-white next-btn" @click="nextYear" :aria-label="$t('next_year')"
+                    :title="$t('next_year')">
                 <NavArrowRight/>
             </button>
         </div>

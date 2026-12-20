@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { onMounted, ref } from "vue";
 import { useToast } from "vue-toastification";
 import { ORDER_INVOICE_DATA } from "@/services/endpoints/Ecommerce.js";
@@ -19,7 +20,7 @@ const loadInvoiceData = () => {
     preloader.value = true;
     Axios.get(`${ORDER_INVOICE_DATA}/${props.id}`)
         .then(({ data }) => { invoice.value = data; })
-        .catch(() => toast.error("Failed to load invoice data."))
+        .catch(() => toast.error(appI18n.global.t('failed_to_load_invoice_data')))
         .finally(() => { preloader.value = false; });
 };
 
@@ -108,7 +109,7 @@ onMounted(() => loadInvoiceData());
         <app-breadcrumb :page-title="$t('order_details_preview')">
             <template #breadcrumb-actions>
                 <button v-if="invoice" class="btn btn-primary btn-sm" @click="printInvoice">
-                    <i class="bi bi-printer me-1"></i> Print Invoice
+                    <i class="bi bi-printer me-1"></i> {{ $t('print_invoice') }}
                 </button>
             </template>
         </app-breadcrumb>
@@ -134,39 +135,39 @@ onMounted(() => loadInvoiceData());
             <!-- Bill To + Invoice Info -->
             <div class="meta-container clearfix">
                 <div class="bill-to">
-                    <h3 class="bill-title">Bill To</h3>
+                    <h3 class="bill-title">{{ $t('bill_to') }}</h3>
                     <table class="bill-table">
                         <tr>
-                            <td class="label-col">Name</td>
+                            <td class="label-col">{{ $t('name') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice.customer.name || '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="label-col">Phone</td>
+                            <td class="label-col">{{ $t('phone') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice.customer.phone || '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="label-col">Email</td>
+                            <td class="label-col">{{ $t('email') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice.customer.email || '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="label-col">Address</td>
+                            <td class="label-col">{{ $t('address') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice.customer.address || '-' }}</td>
                         </tr>
                         <tr v-if="invoice.recipient">
-                            <td class="label-col">Deliver To</td>
+                            <td class="label-col">{{ $t('deliver_to') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ invoice.recipient.name }}, {{ invoice.recipient.phone }}</td>
                         </tr>
                     </table>
                 </div>
                 <div class="invoice-info">
-                    <h1 class="invoice-heading">INVOICE</h1>
-                    <div class="info-row"><b>Date :</b> {{ invoice.order.date }}</div>
-                    <div class="info-row"><b>Tracking No :</b></div>
+                    <h1 class="invoice-heading">{{ $t('invoice') }}</h1>
+                    <div class="info-row"><b>{{ $t('date') }} :</b> {{ invoice.order.date }}</div>
+                    <div class="info-row"><b>{{ $t('tracking_no') }} :</b></div>
                     <div class="barcode-area">
                         <img class="barcode-img" :src="invoice.barcode" alt="barcode">
                         <div style="font-size: 10px; margin-top: 3px;">{{ invoice.order.invoice_number }}</div>
@@ -181,11 +182,11 @@ onMounted(() => loadInvoiceData());
                 <thead>
                     <tr>
                         <th style="width: 30px;">#</th>
-                        <th>Product</th>
-                        <th style="width: 70px; text-align: center;">Quantity</th>
-                        <th style="width: 90px;">MRP</th>
-                        <th style="width: 80px;">Discount</th>
-                        <th style="width: 90px;">Total</th>
+                        <th>{{ $t('product') }}</th>
+                        <th style="width: 70px; text-align: center;">{{ $t('quantity') }}</th>
+                        <th style="width: 90px;">{{ $t('mrp') }}</th>
+                        <th style="width: 80px;">{{ $t('discount') }}</th>
+                        <th style="width: 90px;">{{ $t('total') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -223,31 +224,31 @@ onMounted(() => loadInvoiceData());
                 <div class="summary-left">
                     <table class="summary-table">
                         <tr>
-                            <td class="s-label">Total Quantity</td>
+                            <td class="s-label">{{ $t('total_quantity') }}</td>
                             <td>: {{ invoice.total_quantity }} PCS</td>
                         </tr>
                         <tr>
-                            <td class="s-label">Payment Method &<br>(Partial Payment)</td>
+                            <td class="s-label">{{ $t('payment_method_2') }}<br>({{ $t('partial_payment') }})</td>
                             <td>: ৳ {{ fmt(invoice.order.payable_amount) }}</td>
                         </tr>
                         <tr>
-                            <td class="s-label">Additional Charge (+)</td>
+                            <td class="s-label">{{ $t('additional_charge') }} (+)</td>
                             <td>: ৳ {{ fmt(invoice.total_care_charge) }}</td>
                         </tr>
                         <tr>
-                            <td class="s-label">Shipping Charge (+)</td>
+                            <td class="s-label">{{ $t('shipping_charge') }} (+)</td>
                             <td>: ৳ {{ fmt(invoice.order.shipping_charge) }}</td>
                         </tr>
                         <tr>
-                            <td class="s-label">Order Tax (0.00%) (+)</td>
+                            <td class="s-label">{{ $t('order_tax_0_00') }} (+)</td>
                             <td>: ৳ 0.00</td>
                         </tr>
                         <tr>
-                            <td class="s-label">Point (-)</td>
+                            <td class="s-label">{{ $t('point') }} (-)</td>
                             <td>: {{ invoice.total_purchase_point }}</td>
                         </tr>
                         <tr>
-                            <td class="s-label">Gift Item (-)</td>
+                            <td class="s-label">{{ $t('gift_item') }} (-)</td>
                             <td>: {{ invoice.total_gift_quantity }} PCS</td>
                         </tr>
                     </table>
@@ -255,15 +256,15 @@ onMounted(() => loadInvoiceData());
                 <div class="summary-right">
                     <table class="summary-table">
                         <tr class="total-mrp-row">
-                            <td style="text-align: left;">Total MRP :</td>
+                            <td style="text-align: left;">{{ $t('total_mrp') }} :</td>
                             <td>৳ {{ fmt(invoice.total_unit_price) }}</td>
                         </tr>
                         <tr>
-                            <td style="text-align: left; font-weight: 600;">Coupon Amount :</td>
+                            <td style="text-align: left; font-weight: 600;">{{ $t('coupon_amount') }} :</td>
                             <td style="font-weight: 600;">৳ {{ fmt(invoice.order.discount_total) }}</td>
                         </tr>
                         <tr>
-                            <td style="text-align: left; font-weight: 600;">Total Discount (-) :</td>
+                            <td style="text-align: left; font-weight: 600;">{{ $t('total_discount') }} (-) :</td>
                             <td style="font-weight: 600;">৳ {{ fmt(invoice.total_discount) }}</td>
                         </tr>
                         <tr>
@@ -271,11 +272,11 @@ onMounted(() => loadInvoiceData());
                             <td style="font-weight: 600;">৳ {{ fmt(invoice.order.grand_total) }}</td>
                         </tr>
                         <tr>
-                            <td style="text-align: left; font-weight: bold; padding-top: 10px;">Paid :</td>
+                            <td style="text-align: left; font-weight: bold; padding-top: 10px;">{{ $t('paid') }} :</td>
                             <td style="font-weight: bold; padding-top: 10px;">৳ {{ fmt(invoice.order.payable_amount) }}</td>
                         </tr>
                         <tr>
-                            <td style="text-align: left; font-weight: bold;">Due :</td>
+                            <td style="text-align: left; font-weight: bold;">{{ $t('due') }} :</td>
                             <td style="font-weight: bold;">৳ {{ fmt(invoice.order.due) }}</td>
                         </tr>
                     </table>
@@ -285,9 +286,9 @@ onMounted(() => loadInvoiceData());
             <!-- Footer -->
             <div class="footer-msg">
                 <ul>
-                    <li><b>Shipping Policy</b>: Any increase in shipping costs due to order weight increasing by 1 kg or more must be fully covered by the customer.</li>
-                    <li><b>Payment Policy</b>: Orders with an advance payment will be shipped via Cash on Delivery (COD), and the customer must pay the remaining balance upon receiving the product.</li>
-                    <li><b>Warranty Policy</b>: TEKZO will not cover any product warranty unless it is protected under the "TEKZO Care Protection" plan.</li>
+                    <li><b>{{ $t('shipping_policy') }}</b>: {{ $t('any_increase_in_shipping_costs_due_to_order_weight_increasin') }}</li>
+                    <li><b>{{ $t('payment_policy') }}</b>: {{ $t('orders_with_an_advance_payment_will_be_shipped_via_cash_on_d') }}</li>
+                    <li><b>{{ $t('warranty_policy') }}</b>: TEKZO will not cover any product warranty unless it is protected under the "TEKZO Care Protection" plan.</li>
                 </ul>
             </div>
 

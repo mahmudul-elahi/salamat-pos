@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, watch, computed, nextTick } from 'vue';
 import { Trash } from '@iconoir/vue';
 import {
@@ -71,7 +72,7 @@ const items = ref([]);
 const addSerial = (serial) => {
     const exists = items.value.some(i => i.product_serial_id === serial.product_serial_id);
     if (exists) {
-        toast.warning('This serial is already added.');
+        toast.warning(appI18n.global.t('this_serial_is_already_added'));
     } else {
         items.value.push({ ...serial });
     }
@@ -86,11 +87,11 @@ const totalItems = computed(() => items.value.length);
 
 const submit = async () => {
     if (!formData.value.from_tenant_id || !formData.value.to_tenant_id) {
-        toast.warning('Please select both From and To shops.');
+        toast.warning(appI18n.global.t('please_select_both_from_and_to_shops'));
         return;
     }
     if (items.value.length === 0) {
-        toast.warning('Please add at least one serial.');
+        toast.warning(appI18n.global.t('please_add_at_least_one_serial'));
         return;
     }
 
@@ -115,7 +116,7 @@ const submit = async () => {
         items.value = [];
         searchQuery.value = '';
         searchResults.value = [];
-        toast.success('Stock transfer created successfully.');
+        toast.success(appI18n.global.t('stock_transfer_created_successfully'));
     } catch (e) {
         if (e.response?.status === 422) {
             errors.value = e.response.data.errors;
@@ -130,7 +131,7 @@ const submit = async () => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Create Stock Transfer" />
+        <app-breadcrumb :page-title="$t('create_stock_transfer')" />
 
         <div class="card">
             <div class="card-body">
@@ -138,23 +139,23 @@ const submit = async () => {
                 <!-- Header row -->
                 <div class="row g-3 mb-4">
                     <div class="col-md-3">
-                        <app-input type="advance-search-select" id="from_tenant" label="From Shop *"
+                        <app-input type="advance-search-select" id="from_tenant" :label="$t('from_shop') + ' *'"
                             list-value-field="name" v-model="formData.from_tenant_id" :loading-length="10"
-                            :fetch-url="SELECTED_WAREHOUSES" choose-label="Select source shop"
+                            :fetch-url="SELECTED_WAREHOUSES" :choose-label="$t('select_source_shop')"
                             :errors="$errors(errors, 'from_tenant_id')" />
                     </div>
                     <div class="col-md-3">
-                        <app-input type="advance-search-select" id="to_tenant" label="To Shop *" list-value-field="name"
+                        <app-input type="advance-search-select" id="to_tenant" :label="$t('to_shop') + ' *'" list-value-field="name"
                             v-model="formData.to_tenant_id" :loading-length="10" :fetch-url="SELECTED_WAREHOUSES"
-                            choose-label="Select destination shop" :errors="$errors(errors, 'to_tenant_id')" />
+                            :choose-label="$t('select_destination_shop')" :errors="$errors(errors, 'to_tenant_id')" />
                     </div>
                     <div class="col-md-3">
-                        <app-input type="date" id="transfer_date" label="Transfer Date *"
+                        <app-input type="date" id="transfer_date" :label="$t('transfer_date') + ' *'"
                             v-model="formData.transfer_date" :errors="$errors(errors, 'transfer_date')"
                             :enable-time-picker="false" auto-apply />
                     </div>
                     <div class="col-md-3">
-                        <app-input type="textarea" id="note" label="Note" v-model="formData.note"
+                        <app-input type="textarea" id="note" :label="$t('note')" v-model="formData.note"
                             :errors="$errors(errors, 'note')" />
                     </div>
                 </div>
@@ -162,15 +163,15 @@ const submit = async () => {
                 <!-- Serial search -->
                 <div class="mb-3">
                     <div style="font-size:0.8rem;font-weight:600;color:#495057;margin-bottom:6px;">
-                        Search by Serial Number
+                        {{ $t('search_by_serial_number') }}
                         <span v-if="!formData.from_tenant_id"
-                            style="font-weight:400;color:#adb5bd;margin-left:6px;">(Select source shop first)</span>
+                            style="font-weight:400;color:#adb5bd;margin-left:6px;">({{ $t('select_source_shop_first') }})</span>
                     </div>
                     <div class="position-relative" style="max-width:480px;">
                         <div class="d-flex align-items-center gap-2 px-3">
                             <!-- <Search style="width:16px;height:16px;color:#adb5bd;flex-shrink:0;" /> -->
                             <app-input ref="searchInput" id="search" v-model="searchQuery" type="text"
-                                placeholder="Type serial number..." :disabled="!formData.from_tenant_id" />
+                                :placeholder="$t('type_serial_number')" :disabled="!formData.from_tenant_id" />
                         </div>
 
                         <!-- Dropdown results -->
@@ -220,9 +221,9 @@ const submit = async () => {
                                 <thead>
                                     <tr>
                                         <th class="st-th">#</th>
-                                        <th class="st-th">Serial No.</th>
-                                        <th class="st-th">Product</th>
-                                        <th class="st-th">Variant</th>
+                                        <th class="st-th">{{ $t('serial_no') }}</th>
+                                        <th class="st-th">{{ $t('product') }}</th>
+                                        <th class="st-th">{{ $t('variant') }}</th>
                                         <th class="st-th"></th>
                                     </tr>
                                 </thead>
@@ -255,15 +256,15 @@ const submit = async () => {
                                     <span class="st-muted">{{ idx + 1 }}</span>
                                 </div>
                                 <div class="st-mobile-field">
-                                    <span class="st-mobile-label">Serial No.</span>
+                                    <span class="st-mobile-label">{{ $t('serial_no') }}</span>
                                     <span class="st-serial">{{ item.serial_number }}</span>
                                 </div>
                                 <div class="st-mobile-field">
-                                    <span class="st-mobile-label">Product</span>
+                                    <span class="st-mobile-label">{{ $t('product') }}</span>
                                     <span class="st-bold">{{ item.product_name }}</span>
                                 </div>
                                 <div v-if="item.attributes && item.attributes !== 'Default'" class="st-mobile-field">
-                                    <span class="st-mobile-label">Variant</span>
+                                    <span class="st-mobile-label">{{ $t('variant') }}</span>
                                     <span class="st-badge">{{ item.attributes }}</span>
                                 </div>
                                 <div class="d-flex justify-content-end mt-2">
@@ -280,16 +281,16 @@ const submit = async () => {
                 <!-- Empty state -->
                 <div v-else class="text-center py-5 text-muted mb-4">
                     <div style="font-size:2rem;">📦</div>
-                    <div class="mt-2" style="font-size:0.88rem;">Search serial numbers to add items</div>
+                    <div class="mt-2" style="font-size:0.88rem;">{{ $t('search_serial_numbers_to_add_items') }}</div>
                 </div>
 
                 <!-- Footer buttons -->
                 <div class="d-flex justify-content-end gap-2 mt-2">
                     <button class="btn btn-light btn-sm px-4"
-                        @click="router.push({ name: 'stockTransfers' })">Cancel</button>
+                        @click="router.push({ name: 'stockTransfers' })">{{ $t('cancel') }}</button>
                     <button class="btn btn-primary btn-sm px-5" @click="submit" :disabled="preloader">
                         <span v-if="preloader" class="spinner-border spinner-border-sm me-1"></span>
-                        Create Transfer
+                        {{ $t('create_transfer') }}
                     </button>
                 </div>
 

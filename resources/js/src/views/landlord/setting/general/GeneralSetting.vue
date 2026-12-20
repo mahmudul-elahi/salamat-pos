@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { onMounted, ref } from "vue";
 import Attachment from "@/views/global/input/uploader/Attachment.vue";
 import Axios from "@/services/axios/index.js";
@@ -67,7 +68,7 @@ const submit = () => {
             if (response.status === 422) {
                 errors.value = response.data.errors;
             } else if (response.status === 413) {
-                toast.error('File is too large');
+                toast.error(appI18n.global.t('file_is_too_large'));
             } else {
                 errors.value = {};
                 toast.error(response.data.message);

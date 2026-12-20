@@ -82,7 +82,7 @@ onMounted(() => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Edit Care" />
+        <app-breadcrumb :page-title="$t('edit_care')" />
         <div class="card">
             <div class="card-body">
                 <app-loader v-if="pageLoader" />
@@ -99,7 +99,7 @@ onMounted(() => {
                     <div class="col-xl-2">
                         <app-input type="number"
                                    id="value"
-                                   label="Value (%)"
+                                   :label="$t('value_2')"
                                    label-required
                                    placeholder="1 - 100"
                                    v-model="formData.value"

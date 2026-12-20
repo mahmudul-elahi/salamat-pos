@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, watch, computed, onUnmounted } from 'vue'
 import { Modal } from "bootstrap";
 import Axios from "@/services/axios/index.js";
@@ -119,7 +120,7 @@ const onBulkDeleteConfirmed = async () => {
         removeFromLists(bulkDeleteIds.value);
         bulkDeleteIds.value = [];
     } catch (err) {
-        toast.error('Failed to delete some files.');
+        toast.error(appI18n.global.t('failed_to_delete_some_files'));
         console.error(err);
     } finally {
         preloader.value = false;
@@ -176,9 +177,9 @@ const copyUrl = async (text) => {
             document.execCommand("copy");
             document.body.removeChild(textarea);
         }
-        toast.success("Copied URL to clipboard");
+        toast.success(appI18n.global.t('copied_url_to_clipboard'));
     } catch (e) {
-        toast.error("Clipboard copy not supported in this browser.");
+        toast.error(appI18n.global.t('clipboard_copy_not_supported_in_this_browser'));
     }
 };
 
@@ -187,7 +188,7 @@ const copyUrl = async (text) => {
  */
 const showUploadError = (error) => {
     if (error?.response?.status === 413) {
-        toast.error('The upload is too large. Each file must be 10 MB or smaller.');
+        toast.error(appI18n.global.t('the_upload_is_too_large_each_file_must_be_10_mb_or_smaller'));
         return;
     }
     const validationErrors = error?.response?.data?.errors;
@@ -585,7 +586,7 @@ onMounted(() => {
 });
 </script>
 <template>
-    <app-modal :modal-id="modalId" modal-size="extra-large" title="Media Library" :preloader="preloader"
+    <app-modal :modal-id="modalId" modal-size="extra-large" :title="$t('media_library')" :preloader="preloader"
         @close="closeNewModal">
         <template v-slot:body>
             <div class="content-wrapper">
@@ -628,7 +629,7 @@ onMounted(() => {
                         <!-- Media Grid -->
                         <div class="media-folders">
                             <template v-if="!selectedFolder && !searchQuery.trim()">
-                                <h5>Folders</h5>
+                                <h5>{{ $t('folders') }}</h5>
                                 <ul class="media-folders-list">
                                     <folder-item v-for="folder in mediaFolders.filter(folder => folder.parent_id === null && folder.id !== 1)" :key="folder.id" :class="{ 'selected': selectedFolder?.id === folder.id }"
                                         :folder="folder" @open="openFolderPanel" @rename="askFolderRename"
@@ -691,7 +692,7 @@ onMounted(() => {
                                     </button>
                                     <button class="btn btn-outline-secondary btn-sm"
                                         @click="selectedFolderMediaIds = new Set()">
-                                        Clear
+                                        {{ $t('clear') }}
                                     </button>
                                 </div>
 
@@ -757,7 +758,7 @@ onMounted(() => {
                             </button>
 
                             <button class="btn btn-outline-secondary btn-sm" @click="selectedMediaIds = new Set()">
-                                Clear
+                                {{ $t('clear') }}
                             </button>
                         </div>
                         <!-- all media list -->
@@ -807,12 +808,12 @@ onMounted(() => {
 
             <bulk-delete-modal :show="isBulkDeleteModalVisible" :selected-ids="bulkDeleteIds"
         :title="`Move ${bulkDeleteIds.length} file${bulkDeleteIds.length === 1 ? '' : 's'} to the trash?`"
-        message="You can restore them from the trash, or delete them permanently there."
-        first-button-name="Move to trash"
+        :message="$t('you_can_restore_them_from_the_trash_or_delete_them_permanent')"
+        :first-button-name="$t('move_to_trash')"
                 @confirmed="onBulkDeleteConfirmed" @cancelled="isBulkDeleteModalVisible = false" />
-            <app-delete-modal v-if="isDeleteModal" title="Move this file to the trash?"
-        message="You can restore it from the trash, or delete it permanently there."
-        first-button-name="Move to trash" :selected-url="deleteUrl" @cancelled="cancelled"
+            <app-delete-modal v-if="isDeleteModal" :title="$t('move_this_file_to_the_trash')"
+        :message="$t('you_can_restore_it_from_the_trash_or_delete_it_permanently_t')"
+        :first-button-name="$t('move_to_trash')" :selected-url="deleteUrl" @cancelled="cancelled"
                 call-back-emit @confirm-success="removeFromLists([mediaIdToDelete])" />
             <trash-modal v-if="isTrashOpen" modal-id="trash-modal" @restored="refreshCurrentMedia"
                 @close="isTrashOpen = false" />
@@ -822,12 +823,12 @@ onMounted(() => {
                 @renamed="applyFolderName" @close="cancelFolderRename" />
             <app-delete-modal v-if="folderToDelete" modal-id="folder-delete-modal"
                 :title="`Delete the folder &quot;${folderToDelete.name}&quot;?`"
-                message="Its empty sub-folders are deleted too. A folder that still has files can't be deleted."
+                :message="$t('its_empty_sub_folders_are_deleted_too_a_folder_that_still_ha')"
                 :selected-url="folderDeleteUrl" call-back-emit @confirm-success="removeDeletedFolder"
                 @cancelled="cancelFolderDelete" />
 
             <div v-if="uploadingFiles.length" class="upload-progress-wrapper">
-                <h6 class="upload-progress-title">Uploading Files</h6>
+                <h6 class="upload-progress-title">{{ $t('uploading_files') }}</h6>
                 <ul class="upload-progress-list">
                     <li v-for="(file, index) in uploadingFiles" :key="index" class="upload-progress-item">
                         <div class="file-info">

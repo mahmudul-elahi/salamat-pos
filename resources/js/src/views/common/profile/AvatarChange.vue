@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, watch } from "vue";
 import { useProfileStore } from "@/stores/profile/profile.js";
 import Axios from "@/services/axios/index.js";
@@ -48,7 +49,7 @@ const handelSubmit = async () => {
         if (response.status === 422) {
             errors.value = response.data.errors;
         }else if (response.status === 413){
-            toast.error('File is too large');
+            toast.error(appI18n.global.t('file_is_too_large'));
         } else {
             toast.error(response.data.message);
         }

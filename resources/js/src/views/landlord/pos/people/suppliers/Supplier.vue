@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, markRaw, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { useOpenModal } from "@/composable/modal/useOpenModal.js";
@@ -155,19 +156,19 @@ const options = ref({
         },
 
         {
-            title: 'Rate Supplier',
+            title: appI18n.global.t('rate_supplier'),
             type: 'rate',
             icon: markRaw(Star),
             modifier: () => canAccess('update_supplier_ratings'),
         },
         {
-            title: 'Set Note',
+            title: appI18n.global.t('set_note'),
             type: 'note',
             icon: markRaw(Notes),
             modifier: () => canAccess('update_supplier_notes'),
         },
         {
-            title: 'Price Document',
+            title: appI18n.global.t('price_document'),
             type: 'price_document',
             icon: markRaw(Attachment),
             modifier: () => canAccess('update_supplier_price_documents'),

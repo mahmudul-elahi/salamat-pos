@@ -48,7 +48,7 @@ onMounted(checkStatus);
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="SSLCommerz Payment Status" modal-size="large" :show-footer="false"
+    <app-modal :modal-id="modalId" :title="$t('sslcommerz_payment_status')" modal-size="large" :show-footer="false"
         @close="$emit('close')">
         <template #body>
             <app-loader v-if="loading" />
@@ -69,7 +69,7 @@ onMounted(checkStatus);
                 <template v-if="transaction">
                     <div class="ssl-amount-card mb-3">
                         <div>
-                            <p class="ssl-label mb-1">Amount Paid</p>
+                            <p class="ssl-label mb-1">{{ $t('amount_paid') }}</p>
                             <p class="ssl-amount mb-0">{{ numberWithCurrencySymbol(transaction.amount) }}</p>
                         </div>
                         <span class="badge-square-light" :class="statusBadgeClass(transaction.status)">
@@ -79,39 +79,39 @@ onMounted(checkStatus);
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <p class="ssl-label mb-1">Transaction ID</p>
+                            <p class="ssl-label mb-1">{{ $t('transaction_id') }}</p>
                             <p class="ssl-value mb-0">{{ transaction.tran_id }}</p>
                         </div>
                         <div class="col-md-6" v-if="transaction.bank_tran_id">
-                            <p class="ssl-label mb-1">Bank Transaction ID</p>
+                            <p class="ssl-label mb-1">{{ $t('bank_transaction_id') }}</p>
                             <p class="ssl-value mb-0">{{ transaction.bank_tran_id }}</p>
                         </div>
                         <div class="col-md-6" v-if="transaction.val_id">
-                            <p class="ssl-label mb-1">Validation ID</p>
+                            <p class="ssl-label mb-1">{{ $t('validation_id') }}</p>
                             <p class="ssl-value mb-0">{{ transaction.val_id }}</p>
                         </div>
                         <div class="col-md-6" v-if="transaction.tran_date">
-                            <p class="ssl-label mb-1">Transaction Date</p>
+                            <p class="ssl-label mb-1">{{ $t('transaction_date') }}</p>
                             <p class="ssl-value mb-0">{{ transaction.tran_date }}</p>
                         </div>
                         <div class="col-md-6" v-if="transaction.validated_on">
-                            <p class="ssl-label mb-1">Validated On</p>
+                            <p class="ssl-label mb-1">{{ $t('validated_on') }}</p>
                             <p class="ssl-value mb-0">{{ transaction.validated_on }}</p>
                         </div>
                         <div class="col-md-6" v-if="transaction.card_type">
-                            <p class="ssl-label mb-1">Payment Method</p>
+                            <p class="ssl-label mb-1">{{ $t('payment_method') }}</p>
                             <p class="ssl-value mb-0">{{ transaction.card_type }}</p>
                         </div>
                         <div class="col-md-6" v-if="transaction.bank_gw">
-                            <p class="ssl-label mb-1">Gateway</p>
+                            <p class="ssl-label mb-1">{{ $t('gateway') }}</p>
                             <p class="ssl-value mb-0">{{ transaction.bank_gw }}</p>
                         </div>
                         <div class="col-md-6" v-if="transaction.store_amount">
-                            <p class="ssl-label mb-1">Store Amount (after fee)</p>
+                            <p class="ssl-label mb-1">{{ $t('store_amount_after_fee') }}</p>
                             <p class="ssl-value mb-0">{{ numberWithCurrencySymbol(transaction.store_amount) }}</p>
                         </div>
                         <div class="col-md-6" v-if="transaction.risk_title">
-                            <p class="ssl-label mb-1">Risk Level</p>
+                            <p class="ssl-label mb-1">{{ $t('risk_level') }}</p>
                             <p class="ssl-value mb-0">
                                 <span class="badge-square-light"
                                     :class="transaction.risk_level == 0 ? 'bg-success' : 'bg-warning'">
@@ -120,7 +120,7 @@ onMounted(checkStatus);
                             </p>
                         </div>
                         <div class="col-md-6" v-if="transaction.discount_amount > 0">
-                            <p class="ssl-label mb-1">Discount Applied</p>
+                            <p class="ssl-label mb-1">{{ $t('discount_applied') }}</p>
                             <p class="ssl-value mb-0">
                                 {{ numberWithCurrencySymbol(transaction.discount_amount) }}
                                 <span v-if="transaction.discount_percentage" class="text-muted small">
@@ -145,7 +145,7 @@ onMounted(checkStatus);
                 </div>
 
                 <button type="button" class="btn btn-sm btn-outline-primary mt-3" @click="checkStatus">
-                    Re-check
+                    {{ $t('re_check') }}
                 </button>
             </div>
         </template>

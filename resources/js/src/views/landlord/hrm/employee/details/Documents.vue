@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 defineOptions({ inheritAttrs: false });
 
 import { ref, onMounted } from 'vue';
@@ -89,10 +90,10 @@ const deleteDoc = async (doc) => {
     try {
         deleting.value = doc.id;
         await Axios.delete(`/admin/hrm/employee-documents/${doc.id}`);
-        toast.success('Document deleted.');
+        toast.success(appI18n.global.t('document_deleted'));
         documents.value = documents.value.filter(d => d.id !== doc.id);
     } catch {
-        toast.error('Failed to delete document.');
+        toast.error(appI18n.global.t('failed_to_delete_document'));
     } finally {
         deleting.value = null;
     }
@@ -124,8 +125,8 @@ const onOverlayClick = (e) => { if (e.target === e.currentTarget) closePreview()
 <template>
     <div>
         <div class="detail-section-header">
-            <h6 class="detail-section-title">Documents</h6>
-            <p class="detail-section-sub">Upload and manage employee documents and attachments</p>
+            <h6 class="detail-section-title">{{ $t('documents') }}</h6>
+            <p class="detail-section-sub">{{ $t('upload_and_manage_employee_documents_and_attachments') }}</p>
         </div>
 
         <!-- ── Upload form ────────────────────────── -->
@@ -135,14 +136,14 @@ const onOverlayClick = (e) => { if (e.target === e.currentTarget) closePreview()
                 <!-- Name -->
                 <div class="col-md-4">
                     <label class="form-label fw-semibold">
-                        Document Name <span class="text-danger">*</span>
+                        {{ $t('document_name') }} <span class="text-danger">*</span>
                     </label>
                     <input
                         v-model="name"
                         type="text"
                         class="form-control"
                         :class="{ 'is-invalid': nameError }"
-                        placeholder="e.g. NID Card, Resume"
+                        :placeholder="$t('e_g_nid_card_resume')"
                     />
                     <div v-if="nameError" class="invalid-feedback">{{ nameError }}</div>
                 </div>
@@ -150,7 +151,7 @@ const onOverlayClick = (e) => { if (e.target === e.currentTarget) closePreview()
                 <!-- Multi-uploader -->
                 <div class="col-md-8">
                     <label class="form-label fw-semibold">
-                        Attachments <span class="text-danger">*</span>
+                        {{ $t('attachments') }} <span class="text-danger">*</span>
                     </label>
                     <app-input
                         id="doc_files"
@@ -178,7 +179,7 @@ const onOverlayClick = (e) => { if (e.target === e.currentTarget) closePreview()
 
             <div v-else-if="!documents.length" class="doc-empty">
                 <Attachment class="doc-empty-icon" />
-                <p>No documents uploaded yet.</p>
+                <p>{{ $t('no_documents_uploaded_yet') }}</p>
             </div>
 
             <div v-else class="doc-list">
@@ -199,7 +200,7 @@ const onOverlayClick = (e) => { if (e.target === e.currentTarget) closePreview()
 
                     <div class="doc-row-actions">
                         <button class="btn btn-sm btn-outline-primary doc-btn" @click="openPreview(doc)">
-                            <Page /> View
+                            <Page /> {{ $t('view') }}
                         </button>
                         <button
                             class="btn btn-sm btn-outline-danger doc-btn"
@@ -231,7 +232,7 @@ const onOverlayClick = (e) => { if (e.target === e.currentTarget) closePreview()
                                 :href="previewDoc.file_url"
                                 :download="previewDoc.name"
                                 class="btn btn-sm btn-outline-secondary doc-btn"
-                                title="Download"
+                                :title="$t('download')"
                             >
                                 <Download />
                             </a>
@@ -239,11 +240,11 @@ const onOverlayClick = (e) => { if (e.target === e.currentTarget) closePreview()
                                 :href="previewDoc.file_url"
                                 target="_blank"
                                 class="btn btn-sm btn-outline-secondary doc-btn"
-                                title="Open in new tab"
+                                :title="$t('open_in_new_tab')"
                             >
                                 <OpenNewWindow />
                             </a>
-                            <button class="doc-preview-close" @click="closePreview" title="Close">
+                            <button class="doc-preview-close" @click="closePreview" :title="$t('close')">
                                 <Xmark />
                             </button>
                         </div>
@@ -271,13 +272,13 @@ const onOverlayClick = (e) => { if (e.target === e.currentTarget) closePreview()
                         <div v-else class="doc-preview-fallback">
                             <Page class="doc-preview-fallback-icon" />
                             <p class="doc-preview-fallback-title">{{ previewDoc.name }}</p>
-                            <p class="doc-preview-fallback-sub">This file type cannot be previewed in the browser.</p>
+                            <p class="doc-preview-fallback-sub">{{ $t('this_file_type_cannot_be_previewed_in_the_browser') }}</p>
                             <a
                                 :href="previewDoc.file_url"
                                 :download="previewDoc.name"
                                 class="btn btn-primary"
                             >
-                                <Download /> Download File
+                                <Download /> {{ $t('download_file') }}
                             </a>
                         </div>
                     </div>

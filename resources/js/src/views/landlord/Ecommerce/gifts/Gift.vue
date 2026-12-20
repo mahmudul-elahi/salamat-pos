@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, markRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { GIFTS, GIFT_STATUS } from '@/services/endpoints/Ecommerce.js'
@@ -35,7 +36,7 @@ const options = ref({
     showFilter: false,
     columns: [
         {
-            title: 'Type',
+            title: appI18n.global.t('type'),
             type: 'custom-html',
             key: 'pre_owned_id',
             modifier: (preOwnedId) => preOwnedId
@@ -140,7 +141,7 @@ const openDetail = async (row) => {
         const { data } = await Axios.get(`${GIFTS}/${row.id}`)
         detailData.value = data
     } catch {
-        toast.error('Failed to load gift details.')
+        toast.error(appI18n.global.t('failed_to_load_gift_details'))
         detailModal.value = false
     }
 }
@@ -255,7 +256,7 @@ const actionTiger = (row, action) => {
                                     <tbody>
                                         <tr v-if="!detailData.gift_variants?.length">
                                             <td colspan="4" class="text-center text-muted">
-                                                No gift items configured.
+                                                {{ $t('no_gift_items_configured') }}
                                             </td>
                                         </tr>
                                         <tr v-for="(item, idx) in detailData.gift_variants" :key="item.id">

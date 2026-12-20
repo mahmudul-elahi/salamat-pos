@@ -6,20 +6,20 @@ defineProps({
 
 <template>
     <div class="spacing-controls mb-3">
-        <label class="form-label d-block">Margin (px, outside space)</label>
+        <label class="form-label d-block">{{ $t('margin_px_outside_space') }}</label>
         <div class="d-flex gap-2 mb-2">
-            <input type="number" min="0" class="form-control" v-model="node.props.margin_top" placeholder="Top" />
-            <input type="number" min="0" class="form-control" v-model="node.props.margin_right" placeholder="Right" />
-            <input type="number" min="0" class="form-control" v-model="node.props.margin_bottom" placeholder="Bottom" />
-            <input type="number" min="0" class="form-control" v-model="node.props.margin_left" placeholder="Left" />
+            <input type="number" min="0" class="form-control" v-model="node.props.margin_top" :placeholder="$t('top')" />
+            <input type="number" min="0" class="form-control" v-model="node.props.margin_right" :placeholder="$t('right')" />
+            <input type="number" min="0" class="form-control" v-model="node.props.margin_bottom" :placeholder="$t('bottom')" />
+            <input type="number" min="0" class="form-control" v-model="node.props.margin_left" :placeholder="$t('left')" />
         </div>
 
-        <label class="form-label d-block">Padding (px, inside space)</label>
+        <label class="form-label d-block">{{ $t('padding_px_inside_space') }}</label>
         <div class="d-flex gap-2">
-            <input type="number" min="0" class="form-control" v-model="node.props.padding_top" placeholder="Top" />
-            <input type="number" min="0" class="form-control" v-model="node.props.padding_right" placeholder="Right" />
-            <input type="number" min="0" class="form-control" v-model="node.props.padding_bottom" placeholder="Bottom" />
-            <input type="number" min="0" class="form-control" v-model="node.props.padding_left" placeholder="Left" />
+            <input type="number" min="0" class="form-control" v-model="node.props.padding_top" :placeholder="$t('top')" />
+            <input type="number" min="0" class="form-control" v-model="node.props.padding_right" :placeholder="$t('right')" />
+            <input type="number" min="0" class="form-control" v-model="node.props.padding_bottom" :placeholder="$t('bottom')" />
+            <input type="number" min="0" class="form-control" v-model="node.props.padding_left" :placeholder="$t('left')" />
         </div>
     </div>
 </template>

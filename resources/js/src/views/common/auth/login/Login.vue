@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {ref} from "vue";
 import AuthLayout from "@/views/common/auth/layout/AuthLayout.vue";
 import {LOGIN_API, PASSKEY_LOGIN, PASSKEY_LOGIN_OPTIONS} from "@/services/endpoints/app.js";
@@ -64,7 +65,7 @@ const handlePasskeyLogin = async () => {
         } catch (error) {
             // The user closed the passkey prompt or it timed out: nothing to report.
             if (error?.name !== 'NotAllowedError' && error?.name !== 'AbortError') {
-                toast.error('This device could not use a passkey. Sign in with your password instead.');
+                toast.error(appI18n.global.t('this_device_could_not_use_a_passkey_sign_in_with_your_passwo'));
             }
             return;
         }
@@ -144,7 +145,7 @@ const handlePasskeyLogin = async () => {
                         @click="handlePasskeyLogin">
                         <app-button-loader v-if="passkeyPreloader"/>
                         <FingerprintCircle v-else/>
-                        Sign in with passkey
+                        {{ $t('sign_in_with_passkey') }}
                     </button>
                 </template>
             </form>

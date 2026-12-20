@@ -124,7 +124,7 @@ onMounted(() => {
                         <app-input
                             type="text"
                             id="street_address"
-                            label="Street Address"
+                            :label="$t('street_address')"
                             label-required
                             :placeholder="$t('enter_your_street_address')"
                             v-model="formData.street_address"

@@ -36,6 +36,13 @@ const handleScroll = (event) => {
     }
 };
 
+// Runs between the old page fading out and the new one fading in, so the new
+// page starts at the top and the jump is never visible.
+const scrollToTop = () => {
+    document.getElementById('scrollerContainer')?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+};
+
 // Function to remove the active class from the sidebar
 const sidebarOffCanvas = () => {
     const sidebar = document.querySelector('.sidebar-off-canvas.active');
@@ -59,7 +66,16 @@ const sidebarOffCanvas = () => {
         <div class="sidebar-overlay"></div>
         <!-- Main content area where router views will be rendered -->
         <div class="main-panel">
-            <router-view/>
+            <!-- The wrapper div gives <transition> one element to animate, whatever
+                 the page's own root looks like. Keyed by route name so a page that
+                 only changes params (edit-sale/1 → 2) is reused, as before. -->
+            <router-view v-slot="{ Component, route }">
+                <transition name="page" mode="out-in" @after-leave="scrollToTop">
+                    <div :key="route.name ?? route.path" class="page-view">
+                        <component :is="Component"/>
+                    </div>
+                </transition>
+            </router-view>
         </div>
     </div>
 </template>

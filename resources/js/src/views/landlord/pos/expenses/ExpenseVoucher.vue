@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { onMounted, ref } from "vue";
 import { useToast } from "vue-toastification";
 import { EXPENSES } from "@/services/endpoints/landlord.js";
@@ -21,7 +22,7 @@ const loadVoucherData = () => {
     preloader.value = true;
     Axios.get(`${EXPENSES}/${props.id}/voucher`)
         .then(({ data }) => { voucher.value = data; })
-        .catch(() => toast.error("Failed to load expense voucher."))
+        .catch(() => toast.error(appI18n.global.t('failed_to_load_expense_voucher')))
         .finally(() => { preloader.value = false; });
 };
 
@@ -101,16 +102,16 @@ onMounted(() => loadVoucherData());
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Expense Voucher">
+        <app-breadcrumb :page-title="$t('expense_voucher')">
             <template #breadcrumb-actions>
                 <div class="d-flex align-items-center gap-2">
                     <button class="btn btn-light btn-sm d-flex align-items-center gap-1"
                         @click="router.push('/expenses')">
-                        <NavArrowLeft style="width:15px;height:15px;" /> Back
+                        <NavArrowLeft style="width:15px;height:15px;" /> {{ $t('back_2') }}
                     </button>
                     <button v-if="voucher" class="btn btn-primary btn-sm d-flex align-items-center gap-1"
                         @click="printVoucher">
-                        <Printer style="width:15px;height:15px;" /> Print Voucher
+                        <Printer style="width:15px;height:15px;" /> {{ $t('print_voucher') }}
                     </button>
                 </div>
             </template>
@@ -127,14 +128,14 @@ onMounted(() => loadVoucherData());
                         style="max-width:130px;height:auto;display:block;margin-bottom:10px;">
                     <div v-else class="brand-text">{{ voucher.tenant_settings?.company_name || 'TEKZO' }}</div>
 
-                    <div class="info-row"><b>Shop :</b> {{ voucher.tenant || '-' }}</div>
-                    <div class="info-row"><b>Category :</b> {{ voucher.category || '-' }}</div>
-                    <div class="info-row"><b>Created By :</b> {{ voucher.created_by || '-' }}</div>
+                    <div class="info-row"><b>{{ $t('shop') }} :</b> {{ voucher.tenant || '-' }}</div>
+                    <div class="info-row"><b>{{ $t('category') }} :</b> {{ voucher.category || '-' }}</div>
+                    <div class="info-row"><b>{{ $t('created_by') }} :</b> {{ voucher.created_by || '-' }}</div>
                 </div>
                 <div class="voucher-info">
-                    <h1 class="voucher-heading">Expense Voucher</h1>
-                    <div class="info-row"><b>Date :</b> {{ formatDateToLocal(voucher.date) }}</div>
-                    <div class="info-row"><b>Voucher No :</b> {{ voucher.invoice_number }}</div>
+                    <h1 class="voucher-heading">{{ $t('expense_voucher') }}</h1>
+                    <div class="info-row"><b>{{ $t('date') }} :</b> {{ formatDateToLocal(voucher.date) }}</div>
+                    <div class="info-row"><b>{{ $t('voucher_no') }} :</b> {{ voucher.invoice_number }}</div>
                 </div>
             </div>
 
@@ -144,17 +145,17 @@ onMounted(() => loadVoucherData());
                 <div class="details-box">
                     <table class="details-table">
                         <tr>
-                            <td class="label-col">Title</td>
+                            <td class="label-col">{{ $t('title') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ voucher.title || '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="label-col">Payment Method</td>
+                            <td class="label-col">{{ $t('payment_method') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ voucher.payment_method || '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="label-col">Note</td>
+                            <td class="label-col">{{ $t('note') }}</td>
                             <td class="sep-col">:</td>
                             <td>{{ voucher.note || '-' }}</td>
                         </tr>
@@ -162,7 +163,7 @@ onMounted(() => loadVoucherData());
                 </div>
 
                 <div class="amount-box">
-                    <div class="amount-label">Amount</div>
+                    <div class="amount-label">{{ $t('amount') }}</div>
                     <div class="amount-value">৳ {{ fmt(voucher.amount) }}</div>
                 </div>
             </div>
@@ -179,15 +180,15 @@ onMounted(() => loadVoucherData());
             <div class="signature-container clearfix">
                 <div class="signature-box">
                     <div class="signature-line"></div>
-                    <div class="signature-label">Prepared By</div>
+                    <div class="signature-label">{{ $t('prepared_by') }}</div>
                 </div>
                 <div class="signature-box signature-box-right">
                     <div class="signature-line"></div>
-                    <div class="signature-label">Approved By</div>
+                    <div class="signature-label">{{ $t('approved_by') }}</div>
                 </div>
             </div>
 
-            <div class="footer-msg">Thank You!</div>
+            <div class="footer-msg">{{ $t('thank_you') }}</div>
         </div>
     </div>
 </template>

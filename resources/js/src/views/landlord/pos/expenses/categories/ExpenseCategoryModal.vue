@@ -46,7 +46,7 @@ const submit = () => {
                 </div>
                 <div class="col-xl-6">
                     <Attachment
-                        label="Logo (Optional)"
+                        :label="$t('logo_optional')"
                         :value="formData.logo"
                         :showInput="false"
                         :error="$errors(errors, 'logo')"

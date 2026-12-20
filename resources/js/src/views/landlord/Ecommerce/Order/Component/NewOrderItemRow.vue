@@ -54,21 +54,21 @@ const variantLabel = (variant) => {
     <div class="border rounded p-3 mb-3">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="fw-semibold">Product {{ index + 1 }}</span>
-            <button v-if="canRemove" type="button" class="btn btn-white btn-sm" title="Remove"
+            <button v-if="canRemove" type="button" class="btn btn-white btn-sm" :title="$t('remove')"
                 @click="emit('remove')">
                 <Trash width="16" height="16" />
             </button>
         </div>
 
-        <app-input type="advance-search-select" :id="`new_item_product_${index}`" label="Product" label-required
+        <app-input type="advance-search-select" :id="`new_item_product_${index}`" :label="$t('product')" label-required
             list-value-field="name" v-model="row.product_id" :loading-length="10" :fetch-url="SELECTED_PRODUCT"
-            choose-label="Choose a product" />
+            :choose-label="$t('choose_a_product')" />
 
         <div class="mt-3">
-            <label class="form-label fw-semibold">Variant</label>
+            <label class="form-label fw-semibold">{{ $t('variant') }}</label>
             <app-loader v-if="variantsLoading" />
-            <p v-else-if="!row.product_id" class="text-muted mb-0">Choose a product first.</p>
-            <p v-else-if="!variants.length" class="text-muted mb-0">No variants found for this product.</p>
+            <p v-else-if="!row.product_id" class="text-muted mb-0">{{ $t('choose_a_product_first') }}</p>
+            <p v-else-if="!variants.length" class="text-muted mb-0">{{ $t('no_variants_found_for_this_product') }}</p>
             <div v-else class="row g-2">
                 <div class="col-md-6" v-for="variant in variants" :key="variant.id">
                     <div class="variant-option" :class="{
@@ -90,21 +90,21 @@ const variantLabel = (variant) => {
 
         <div class="row g-3 mt-1">
             <div class="col-md-4">
-                <app-input type="number" :id="`new_item_qty_${index}`" label="Quantity" label-required
+                <app-input type="number" :id="`new_item_qty_${index}`" :label="$t('quantity')" label-required
                     v-model="row.quantity" min="1" />
             </div>
             <div class="col-md-4">
-                <app-input type="number" :id="`new_item_price_${index}`" label="Unit Price" label-required
+                <app-input type="number" :id="`new_item_price_${index}`" :label="$t('unit_price')" label-required
                     v-model="row.product_price" min="0" step="0.01" />
             </div>
             <div class="col-md-4">
-                <app-input type="number" :id="`new_item_discount_${index}`" label="Discount (per unit)"
+                <app-input type="number" :id="`new_item_discount_${index}`" :label="$t('discount_per_unit')"
                     v-model="row.discount_amount" min="0" step="0.01" />
             </div>
         </div>
 
         <div class="text-end mt-2">
-            <span class="text-muted me-2">Line total</span>
+            <span class="text-muted me-2">{{ $t('line_total') }}</span>
             <strong>{{ lineTotal.toFixed(2) }}</strong>
         </div>
     </div>

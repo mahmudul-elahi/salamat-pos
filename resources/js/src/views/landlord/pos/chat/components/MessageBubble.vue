@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {computed, ref} from "vue";
 import {useToast} from "vue-toastification";
 import {Check, Clock, DoubleCheck, OpenNewWindow, Page, Reply, WarningCircle} from "@iconoir/vue";
@@ -16,10 +17,10 @@ const props = defineProps({
 defineEmits(["show-quoted"]);
 
 const STATUS_ICONS = {
-    queued: {icon: Clock, label: "Sending"},
-    sent: {icon: Check, label: "Sent"},
-    delivered: {icon: DoubleCheck, label: "Delivered"},
-    read: {icon: DoubleCheck, label: "Read"},
+    queued: {icon: Clock, label: appI18n.global.t('sending')},
+    sent: {icon: Check, label: appI18n.global.t('sent')},
+    delivered: {icon: DoubleCheck, label: appI18n.global.t('delivered')},
+    read: {icon: DoubleCheck, label: appI18n.global.t('read')},
 };
 const MEDIA_TAGS = {image: "img", sticker: "img", ephemeral: "img", video: "video", audio: "audio"};
 
@@ -82,9 +83,9 @@ async function retry() {
             <div v-if="showsLabel" class="message-label">
                 <Page v-if="message.type === 'document'" width="18" height="18" />
                 <span>{{ typeLabel(message) }}<template v-if="message.template_name">: {{ message.template_name }}</template></span>
-                <span v-if="isMediaBroken">is no longer available</span>
+                <span v-if="isMediaBroken">{{ $t('is_no_longer_available') }}</span>
                 <a v-else-if="message.media_url" :href="message.media_url" target="_blank" rel="noopener">
-                    Open <OpenNewWindow width="14" height="14" />
+                    {{ $t('open') }} <OpenNewWindow width="14" height="14" />
                 </a>
             </div>
 
@@ -105,15 +106,15 @@ async function retry() {
             </span>
         </div>
 
-        <button v-if="canQuote" type="button" class="quote-button" title="Reply to this message" @click="store.replyingTo = message">
+        <button v-if="canQuote" type="button" class="quote-button" :title="$t('reply_to_this_message')" @click="store.replyingTo = message">
             <Reply width="17" height="17" />
-            <span class="visually-hidden">Reply to this message</span>
+            <span class="visually-hidden">{{ $t('reply_to_this_message') }}</span>
         </button>
 
         <div v-if="message.status === 'failed'" class="message-failed">
             <WarningCircle width="16" height="16" class="flex-shrink-0" />
             <span>Not sent. {{ message.error_message }}</span>
-            <button type="button" :disabled="isRetrying" @click="retry">Try again</button>
+            <button type="button" :disabled="isRetrying" @click="retry">{{ $t('try_again') }}</button>
         </div>
     </div>
 </template>

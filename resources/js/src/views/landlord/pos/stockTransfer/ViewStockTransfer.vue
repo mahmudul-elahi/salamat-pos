@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, nextTick } from 'vue';
 import { Modal } from 'bootstrap';
 import { NavArrowLeft, Check, Xmark, Printer } from '@iconoir/vue';
@@ -26,16 +27,16 @@ const confirmConfig = {
     approve: {
         icon: Check,
         iconClass: 'text-success',
-        title: 'Approve Transfer?',
-        message: 'Serials will be moved to the destination shop immediately. This cannot be undone.',
+        title: appI18n.global.t('approve_transfer'),
+        message: appI18n.global.t('serials_will_be_moved_to_the_destination_shop_immediately_th'),
         btnClass: 'btn-success',
         btnLabel: 'Approve',
     },
     cancel: {
         icon: Xmark,
         iconClass: 'text-danger',
-        title: 'Cancel Transfer?',
-        message: 'This transfer will be marked as cancelled.',
+        title: appI18n.global.t('cancel_transfer'),
+        message: appI18n.global.t('this_transfer_will_be_marked_as_cancelled'),
         btnClass: 'btn-danger',
         btnLabel: 'Cancel Transfer',
     },
@@ -82,7 +83,7 @@ const load = async () => {
         const { data } = await Axios.get(`${STOCK_TRANSFERS}/${props.id}`);
         transfer.value = data;
     } catch {
-        toast.error('Failed to load transfer.');
+        toast.error(appI18n.global.t('failed_to_load_transfer'));
     } finally {
         loading.value = false;
     }
@@ -195,7 +196,7 @@ ${el.innerHTML}
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Stock Transfer Detail" />
+        <app-breadcrumb :page-title="$t('stock_transfer_detail')" />
         <app-loader v-if="loading" />
 
         <template v-else-if="transfer">
@@ -207,7 +208,7 @@ ${el.innerHTML}
                         <div class="d-flex align-items-center gap-3">
                             <button class="btn btn-light btn-sm d-flex align-items-center gap-1"
                                 @click="router.push({ name: 'stockTransfers' })">
-                                <NavArrowLeft style="width:15px;height:15px;" /> Back
+                                <NavArrowLeft style="width:15px;height:15px;" /> {{ $t('back_2') }}
                             </button>
                             <div>
                                 <span style="font-size:1rem;font-weight:700;color:#212529;">
@@ -226,7 +227,7 @@ ${el.innerHTML}
                                 style="background:#fff7ed;border:1px solid #fed7aa;color:#92400e;font-weight:600;"
                                 @click="printTransfer">
                                 <Printer style="width:15px;height:15px;" />
-                                Print
+                                {{ $t('print') }}
                             </button>
                             <template v-if="transfer.status === 'draft' && (canAccess('approve_stock_transfers') || canAccess('cancel_stock_transfers'))">
                             <button v-if="canAccess('approve_stock_transfers')"
@@ -237,7 +238,7 @@ ${el.innerHTML}
                                 @click="openConfirm('approve')">
                                 <span v-if="actionLoading" class="spinner-border spinner-border-sm"></span>
                                 <Check v-else style="width:15px;height:15px;" />
-                                Approve
+                                {{ $t('approve') }}
                             </button>
                             <button v-if="canAccess('cancel_stock_transfers')"
                                 class="btn btn-sm px-4 d-flex align-items-center gap-2"
@@ -245,7 +246,7 @@ ${el.innerHTML}
                                 :disabled="actionLoading" @click="openConfirm('cancel')">
                                 <span v-if="actionLoading" class="spinner-border spinner-border-sm"></span>
                                 <Xmark v-else style="width:15px;height:15px;" />
-                                Cancel
+                                {{ $t('cancel') }}
                             </button>
                             </template>
                         </div>
@@ -255,50 +256,50 @@ ${el.innerHTML}
                     <div v-if="transfer.status === 'draft' && hasUnavailable()"
                         class="mb-3 px-3 py-2 rounded-2 d-flex align-items-center gap-2"
                         style="background:#fff5f5;border:1px solid #ffd0d0;font-size:0.83rem;color:#e03131;">
-                        ⚠️ Some serials are no longer available in the source shop. Approval is blocked.
+                        {{ $t('some_serials_are_no_longer_available_in_the_source_shop_appr') }}
                     </div>
 
                     <!-- Info cards -->
                     <div class="row g-3 mb-4">
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">From Shop</div>
+                                <div class="info-label">{{ $t('from_shop') }}</div>
                                 <div class="info-value">{{ transfer.from_tenant?.name ?? '-' }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">To Shop</div>
+                                <div class="info-label">{{ $t('to_shop') }}</div>
                                 <div class="info-value">{{ transfer.to_tenant?.name ?? '-' }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Transfer Date</div>
+                                <div class="info-label">{{ $t('transfer_date') }}</div>
                                 <div class="info-value">{{ transfer.transfer_date }}</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Created By</div>
+                                <div class="info-label">{{ $t('created_by') }}</div>
                                 <div class="info-value">{{ transfer.created_by ?? '-' }}</div>
                             </div>
                         </div>
                         <div v-if="transfer.approved_by" class="col-6 col-md-2">
                             <div class="info-card info-card--approved">
-                                <div class="info-label" style="color:#2f9e44;">Approved By</div>
+                                <div class="info-label" style="color:#2f9e44;">{{ $t('approved_by') }}</div>
                                 <div class="info-value" style="color:#2f9e44;">{{ transfer.approved_by }}</div>
                             </div>
                         </div>
                         <div v-if="transfer.cancelled_by" class="col-6 col-md-2">
                             <div class="info-card info-card--cancelled">
-                                <div class="info-label" style="color:#e03131;">Cancelled By</div>
+                                <div class="info-label" style="color:#e03131;">{{ $t('cancelled_by') }}</div>
                                 <div class="info-value" style="color:#e03131;">{{ transfer.cancelled_by }}</div>
                             </div>
                         </div>
                         <div v-if="transfer.note" class="col-6 col-md-2">
                             <div class="info-card">
-                                <div class="info-label">Note</div>
+                                <div class="info-label">{{ $t('note') }}</div>
                                 <div class="info-value" style="font-weight:400;font-size:0.85rem;">{{ transfer.note }}</div>
                             </div>
                         </div>
@@ -316,11 +317,11 @@ ${el.innerHTML}
                                 <thead>
                                     <tr>
                                         <th class="vst-th">#</th>
-                                        <th class="vst-th">Serial No.</th>
-                                        <th class="vst-th">Product</th>
-                                        <th class="vst-th">SKU</th>
-                                        <th class="vst-th">Variant</th>
-                                        <th v-if="transfer.status === 'draft'" class="vst-th text-center">Status</th>
+                                        <th class="vst-th">{{ $t('serial_no') }}</th>
+                                        <th class="vst-th">{{ $t('product') }}</th>
+                                        <th class="vst-th">{{ $t('sku') }}</th>
+                                        <th class="vst-th">{{ $t('variant') }}</th>
+                                        <th v-if="transfer.status === 'draft'" class="vst-th text-center">{{ $t('status') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -338,8 +339,8 @@ ${el.innerHTML}
                                             <span v-else class="vst-muted">-</span>
                                         </td>
                                         <td v-if="transfer.status === 'draft'" class="vst-td text-center">
-                                            <span v-if="item.is_available" class="vst-status vst-status--ok">Available</span>
-                                            <span v-else class="vst-status vst-status--err">Not Available</span>
+                                            <span v-if="item.is_available" class="vst-status vst-status--ok">{{ $t('available') }}</span>
+                                            <span v-else class="vst-status vst-status--err">{{ $t('not_available') }}</span>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -364,26 +365,26 @@ ${el.innerHTML}
                                     <span class="mobile-item-value vst-muted">{{ idx + 1 }}</span>
                                 </div>
                                 <div class="mobile-item-field">
-                                    <span class="mobile-item-label">Serial No.</span>
+                                    <span class="mobile-item-label">{{ $t('serial_no') }}</span>
                                     <span class="mobile-item-value vst-serial">{{ item.serial_number }}</span>
                                 </div>
                                 <div class="mobile-item-field">
-                                    <span class="mobile-item-label">Product</span>
+                                    <span class="mobile-item-label">{{ $t('product') }}</span>
                                     <span class="mobile-item-value vst-bold">{{ item.product_name }}</span>
                                 </div>
                                 <div class="mobile-item-field">
-                                    <span class="mobile-item-label">SKU</span>
+                                    <span class="mobile-item-label">{{ $t('sku') }}</span>
                                     <span class="mobile-item-value">{{ item.sku }}</span>
                                 </div>
                                 <div v-if="item.attributes" class="mobile-item-field">
-                                    <span class="mobile-item-label">Variant</span>
+                                    <span class="mobile-item-label">{{ $t('variant') }}</span>
                                     <span class="mobile-item-value"><span class="vst-badge">{{ item.attributes }}</span></span>
                                 </div>
                                 <div v-if="transfer.status === 'draft'" class="mobile-item-field">
-                                    <span class="mobile-item-label">Status</span>
+                                    <span class="mobile-item-label">{{ $t('status') }}</span>
                                     <span class="mobile-item-value">
-                                        <span v-if="item.is_available" class="vst-status vst-status--ok">Available</span>
-                                        <span v-else class="vst-status vst-status--err">Not Available</span>
+                                        <span v-if="item.is_available" class="vst-status vst-status--ok">{{ $t('available') }}</span>
+                                        <span v-else class="vst-status vst-status--err">{{ $t('not_available') }}</span>
                                     </span>
                                 </div>
                             </div>
@@ -404,7 +405,7 @@ ${el.innerHTML}
                     <div class="sti-masthead clearfix">
                         <div class="sti-title-row">
                             <div>
-                                <div class="sti-kicker">Stock Transfer Note</div>
+                                <div class="sti-kicker">{{ $t('stock_transfer_note') }}</div>
                                 <div class="sti-ref">{{ transfer.reference_no }}</div>
                             </div>
                             <div class="sti-meta">
@@ -419,12 +420,12 @@ ${el.innerHTML}
 
                     <div class="sti-route">
                         <div class="sti-route-card">
-                            <div class="sti-route-label">From</div>
+                            <div class="sti-route-label">{{ $t('from') }}</div>
                             <div class="sti-route-shop">{{ transfer.from_tenant?.name ?? '-' }}</div>
                         </div>
                         <div class="sti-route-arrow">&rarr;</div>
                         <div class="sti-route-card sti-route-card--to">
-                            <div class="sti-route-label">To</div>
+                            <div class="sti-route-label">{{ $t('to') }}</div>
                             <div class="sti-route-shop">{{ transfer.to_tenant?.name ?? '-' }}</div>
                         </div>
                     </div>
@@ -434,10 +435,10 @@ ${el.innerHTML}
                             <thead>
                                 <tr>
                                     <th style="width:38px;">#</th>
-                                    <th>Serial No.</th>
-                                    <th>Product</th>
-                                    <th>SKU</th>
-                                    <th>Variant</th>
+                                    <th>{{ $t('serial_no') }}</th>
+                                    <th>{{ $t('product') }}</th>
+                                    <th>{{ $t('sku') }}</th>
+                                    <th>{{ $t('variant') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -464,11 +465,11 @@ ${el.innerHTML}
 
                     <div class="sti-summary clearfix">
                         <div class="sti-summary-note">
-                            <div v-if="transfer.note"><strong>Note:</strong> {{ transfer.note }}</div>
+                            <div v-if="transfer.note"><strong>{{ $t('note') }}:</strong> {{ transfer.note }}</div>
                         </div>
                         <div class="sti-summary-total">
                             <div class="sti-total-pill">
-                                <div class="sti-total-label">Total Serials</div>
+                                <div class="sti-total-label">{{ $t('total_serials') }}</div>
                                 <div class="sti-total-value">{{ transfer.items?.length ?? 0 }}</div>
                             </div>
                         </div>
@@ -477,19 +478,19 @@ ${el.innerHTML}
                     <div class="sti-signatures">
                         <div class="sti-sig">
                             <div class="sti-sig-line">{{ transfer.created_by ?? '-' }}</div>
-                            <div class="sti-sig-role">Prepared By</div>
+                            <div class="sti-sig-role">{{ $t('prepared_by') }}</div>
                         </div>
                         <div class="sti-sig">
                             <div class="sti-sig-line">{{ transfer.approved_by ?? ' ' }}</div>
-                            <div class="sti-sig-role">Approved By</div>
+                            <div class="sti-sig-role">{{ $t('approved_by') }}</div>
                         </div>
                         <div class="sti-sig">
                             <div class="sti-sig-line">&nbsp;</div>
-                            <div class="sti-sig-role">Received By</div>
+                            <div class="sti-sig-role">{{ $t('received_by') }}</div>
                         </div>
                     </div>
 
-                    <div class="sti-footer">This is a system-generated stock transfer note.</div>
+                    <div class="sti-footer">{{ $t('this_is_a_system_generated_stock_transfer_note') }}</div>
                 </div>
             </div>
         </template>

@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
                                         {{ employee.days[d.day] }}
                                     </span>
                                     <span v-if="employee.late_days?.includes(d.day)"
-                                        class="late-dot" title="Late"></span>
+                                        class="late-dot" :title="$t('late')"></span>
                                 </div>
                             </td>
                             <td class="text-center">

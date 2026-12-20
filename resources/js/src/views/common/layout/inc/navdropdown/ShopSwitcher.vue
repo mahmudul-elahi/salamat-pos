@@ -42,7 +42,7 @@ onMounted(fetchShops);
     <li class="nav-item shop-switcher-wrapper dropdown py-0" @click.stop>
         <a class="shop-trigger dropdown-toggle"
             href="#" id="dropdownShopSwitcher" data-bs-toggle="dropdown" aria-expanded="false"
-            aria-label="Switch Shop" :title="currentShop?.name">
+            :aria-label="$t('switch_shop')" :title="currentShop?.name">
             <span class="shop-icon-wrap">
                 <Building />
             </span>
@@ -55,7 +55,7 @@ onMounted(fetchShops);
 
             <div class="shop-dropdown-header">
                 <Building />
-                <span>Switch Shop</span>
+                <span>{{ $t('switch_shop') }}</span>
             </div>
 
             <div class="shop-list">

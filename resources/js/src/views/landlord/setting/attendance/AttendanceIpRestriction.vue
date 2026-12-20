@@ -78,8 +78,8 @@ onMounted(fetchSettings);
             <!-- IP Validation radio -->
             <div class="ai-row">
                 <div class="ai-row__label">
-                    <p class="ai-row__title">IP Validation</p>
-                    <p class="ai-row__sub">Restrict or allow network IP addresses for Punch In.</p>
+                    <p class="ai-row__title">{{ $t('ip_validation') }}</p>
+                    <p class="ai-row__sub">{{ $t('restrict_or_allow_network_ip_addresses_for_punch_in') }}</p>
                 </div>
                 <div class="ai-row__body">
                     <div class="ip-radio-group">
@@ -129,7 +129,7 @@ onMounted(fetchSettings);
 
                         <button type="button" class="ip-add-btn" @click="addRow">
                             <Plus width="15" height="15" />
-                            Add IP
+                            {{ $t('add_ip') }}
                         </button>
                     </div>
                 </div>
@@ -140,7 +140,7 @@ onMounted(fetchSettings);
                     :disabled="preloader" @click="submit">
                     <app-button-loader v-if="preloader" />
                     <CheckCircle v-else width="16" height="16" />
-                    Save
+                    {{ $t('save') }}
                 </button>
             </div>
         </template>

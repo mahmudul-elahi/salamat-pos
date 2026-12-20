@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import Axios from '@/services/axios/index.js';
@@ -37,21 +38,21 @@ const STATUS_STYLE = {
 };
 
 const LEGEND_ITEMS = [
-    { label: 'Absent',  key: 'absent'  },
-    { label: 'Weekend', key: 'weekend' },
-    { label: 'Late',    key: 'late'    },
-    { label: 'Early',   key: 'early'   },
-    { label: 'Regular', key: 'regular' },
-    { label: 'Holiday', key: 'holiday' },
+    { label: appI18n.global.t('absent'),  key: 'absent'  },
+    { label: appI18n.global.t('weekend'), key: 'weekend' },
+    { label: appI18n.global.t('late'),    key: 'late'    },
+    { label: appI18n.global.t('early'),   key: 'early'   },
+    { label: appI18n.global.t('regular'), key: 'regular' },
+    { label: appI18n.global.t('holiday'), key: 'holiday' },
 ];
 
 const CHART_CONFIG = [
-    { key: 'late',    label: 'Late',    color: '#f59e0b' },
-    { key: 'absent',  label: 'Absent',  color: '#ef4444' },
-    { key: 'regular', label: 'Regular', color: '#22c55e' },
-    { key: 'early',   label: 'Early',   color: '#3b82f6' },
-    { key: 'holiday', label: 'Holiday', color: '#94a3b8' },
-    { key: 'weekend', label: 'Weekend', color: '#7c3aed' },
+    { key: 'late',    label: appI18n.global.t('late'),    color: '#f59e0b' },
+    { key: 'absent',  label: appI18n.global.t('absent'),  color: '#ef4444' },
+    { key: 'regular', label: appI18n.global.t('regular'), color: '#22c55e' },
+    { key: 'early',   label: appI18n.global.t('early'),   color: '#3b82f6' },
+    { key: 'holiday', label: appI18n.global.t('holiday'), color: '#94a3b8' },
+    { key: 'weekend', label: appI18n.global.t('weekend'), color: '#7c3aed' },
 ];
 
 /* ── Calendar ──────────────────────────────────────── */
@@ -181,8 +182,8 @@ onBeforeUnmount(() => { if (chartInstance) chartInstance.destroy(); });
 <template>
     <div>
         <div class="detail-section-header">
-            <h6 class="detail-section-title">Attendance Overview</h6>
-            <p class="detail-section-sub">Monthly attendance calendar and statistics</p>
+            <h6 class="detail-section-title">{{ $t('attendance_overview') }}</h6>
+            <p class="detail-section-sub">{{ $t('monthly_attendance_calendar_and_statistics') }}</p>
         </div>
 
         <div class="row g-4 align-items-stretch">
@@ -263,7 +264,7 @@ onBeforeUnmount(() => { if (chartInstance) chartInstance.destroy(); });
             <div class="col-12 col-lg-6 d-flex">
             <div class="att-card att-card--overview">
                 <div class="att-card-header">
-                    <span class="att-month-name" style="font-size:14px;">Leave Overview</span>
+                    <span class="att-month-name" style="font-size:14px;">{{ $t('leave_overview') }}</span>
                 </div>
 
                 <app-loader v-if="loading" />

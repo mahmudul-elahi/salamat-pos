@@ -143,7 +143,7 @@ const actionTiger = (row, action) => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Payment List" />
+        <app-breadcrumb :page-title="$t('payment_list')" />
 
         <app-datatable :id="tableId" :options="options" @action="actionTiger" />
 

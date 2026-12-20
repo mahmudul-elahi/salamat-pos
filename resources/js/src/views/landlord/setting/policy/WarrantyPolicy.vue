@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, inject } from 'vue';
 import { POLICY_SETTINGS, POLICY_SETTINGS_UPDATE } from "@/services/endpoints/landlord.js";
 import Axios from "@/services/axios/index.js";
@@ -62,7 +63,7 @@ const submit = () => {
             if (!formData.value.id && data.result?.id) {
                 formData.value.id = data.result.id;
             }
-            toast.success("Policy updated successfully!");
+            toast.success(appI18n.global.t('policy_updated_successfully'));
         })
         .catch(err => {
             errors.value = err.response?.data?.errors || {};

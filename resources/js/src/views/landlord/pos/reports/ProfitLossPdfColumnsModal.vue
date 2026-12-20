@@ -27,7 +27,7 @@ const submit = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="Select PDF Columns" save-button-label="Generate PDF"
+    <app-modal :modal-id="modalId" :title="$t('select_pdf_columns')" :save-button-label="$t('generate_pdf')"
         @submit="submit" @close="$emit('close')">
         <template #body>
             <p class="text-muted mb-3">SL, Date, Invoice Number, Total Sale, Total Purchase &amp; Profit/Loss are always included.</p>

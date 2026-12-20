@@ -73,27 +73,27 @@ const save = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="large" title="More Information" @close="$emit('close')" @submit="save">
+    <app-modal :modal-id="modalId" modal-size="large" :title="$t('more_information')" @close="$emit('close')" @submit="save">
 
         <template #body>
             <div class="row g-3">
                 <div class="col-4">
-                    <app-input type="select" label="Condition" id="condition" v-model="localData.condition"
+                    <app-input type="select" :label="$t('condition')" id="condition" v-model="localData.condition"
                         :options="conditionList" />
                 </div>
 
                 <div class="col-4">
-                    <app-input type="select" label="Storage" id="storage" v-model="localData.storage"
+                    <app-input type="select" :label="$t('storage')" id="storage" v-model="localData.storage"
                         :options="storageList" />
                 </div>
 
                 <div class="col-4">
-                    <app-input type="select" id="region" label="Region" v-model="localData.region"
+                    <app-input type="select" id="region" :label="$t('region')" v-model="localData.region"
                         :options="regionList" />
                 </div>
 
                 <div class="col-12">
-                    <label class="mb-2">Photos</label>
+                    <label class="mb-2">{{ $t('photos') }}</label>
 
                     <app-input type="multi-image-uploader" id="multi-image-uploader" :initialFiles="localData.photos"
                         @getFiles="updatePhotos" @changeFile="mediaLibraryModal" />

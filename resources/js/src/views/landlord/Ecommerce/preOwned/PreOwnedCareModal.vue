@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from 'vue';
 import Axios from "@/services/axios/index.js";
 import { PRE_OWANED_PRODUCTS } from "@/services/endpoints/Ecommerce.js";
@@ -34,7 +35,7 @@ const fetchCares = async () => {
             careItems.value = existingRes.data.map(item => ({ care_id: item.care_id }));
         }
     } catch {
-        toast.error('Something went wrong');
+        toast.error(appI18n.global.t('something_went_wrong_2'));
     } finally {
         preloader.value = false;
     }
@@ -57,7 +58,7 @@ const removeItem = (index) => {
 const save = async () => {
     errors.value = {};
     if (careItems.value.some(item => !item.care_id)) {
-        toast.error('Please select a care for all rows');
+        toast.error(appI18n.global.t('please_select_a_care_for_all_rows'));
         return;
     }
     try {
@@ -82,7 +83,7 @@ onMounted(fetchCares);
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="Pre-Owned Care" modal-size="large" :preloader="isLoading"
+    <app-modal :modal-id="modalId" :title="$t('pre_owned_care')" modal-size="large" :preloader="isLoading"
         @submit="save" @close="emit('close')">
         <template v-slot:body>
             <app-loader v-if="preloader" />
@@ -93,7 +94,7 @@ onMounted(fetchCares);
                             :label="index === 0 ? 'Select Care' : ''"
                             :options="getFilteredCares(index)"
                             list-value-field="name"
-                            choose-label="Choose a care"
+                            :choose-label="$t('choose_a_care')"
                             :showSearch="true"
                             v-model="item.care_id"
                             :errors="$errors(errors, `care_items.${index}.care_id`)" />
@@ -108,7 +109,7 @@ onMounted(fetchCares);
 
                 <button type="button" class="btn btn-outline-success btn-sm mt-1" @click="addMore">
                     <Plus width="16" height="16" class="me-1" />
-                    Add More
+                    {{ $t('add_more') }}
                 </button>
             </div>
         </template>

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, ref, watch, onMounted } from 'vue';
 import {
     SELECTED_SHOPS, SALES, SALE_SEARCH_PRODUCTS, SELECTED_PAYMENT_METHODS, SALE_INVOICE_DOWNLOAD,
@@ -78,9 +79,9 @@ watch(addProductId, async (productId) => {
 });
 
 const applyProduct = () => {
-    if (!addProductId.value) { toast.error("Please select a product"); return; }
-    if (!addVariantId.value) { toast.error("Please select a variant"); return; }
-    if (!addSerial.value.trim()) { toast.error("Please enter serial / IMEI"); return; }
+    if (!addProductId.value) { toast.error(appI18n.global.t('please_select_a_product')); return; }
+    if (!addVariantId.value) { toast.error(appI18n.global.t('please_select_a_variant')); return; }
+    if (!addSerial.value.trim()) { toast.error(appI18n.global.t('please_enter_serial_imei')); return; }
 
     const variant = addVariantOptions.value.find(v => v.id == addVariantId.value);
     addProduct({
@@ -110,7 +111,7 @@ const { isModalActive, closeModal } = useOpenModal()
 const searchPreloader = ref(false)
 const searchProducts = async () => {
     if (!profileData?.value?.tenant && !formData.value.tenant_id) {
-        toast.error("Please select warehouse/store")
+        toast.error(appI18n.global.t('please_select_warehouse_store'))
         searchPreloader.value = false;
         return;
     }
@@ -173,7 +174,7 @@ const addProduct = (product) => {
             total: calculateProductTotal(product),
         });
     } else {
-        toast.error("Product already added")
+        toast.error(appI18n.global.t('product_already_added'))
     }
 
     searchQuery.value = "";
@@ -382,7 +383,7 @@ const preloader = ref(false);
 const isCustomerModalActive = ref(false)
 const submit = async () => {
     if (!productList.value.length) {
-        toast.error("Please add at least one product");
+        toast.error(appI18n.global.t('please_add_at_least_one_product'));
         return;
     }
     const invalidPayment = payments.value.find(
@@ -391,7 +392,7 @@ const submit = async () => {
 
 
     if (invalidPayment) {
-        toast.error("Please select a payment method for each entered amount");
+        toast.error(appI18n.global.t('please_select_a_payment_method_for_each_entered_amount'));
         preloader.value = false;
         return;
     }
@@ -491,7 +492,7 @@ const submit = async () => {
         //             }, 1000);
         //         };
         //     } else {
-        //         toast.error("Unable to open print window. Please allow popups for this site.");
+        //         toast.error(appI18n.global.t('unable_to_open_print_window_please_allow_popups_for_this_sit'));
         //     }
         // }
     } catch (error) {
@@ -693,7 +694,7 @@ const isCustomerCloseModal = () => {
                                 <div v-if="searchPreloader"
                                     class="d-flex justify-content-center align-items-center py-3">
                                     <div class="spinner-border spinner-border-sm text-primary" role="status">
-                                        <span class="visually-hidden">Loading...</span>
+                                        <span class="visually-hidden">{{ $t('loading') }}...</span>
                                     </div>
                                 </div>
                                 <template v-else>
@@ -706,7 +707,7 @@ const isCustomerCloseModal = () => {
                                         </li>
                                     </ul>
                                     <div v-else>
-                                        <p class="para">No product found</p>
+                                        <p class="para">{{ $t('no_product_found') }}</p>
                                     </div>
                                 </template>
                             </div>
@@ -742,7 +743,7 @@ const isCustomerCloseModal = () => {
                                                 <select class="form-select form-select-sm"
                                                     v-model="product.selected_care_id"
                                                     @change="onCareChange(product)">
-                                                    <option :value="null">No Care</option>
+                                                    <option :value="null">{{ $t('no_care') }}</option>
                                                     <option v-for="care in product.cares" :key="care.id" :value="care.id">
                                                         {{ care.name }} ({{ care.value }}%)
                                                     </option>
@@ -772,7 +773,7 @@ const isCustomerCloseModal = () => {
                                         </td>
                                         <td>
                                             <app-input type="number" class="w-70" :id="`mrp_${index}`"
-                                                v-model="product.price" placeholder="MRP" @keydown="blockInvalidKeys"
+                                                v-model="product.price" :placeholder="$t('mrp')" @keydown="blockInvalidKeys"
                                                 @paste="blockNegativePaste" min="1"
                                                 :disabled="product.sale_type === 'exchange'"
                                                 :errors="getItemsError('price', index)" />
@@ -780,7 +781,7 @@ const isCustomerCloseModal = () => {
                                         </td>
                                         <td>
                                             <app-input type="number" class="w-70" :id="`sale_price_${index}`"
-                                                v-model="product.sale_price" placeholder="Sale Price"
+                                                v-model="product.sale_price" :placeholder="$t('sale_price')"
                                                 @keydown="blockInvalidKeys" @paste="blockNegativePaste" min="1"
                                                 @input="() => { validateDiscountAmount(product); syncCareCharges(); }"
                                                 :errors="getItemsError('sale_price', index)" />
@@ -800,7 +801,7 @@ const isCustomerCloseModal = () => {
                                         </td>
                                     </tr>
                                     <tr v-else>
-                                        <td colspan="10" class="text-center">No products added</td>
+                                        <td colspan="10" class="text-center">{{ $t('no_products_added') }}</td>
                                     </tr>
 
                                 </tbody>
@@ -871,18 +872,18 @@ const isCustomerCloseModal = () => {
                                 <!-- Exchange overpaid: show Sent Payment -->
                                 <template v-if="isExchangeOverpaid">
                                     <tr>
-                                        <td class="px-4 py-3 text-danger fw-semibold align-top">Sent Payment</td>
+                                        <td class="px-4 py-3 text-danger fw-semibold align-top">{{ $t('sent_payment') }}</td>
                                         <td class="px-4 py-3 text-danger fw-semibold">
                                             {{ numberWithCurrencySymbol(sentPaymentAmount) }}
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="px-4 py-3 text-primary align-top">Pay via</td>
+                                        <td class="px-4 py-3 text-primary align-top">{{ $t('pay_via') }}</td>
                                         <td class="px-4 py-3 text-primary">
                                             <div class="d-flex flex-column gap-2 payment-wrapper mb-2"
                                                 v-for="(payment, index) in payments" :key="index">
                                                 <app-input type="number" :id="`sent_amount_${index}`"
-                                                    v-model="payment.amount" placeholder="Amount"
+                                                    v-model="payment.amount" :placeholder="$t('amount')"
                                                     @keydown="blockInvalidKeys" @paste="blockNegativePaste"
                                                     @input="validatePaymentAmount(payment, index)" min="0" />
                                                 <app-input type="select" :id="`sent_payment_method_${index}`"
@@ -909,7 +910,7 @@ const isCustomerCloseModal = () => {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="px-4 py-3 text-primary">Total Sent</td>
+                                        <td class="px-4 py-3 text-primary">{{ $t('total_sent') }}</td>
                                         <td class="px-4 py-3 text-primary">{{
                                             numberWithCurrencySymbol(totalReceivedAmount) }}</td>
                                     </tr>

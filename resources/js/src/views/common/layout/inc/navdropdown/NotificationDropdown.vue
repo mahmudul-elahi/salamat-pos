@@ -64,7 +64,7 @@ onBeforeUnmount(() => {
 <template>
     <li class="nav-item nav-notification dropdown">
         <a class="nav-link dropdown-toggle border-left" href="#" role="button" id="dropdownNotification"
-           data-bs-toggle="dropdown" aria-expanded="false" aria-label="Show notifications">
+           data-bs-toggle="dropdown" aria-expanded="false" :aria-label="$t('show_notifications')">
             <div class="notify-icon position-relative nav-toggle-icon">
                 <Bell/>
                 <span class="counter counter-box position-absolute" v-if="unreadCount > 0">

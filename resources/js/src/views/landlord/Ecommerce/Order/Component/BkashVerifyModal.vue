@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from "vue";
 import Axios from "@/services/axios/index.js";
 import { ORDER_BKASH_VERIFY } from "@/services/endpoints/Ecommerce.js";
@@ -31,9 +32,9 @@ const verify = async () => {
 };
 
 const verdicts = {
-    fully_paid: { label: "Fully paid", hint: "bKash confirms the customer paid the full order total.", tone: "success" },
-    partially_paid: { label: "Partially paid", hint: "bKash confirms part of the order total.", tone: "warning" },
-    not_paid: { label: "Not paid", hint: "bKash has no completed payment for this order.", tone: "danger" },
+    fully_paid: { label: appI18n.global.t('fully_paid'), hint: "bKash confirms the customer paid the full order total.", tone: "success" },
+    partially_paid: { label: appI18n.global.t('partially_paid'), hint: "bKash confirms part of the order total.", tone: "warning" },
+    not_paid: { label: appI18n.global.t('not_paid'), hint: "bKash has no completed payment for this order.", tone: "danger" },
 };
 
 const statusTone = (payment) => {
@@ -46,14 +47,14 @@ onMounted(verify);
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="bKash Payment Verification" modal-size="large" :show-footer="false"
+    <app-modal :modal-id="modalId" :title="$t('bkash_payment_verification')" modal-size="large" :show-footer="false"
         @close="$emit('close')">
         <template #body>
             <app-loader v-if="loading" />
 
             <div v-else-if="errorMessage" class="text-center py-4">
                 <p class="text-danger fw-semibold mb-3">{{ errorMessage }}</p>
-                <button type="button" class="btn btn-sm btn-outline-primary" @click="verify">Try again</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" @click="verify">{{ $t('try_again') }}</button>
             </div>
 
             <div v-else-if="result">
@@ -63,28 +64,28 @@ onMounted(verify);
                         <p class="mb-0 small">{{ verdicts[result.summary.verdict].hint }}</p>
                     </div>
                     <div class="text-end">
-                        <p class="bk-label mb-1">Paid on bKash</p>
+                        <p class="bk-label mb-1">{{ $t('paid_on_bkash') }}</p>
                         <p class="bk-amount mb-0">{{ numberWithCurrencySymbol(result.summary.paid_on_bkash) }}</p>
                     </div>
                 </div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-6 col-md-3">
-                        <p class="bk-label mb-1">Order</p>
+                        <p class="bk-label mb-1">{{ $t('order') }}</p>
                         <p class="bk-value mb-0">{{ result.order.invoice_number }}</p>
                     </div>
                     <div class="col-6 col-md-3">
-                        <p class="bk-label mb-1">Order total</p>
+                        <p class="bk-label mb-1">{{ $t('order_total') }}</p>
                         <p class="bk-value mb-0">{{ numberWithCurrencySymbol(result.order.grand_total) }}</p>
                     </div>
                     <div class="col-6 col-md-3">
-                        <p class="bk-label mb-1">Remaining (per bKash)</p>
+                        <p class="bk-label mb-1">{{ $t('remaining_per_bkash') }}</p>
                         <p class="bk-value mb-0" :class="result.summary.remaining > 0 ? 'text-danger' : 'text-success'">
                             {{ numberWithCurrencySymbol(result.summary.remaining) }}
                         </p>
                     </div>
                     <div class="col-6 col-md-3">
-                        <p class="bk-label mb-1">Our record</p>
+                        <p class="bk-label mb-1">{{ $t('our_record') }}</p>
                         <p class="bk-value mb-0">
                             {{ numberWithCurrencySymbol(result.order.recorded_paid) }} paid,
                             {{ numberWithCurrencySymbol(result.order.recorded_due) }} due
@@ -104,7 +105,7 @@ onMounted(verify);
 
                     <div class="row g-2">
                         <div class="col-6 col-md-4">
-                            <p class="bk-label mb-1">Amount</p>
+                            <p class="bk-label mb-1">{{ $t('amount') }}</p>
                             <p class="bk-value mb-0">
                                 {{ numberWithCurrencySymbol(payment.amount) }}
                                 <span v-if="payment.service_fee !== null" class="text-muted small fw-normal">
@@ -113,41 +114,41 @@ onMounted(verify);
                             </p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="bk-label mb-1">Transaction ID</p>
+                            <p class="bk-label mb-1">{{ $t('transaction_id') }}</p>
                             <p class="bk-value mb-0">{{ payment.trx_id ?? '-' }}</p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="bk-label mb-1">Paid from</p>
+                            <p class="bk-label mb-1">{{ $t('paid_from') }}</p>
                             <p class="bk-value mb-0">{{ payment.payer_account ?? '-' }}</p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="bk-label mb-1">Started</p>
+                            <p class="bk-label mb-1">{{ $t('started') }}</p>
                             <p class="bk-value mb-0">{{ payment.started_at ?? '-' }}</p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="bk-label mb-1">Paid</p>
+                            <p class="bk-label mb-1">{{ $t('paid') }}</p>
                             <p class="bk-value mb-0">{{ payment.paid_at ?? '-' }}</p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="bk-label mb-1">Refundable</p>
+                            <p class="bk-label mb-1">{{ $t('refundable') }}</p>
                             <p class="bk-value mb-0">
                                 {{ payment.max_refundable !== null ? numberWithCurrencySymbol(payment.max_refundable) : '-' }}
                             </p>
                         </div>
                         <div class="col-12">
-                            <p class="bk-label mb-1">bKash invoice</p>
+                            <p class="bk-label mb-1">{{ $t('bkash_invoice') }}</p>
                             <p class="bk-value mb-0">
                                 {{ payment.merchant_invoice ?? '-' }}
-                                <span v-if="payment.invoice_matches" class="text-success small">(matches this order)</span>
-                                <span v-else class="text-danger small">(does not match this order)</span>
+                                <span v-if="payment.invoice_matches" class="text-success small">({{ $t('matches_this_order') }})</span>
+                                <span v-else class="text-danger small">({{ $t('does_not_match_this_order') }})</span>
                             </p>
                         </div>
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between mt-3">
-                    <span class="text-muted small">Checked live with bKash just now.</span>
-                    <button type="button" class="btn btn-sm btn-outline-primary" @click="verify">Re-check</button>
+                    <span class="text-muted small">{{ $t('checked_live_with_bkash_just_now') }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-primary" @click="verify">{{ $t('re_check') }}</button>
                 </div>
             </div>
         </template>

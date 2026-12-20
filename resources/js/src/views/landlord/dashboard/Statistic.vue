@@ -31,7 +31,7 @@ onBeforeMount(() => {
                     <div class="content">
                         <p class="para">{{ $t('sales') }}</p>
                         <p class="highlight-para">
-                            {{ getStatistics ? numberWithCurrencySymbol(statistics.total_sale_amount) : '-' }}
+                            {{ statistics?.total_sale_amount != null ? numberWithCurrencySymbol(statistics.total_sale_amount) : '-' }}
                         </p>
                     </div>
                 </div>
@@ -44,7 +44,7 @@ onBeforeMount(() => {
                     <div class="content">
                         <p class="para">{{ $t('purchases') }}</p>
                         <p class="highlight-para">
-                            {{ getStatistics ? numberWithCurrencySymbol(statistics.total_purchases_amount) : '-' }}
+                            {{ statistics?.total_purchases_amount != null ? numberWithCurrencySymbol(statistics.total_purchases_amount) : '-' }}
                         </p>
                     </div>
                 </div>
@@ -57,7 +57,7 @@ onBeforeMount(() => {
                     <div class="content">
                         <p class="para">{{ $t('sale_return') }}</p>
                         <p class="highlight-para">
-                            {{ getStatistics ? numberWithCurrencySymbol(statistics.total_sale_return_amount) : '-' }}
+                            {{ statistics?.total_sale_return_amount != null ? numberWithCurrencySymbol(statistics.total_sale_return_amount) : '-' }}
                         </p>
                     </div>
                 </div>
@@ -72,7 +72,7 @@ onBeforeMount(() => {
                     <div class="content">
                         <p class="para">{{ $t('purchase_return') }}</p>
                         <p class="highlight-para">
-                            {{ getStatistics ? numberWithCurrencySymbol(statistics.total_purchases_return_amount) : '-' }}
+                            {{ statistics?.total_purchases_return_amount != null ? numberWithCurrencySymbol(statistics.total_purchases_return_amount) : '-' }}
                         </p>
                     </div>
                 </div>

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {onMounted, ref} from "vue";
 import {useToast} from "vue-toastification";
 import {SUPPLIER_LEDGER_REPORTS_PDF} from "@/services/endpoints/landlord.js";
@@ -18,7 +19,7 @@ const purchaseDetailsPreview = () => {
 
         invoiceURL.value = window.URL.createObjectURL(blob);
     }).catch(error => {
-        toast.error("Supplier Ledger Details preview failed. Please try again later.");
+        toast.error(appI18n.global.t('supplier_ledger_details_preview_failed_please_try_again_late'));
     }).finally(() => preloader.value = false);
 }
 

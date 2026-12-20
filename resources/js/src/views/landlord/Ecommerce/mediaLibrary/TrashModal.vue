@@ -57,12 +57,12 @@ onMounted(reload);
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="extra-large" title="Trash" :show-footer="false" scrollable
+    <app-modal :modal-id="modalId" modal-size="extra-large" :title="$t('trash')" :show-footer="false" scrollable
         @close="closeModal">
         <template v-slot:body>
             <div class="media-trash">
                 <p class="media-trash-note">
-                    Files here still work wherever they are used. They are only removed when you delete them permanently.
+                    {{ $t('files_here_still_work_wherever_they_are_used_they_are_only_r') }}
                 </p>
 
                 <div v-if="files.length" class="media-toolbar justify-content-start mb-3">
@@ -94,7 +94,7 @@ onMounted(reload);
                 </div>
 
                 <p v-if="!files.length && !isLoading && !hasFailed && !hasMore" class="text-muted text-center my-5">
-                    The trash is empty.
+                    {{ $t('the_trash_is_empty') }}
                 </p>
 
                 <infinite-loader :has-more="hasMore" :is-loading="isLoading" :has-failed="hasFailed" @load="loadMore" />
@@ -102,8 +102,8 @@ onMounted(reload);
 
             <app-delete-modal v-if="isConfirmingDelete" modal-id="trash-delete-modal"
                 :title="`Permanently delete ${selectedIds.length} file${selectedIds.length === 1 ? '' : 's'}?`"
-                message="This can't be undone. Any product, slider or page that still uses them will lose the file."
-                first-button-name="Delete permanently" :bulk-url="MEDIAS_FORCE_DELETE"
+                :message="$t('this_can_t_be_undone_any_product_slider_or_page_that_still_u')"
+                :first-button-name="$t('delete_permanently')" :bulk-url="MEDIAS_FORCE_DELETE"
                 :bulk-payload="{ ids: selectedIds }" call-back-emit @confirm-success="removeSelected"
                 @cancelled="isConfirmingDelete = false" />
         </template>

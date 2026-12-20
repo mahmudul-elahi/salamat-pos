@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {ref, h, computed} from "vue";
 import {useI18n} from "vue-i18n";
 import {
@@ -219,7 +220,7 @@ const MAX_POLL_ATTEMPTS = 150; // ~5 minutes
 
 const pollPdfStatus = (token, attempt = 0) => {
     if (attempt >= MAX_POLL_ATTEMPTS) {
-        toast.error('Report generation is taking too long. Please try again later.');
+        toast.error(appI18n.global.t('report_generation_is_taking_too_long_please_try_again_later'));
         preloader.value = false;
         return;
     }
@@ -266,7 +267,7 @@ const downloadReport = () => {
         || currentFilters.value.warehouse || currentFilters.value.date;
 
     if (!hasAnyFilter) {
-        toast.error('Please select at least one filter');
+        toast.error(appI18n.global.t('please_select_at_least_one_filter'));
         return;
     }
 

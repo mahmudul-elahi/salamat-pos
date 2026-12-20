@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { Search, Trash } from "@iconoir/vue";
 import { ref, watch } from "vue";
 import Axios from "@/services/axios/index.js";
@@ -59,7 +60,7 @@ const addProduct = (product) => {
     );
 
     if (exists) {
-        toast.error("Product already added")
+        toast.error(appI18n.global.t('product_already_added'))
         return
     }
     selectedProducts.value.push(product);
@@ -109,7 +110,7 @@ const handelSubmit = async () => {
         }, 500);
 
     } catch (error) {
-        toast.error("Print failed");
+        toast.error(appI18n.global.t('print_failed'));
     } finally {
         preloader.value = false
     }
@@ -135,11 +136,11 @@ const handelSubmit = async () => {
     //             toast.error(json.message);
     //
     //         } catch {
-    //             toast.error('Print failed');
+    //             toast.error(appI18n.global.t('print_failed'));
     //         }
     //
     //     } else {
-    //         toast.error('Print has been failed');
+    //         toast.error(appI18n.global.t('print_has_been_failed'));
     //     }
     // } finally {
     //     preloader.value = false
@@ -150,7 +151,7 @@ const handelSubmit = async () => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Print Barcode" />
+        <app-breadcrumb :page-title="$t('print_barcode')" />
         <div class="content">
             <div class="card">
                 <div class="card-body">
@@ -169,7 +170,7 @@ const handelSubmit = async () => {
                                 <ul v-if="searchLoader">
                                     <li class="product-list text-center">
                                         <app-button-loader />
-                                        Searching...
+                                        {{ $t('searching') }}...
                                     </li>
                                 </ul>
 
@@ -182,7 +183,7 @@ const handelSubmit = async () => {
                                     </li>
                                 </ul>
                                 <ul v-else>
-                                    <li class="product-list">No Product found</li>
+                                    <li class="product-list">{{ $t('no_product_found') }}</li>
                                 </ul>
                             </div>
 
@@ -221,7 +222,7 @@ const handelSubmit = async () => {
                                             <div class="d-flex">
                                                 <div class="price">
                                                     <app-input type="number" class="w-70" :id="`mrp_${index}`"
-                                                        placeholder="MRP" v-model="product.max_retail_price" min="1"
+                                                        :placeholder="$t('mrp')" v-model="product.max_retail_price" min="1"
                                                         @keydown="blockInvalidKeys" @paste="blockNegativePaste" />
                                                 </div>
 
@@ -235,7 +236,7 @@ const handelSubmit = async () => {
                                         </td>
                                     </tr>
                                     <tr v-else>
-                                        <td colspan="10" class="text-center">No products added</td>
+                                        <td colspan="10" class="text-center">{{ $t('no_products_added') }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -244,7 +245,7 @@ const handelSubmit = async () => {
                             <div class="col-12 d-flex justify-content-end gap-3">
                                 <button class="btn btn-success text-white" @click.prevent="handelSubmit">
                                     <app-button-loader v-if="preloader" />
-                                    Print
+                                    {{ $t('print') }}
                                 </button>
                             </div>
                         </div>

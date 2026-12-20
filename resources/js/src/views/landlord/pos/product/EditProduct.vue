@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { onMounted, ref, watch, computed } from 'vue';
 import {
     PRODUCTS,
@@ -402,7 +403,7 @@ const submit = async () => {
         // 🔹 Axios PUT request
         await Axios.put(`${PRODUCTS}/${props.id}`, payload);
 
-        toast.success('Product updated successfully');
+        toast.success(appI18n.global.t('product_updated_successfully'));
         await router.push({ name: 'products' });
 
     } catch (error) {
@@ -621,7 +622,7 @@ onMounted(() => {
                                             :errors="$errors(errors, 'category_id')" />
                                     </div>
                                     <div class="col-xl-12">
-                                        <app-input type="editor" id="short_description" label="Key Features"
+                                        <app-input type="editor" id="short_description" :label="$t('key_features')"
                                             v-model="formData.short_description" :editorOptions="editorOptions"
                                             :errors="$errors(errors, 'short_description')" />
                                     </div>
@@ -835,13 +836,13 @@ onMounted(() => {
                                         <label for="variant_title_search" class="form-label">{{
                                             $t('filter_by_variant_title') }}</label>
                                         <input id="variant_title_search" type="search" class="form-control"
-                                            placeholder="Search..." v-model="variantTitleSearch" autocomplete="off" />
+                                            :placeholder="$t('search') + '...'" v-model="variantTitleSearch" autocomplete="off" />
                                     </div>
                                     <div class="form-check mb-4">
                                         <input class="form-check-input" id="select_all" type="checkbox"
                                             @click="selectAll($event)"
                                             :checked="groupIsChecked(filteredVariantStockList)" />
-                                        <label class="form-check-label" id="select_all">Select All</label>
+                                        <label class="form-check-label" id="select_all">{{ $t('select_all') }}</label>
                                     </div>
 
                                     <div class="vs-list">
@@ -851,7 +852,7 @@ onMounted(() => {
                                             <div>{{ $t('variant_title') }}</div>
                                             <div>{{ $t('sku') }}</div>
                                             <div>{{ $t('max_retail_price') }}</div>
-                                            <div>Discount(%)</div>
+                                            <div>{{ $t('discount_2') }}</div>
                                             <div>{{ $t('discount_fixed') }}</div>
                                             <div>{{ $t('in_stock') }}</div>
                                         </div>
@@ -889,7 +890,7 @@ onMounted(() => {
                                                     :errors="getVariantError('sku', item)" />
                                                 <button class="btn btn-sm btn-outline-success mt-1 w-100"
                                                     @click.prevent="generateSkuForRow(index)">
-                                                    Generate SKU
+                                                    {{ $t('generate_sku') }}
                                                 </button>
                                             </div>
 

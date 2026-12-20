@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {watch, onMounted} from 'vue'
 import {useSubmitForm} from "@/composable/submit/useSubmitForm.js";
 import Axios from "@/services/axios/index.js"
@@ -24,9 +25,9 @@ const submit = async () => {
         await Axios.patch(url, formData.value)
         emit('saved', formData.value.alt_text)
         emit('close')
-        toast.success("Image Alt text added successfully")
+        toast.success(appI18n.global.t('image_alt_text_added_successfully'))
     } catch (error) {
-        toast.error("There was an error with the Image Alt text")
+        toast.error(appI18n.global.t('there_was_an_error_with_the_image_alt_text'))
     } finally {
         preloader.value = false
     }
@@ -35,7 +36,7 @@ const submit = async () => {
 <template>
     <app-modal :modal-id="modalId"
                modal-size="large"
-               title="Image Alt Text"
+               :title="$t('image_alt_text')"
                :preloader="preloader"
                @submit="submit" @close="closeModal">
         <template v-slot:body>

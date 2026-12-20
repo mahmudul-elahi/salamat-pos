@@ -25,7 +25,7 @@ export default {
     <div v-if="actions.length > 0"
          class="btn-group btn-group-action"
          role="group"
-         aria-label="Default action">
+         :aria-label="$t('default_action')">
         <button v-for="(action, index) in actions"
                 :key="index"
                 type="button"

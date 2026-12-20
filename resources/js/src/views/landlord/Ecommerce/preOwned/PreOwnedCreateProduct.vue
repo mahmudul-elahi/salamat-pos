@@ -241,10 +241,10 @@ onMounted(fetchAttributes);
                 <div class="row g-4">
                     <!-- PRODUCT -->
                     <div class="col-md-4">
-                        <app-input type="advance-search-select" id="product" label="Product" label-required
+                        <app-input type="advance-search-select" id="product" :label="$t('product')" label-required
                             v-model="formData.product_id" :loading-length="10" :errors="$errors(errors, 'product_id')"
                             list-value-field="name" :fetch-url="SELECTED_PRODUCT" @searchSelect="changeProduct"
-                            choose-label="Choose a product" />
+                            :choose-label="$t('choose_a_product')" />
                     </div>
 
                     <div class="col-md-4"
@@ -261,14 +261,14 @@ onMounted(fetchAttributes);
 
                     <div class="col-md-4">
                         <app-input type="text" id="serial_number" :label="$t('serial_number')" label-required
-                            :errors="$errors(errors, 'serial_number')" placeholder="Enter serial number"
+                            :errors="$errors(errors, 'serial_number')" :placeholder="$t('enter_serial_number')"
                             v-model="formData.serial_number" />
                     </div>
 
                     <!-- PRICE -->
                     <div class="col-md-3">
-                        <app-input type="number" id="special_price" label="Price" label-required
-                            :errors="$errors(errors, 'price')" placeholder="Enter price" v-model="formData.price" />
+                        <app-input type="number" id="special_price" :label="$t('price')" label-required
+                            :errors="$errors(errors, 'price')" :placeholder="$t('enter_price')" v-model="formData.price" />
                     </div>
 
                     <div class="col-md-3">
@@ -294,25 +294,25 @@ onMounted(fetchAttributes);
 
                     <!-- BATTERY -->
                     <div class="col-md-3">
-                        <app-input type="text" id="battery_health" label="Battery Health"
-                            :errors="$errors(errors, 'battery_health')" placeholder="Enter battery health"
+                        <app-input type="text" id="battery_health" :label="$t('battery_health')"
+                            :errors="$errors(errors, 'battery_health')" :placeholder="$t('enter_battery_health')"
                             v-model="formData.battery_health" />
                     </div>
 
                     <div class="col-md-3">
-                        <app-input type="number" id="booking_amount" label="Booking Amount"
-                            :errors="$errors(errors, 'booking_amount')" placeholder="Enter booking amount"
+                        <app-input type="number" id="booking_amount" :label="$t('booking_amount')"
+                            :errors="$errors(errors, 'booking_amount')" :placeholder="$t('enter_booking_amount')"
                             v-model="formData.booking_amount" />
                     </div>
 
                     <div class="col-md-3">
-                        <app-input type="number" id="purchase_point" label="Purchase Point"
-                            :errors="$errors(errors, 'purchase_point')" placeholder="Enter purchase Point"
+                        <app-input type="number" id="purchase_point" :label="$t('purchase_point')"
+                            :errors="$errors(errors, 'purchase_point')" :placeholder="$t('enter_purchase_point')"
                             v-model="formData.purchase_point" />
                     </div>
 
                     <div class="col-md-4">
-                        <input-label label-id="box" label="Box Available" />
+                        <input-label label-id="box" :label="$t('box_available')" />
                         <div>
                             <app-input type="radio" id="box" :errors="$errors(errors, 'box')" list-value-field="label"
                                 list-key-field="value" radio-checkbox-name="box" name="box" v-model="formData.box"
@@ -326,15 +326,15 @@ onMounted(fetchAttributes);
                     </div>
 
                     <div class="col-md-4">
-                        <app-input type="number" id="charging_time" label="Charging Time"
-                            :errors="$errors(errors, 'charging_time')" placeholder="Enter charging time"
+                        <app-input type="number" id="charging_time" :label="$t('charging_time')"
+                            :errors="$errors(errors, 'charging_time')" :placeholder="$t('enter_charging_time')"
                             v-model="formData.charging_time" />
                     </div>
 
                     <div class="col-md-4">
-                        <app-input type="text" id="official_service_warranty" label="Official Service Warranty"
+                        <app-input type="text" id="official_service_warranty" :label="$t('official_service_warranty')"
                             :errors="$errors(errors, 'official_service_warranty')"
-                            placeholder="Enter Official Service warranty"
+                            :placeholder="$t('enter_official_service_warranty')"
                             v-model="formData.official_service_warranty" />
                     </div>
 
@@ -400,8 +400,8 @@ onMounted(fetchAttributes);
 
                     <!-- DESCRIPTION -->
                     <div class="col-md-12">
-                        <app-input type="editor" id="description" label="Description"
-                            :errors="$errors(errors, 'description')" placeholder="Enter description"
+                        <app-input type="editor" id="description" :label="$t('description')"
+                            :errors="$errors(errors, 'description')" :placeholder="$t('enter_description')"
                             :editorOptions="editorOptions" v-model="formData.description" />
                     </div>
 
@@ -419,7 +419,7 @@ onMounted(fetchAttributes);
                     <!-- SUBMIT -->
                     <div class="col-12">
                         <button class="btn btn-primary" @click="submit">
-                            Submit
+                            {{ $t('submit') }}
                         </button>
                     </div>
 

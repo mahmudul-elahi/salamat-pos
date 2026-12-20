@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { onMounted, ref } from "vue";
 import { useToast } from "vue-toastification";
 import { PAYMENT_CREDIT_VOUCHERS } from "@/services/endpoints/landlord.js";
@@ -18,7 +19,7 @@ const saleDetailsPreview = () => {
 
         invoiceURL.value = window.URL.createObjectURL(blob);
     }).catch(error => {
-        toast.error("Credit voucher preview failed. Please try again later.");
+        toast.error(appI18n.global.t('credit_voucher_preview_failed_please_try_again_later'));
     }).finally(() => preloader.value = false);
 }
 
@@ -29,7 +30,7 @@ onMounted(() => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Credit Voucher" />
+        <app-breadcrumb :page-title="$t('credit_voucher')" />
         <div class="center-loader d-flex justify-content-center" v-if="preloader">
             <app-loader></app-loader>
         </div>

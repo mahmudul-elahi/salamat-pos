@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { h, markRaw, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import UserAvatarComponent from "@/views/common/avatar/UserAvatarComponent.vue";
@@ -66,11 +68,11 @@ const options = ref({
             key: 'status',
             modifier: (status => {
                 if (status === 'active') {
-                    return `<span class="badge-square-light bg-success">${status}</span>`
+                    return `<span class="badge-square-light bg-success">${tv(status)}</span>`
                 } else if (status === 'inactive') {
-                    return `<span class="badge-square-light bg-danger">${status}</span>`
+                    return `<span class="badge-square-light bg-danger">${tv(status)}</span>`
                 } else {
-                    return `<span class="badge-square-light bg-info">${status}</span>`
+                    return `<span class="badge-square-light bg-info">${tv(status)}</span>`
                 }
 
             })
@@ -109,7 +111,7 @@ const options = ref({
             modifier: (row => !row.is_admin && row.status !== 'active' && canAccess('update_users')),
         },
         {
-            title: 'Make Employee',
+            title: appI18n.global.t('make_employee'),
             icon: markRaw(UserBadgeCheck),
             type: 'make_employee',
             modifier: (row => !row.is_admin && !row.is_employee && canAccess('create_users')),

@@ -5,7 +5,8 @@
 @use "../base/variables" as vars;
 
 .card {
-    border: 0;
+    // Hairline edge so cards stay crisp on the grey page background.
+    border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
     border-radius: vars.$round-6;
     background-color: var(--white);
     box-shadow: var(--box-shadow);
@@ -360,11 +361,16 @@
 }
 .card-icon-bg {
     .card-body {
+        // Icon sits in a soft tinted tile instead of a faded outline.
         svg {
             color: var(--primary);
-            width: 50px;
-            height: 50px;
-            opacity: .2;
+            width: 52px;
+            height: 52px;
+            padding: 13px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            align-self: center;
+            background-color: color-mix(in srgb, var(--primary) 10%, transparent);
         }
         .rotate {
             transform: scaleX(-1);
@@ -379,6 +385,7 @@
             }
             .highlight-para {
                 font-size: 20px;
+                font-weight: 600;
                 color: var(--primary);
                 margin-bottom: 0;
             }

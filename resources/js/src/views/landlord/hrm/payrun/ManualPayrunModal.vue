@@ -372,11 +372,11 @@ onMounted(loadData);
                                 <label class="form-label small mb-1">{{ $t('beneficiary') }}</label>
                                 <select class="form-select form-select-sm" v-model="addRow.beneficiary_id">
                                     <option :value="null" disabled>{{ $t('select') }}...</option>
-                                    <optgroup label="Allowance">
+                                    <optgroup :label="$t('allowance')">
                                         <option v-for="b in availableToAdd.filter(x => x.type === 'allowance')"
                                             :key="b.id" :value="b.id">{{ b.name }}</option>
                                     </optgroup>
-                                    <optgroup label="Deduction">
+                                    <optgroup :label="$t('deduction')">
                                         <option v-for="b in availableToAdd.filter(x => x.type === 'deduction')"
                                             :key="b.id" :value="b.id">{{ b.name }}</option>
                                     </optgroup>

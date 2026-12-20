@@ -49,11 +49,11 @@ onMounted(fetchSettings);
             <div class="ad-row">
                 <div class="ad-row__label">
                     <p class="ad-row__title">
-                        Punch in time tolerance
-                        <span class="ad-unit">(Minutes)</span>
+                        {{ $t('punch_in_time_tolerance') }}
+                        <span class="ad-unit">({{ $t('minutes') }})</span>
                         <span class="ad-required">*</span>
                     </p>
-                    <p class="ad-row__sub">The adjustment considers the punch in time based on a work shift.</p>
+                    <p class="ad-row__sub">{{ $t('the_adjustment_considers_the_punch_in_time_based_on_a_work_s') }}</p>
                 </div>
                 <div class="ad-row__body">
                     <app-input id="punch_in_tolerance" type="number"
@@ -61,16 +61,16 @@ onMounted(fetchSettings);
                         :errors="$errors(errors, 'punch_in_tolerance')" />
                     <div class="ad-badges">
                         <div class="ad-badge-item">
-                            <span class="ad-badge ad-badge--early">Early</span>
-                            <span class="ad-badge-hint">Before on time</span>
+                            <span class="ad-badge ad-badge--early">{{ $t('early') }}</span>
+                            <span class="ad-badge-hint">{{ $t('before_on_time') }}</span>
                         </div>
                         <div class="ad-badge-item">
-                            <span class="ad-badge ad-badge--regular">Regular</span>
-                            <span class="ad-badge-hint">On time to tolerance Late</span>
+                            <span class="ad-badge ad-badge--regular">{{ $t('regular') }}</span>
+                            <span class="ad-badge-hint">{{ $t('on_time_to_tolerance_late') }}</span>
                         </div>
                         <div class="ad-badge-item">
-                            <span class="ad-badge ad-badge--late">Late</span>
-                            <span class="ad-badge-hint">After tolerance</span>
+                            <span class="ad-badge ad-badge--late">{{ $t('late') }}</span>
+                            <span class="ad-badge-hint">{{ $t('after_tolerance') }}</span>
                         </div>
                     </div>
                 </div>
@@ -82,11 +82,11 @@ onMounted(fetchSettings);
             <div class="ad-row">
                 <div class="ad-row__label">
                     <p class="ad-row__title">
-                        Work availability definition
-                        <span class="ad-unit">(Percentage)</span>
+                        {{ $t('work_availability_definition') }}
+                        <span class="ad-unit">({{ $t('percentage') }})</span>
                         <span class="ad-required">*</span>
                     </p>
-                    <p class="ad-row__sub">The attendance percentage that defines an employee Good or Bad.</p>
+                    <p class="ad-row__sub">{{ $t('the_attendance_percentage_that_defines_an_employee_good_or_b') }}</p>
                 </div>
                 <div class="ad-row__body">
                     <app-input id="work_availability_percentage" type="number"
@@ -94,12 +94,12 @@ onMounted(fetchSettings);
                         :errors="$errors(errors, 'work_availability_percentage')" />
                     <div class="ad-badges">
                         <div class="ad-badge-item">
-                            <span class="ad-badge ad-badge--good">Good</span>
-                            <span class="ad-badge-hint">Equal or above of the percent</span>
+                            <span class="ad-badge ad-badge--good">{{ $t('good') }}</span>
+                            <span class="ad-badge-hint">{{ $t('equal_or_above_of_the_percent') }}</span>
                         </div>
                         <div class="ad-badge-item">
-                            <span class="ad-badge ad-badge--bad">Bad</span>
-                            <span class="ad-badge-hint">Below the percent</span>
+                            <span class="ad-badge ad-badge--bad">{{ $t('bad') }}</span>
+                            <span class="ad-badge-hint">{{ $t('below_the_percent') }}</span>
                         </div>
                     </div>
                 </div>
@@ -111,7 +111,7 @@ onMounted(fetchSettings);
                     :disabled="preloader" @click="submit">
                     <app-button-loader v-if="preloader" />
                     <CheckCircle v-else width="16" height="16" />
-                    Save
+                    {{ $t('save') }}
                 </button>
             </div>
         </template>

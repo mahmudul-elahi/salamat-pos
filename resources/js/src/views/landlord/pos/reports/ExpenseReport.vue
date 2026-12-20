@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {h, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import usePermission from "@/composable/permission/usePermission.js";
@@ -96,7 +97,7 @@ const options = ref({
             permission: canFilterByShop(),
         },
         {
-            title: 'Created By',
+            title: appI18n.global.t('created_by'),
             type: 'object',
             key: 'created_by',
             modifier: (val) => val?.name ?? '-',
@@ -172,7 +173,7 @@ const MAX_POLL_ATTEMPTS = 150; // ~5 minutes
 
 const pollPdfStatus = (token, attempt = 0) => {
     if (attempt >= MAX_POLL_ATTEMPTS) {
-        toast.error('Report generation is taking too long. Please try again later.');
+        toast.error(appI18n.global.t('report_generation_is_taking_too_long_please_try_again_later'));
         preloader.value = false;
         return;
     }
@@ -214,7 +215,7 @@ const pollPdfStatus = (token, attempt = 0) => {
 
 const downloadReport = async () => {
     if (isSupperAdmin() === true && !currentFilters.value.shop) {
-        toast.error('Please select warehouse');
+        toast.error(appI18n.global.t('please_select_warehouse'));
         return;
     }
 
@@ -223,7 +224,7 @@ const downloadReport = async () => {
         || currentFilters.value.date;
 
     if (!hasAnyFilter) {
-        toast.error('Please select at least one filter');
+        toast.error(appI18n.global.t('please_select_at_least_one_filter'));
         return;
     }
 

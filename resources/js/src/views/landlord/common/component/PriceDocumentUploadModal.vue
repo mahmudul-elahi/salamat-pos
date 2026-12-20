@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref } from "vue";
 import { useToast } from "vue-toastification";
 import { Modal } from "bootstrap";
@@ -42,7 +43,7 @@ const closeModal = () => {
  */
 const submit = async () => {
     if (!file.value) {
-        toast.error("Please choose a file first");
+        toast.error(appI18n.global.t('please_choose_a_file_first'));
         return;
     }
 
@@ -87,7 +88,7 @@ const submit = async () => {
         if (response?.status === 422) {
             errors.value = response?.data?.errors ?? {};
         } else if (response?.status === 413) {
-            toast.error("File is too large.");
+            toast.error(appI18n.global.t('file_is_too_large_2'));
         } else {
             toast.error(response?.data?.message || "Failed to upload the file");
         }
@@ -98,7 +99,7 @@ const submit = async () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" :title="$t('price_document')" save-button-label="Upload" :preloader="preloader"
+    <app-modal :modal-id="modalId" :title="$t('price_document')" :save-button-label="$t('upload')" :preloader="preloader"
         @submit="submit" @close="closeModal">
         <template #body>
             <label class="form-label">{{ $t('price_document') }} (.pdf, .xls, .xlsx, .csv, .png, .jpg)</label>
@@ -118,7 +119,7 @@ const submit = async () => {
             </div>
 
             <p class="text-muted fs-6 mt-2">
-                Maximum 100 MB. Uploading replaces the current price document.
+                {{ $t('maximum_100_mb_uploading_replaces_the_current_price_document') }}
             </p>
 
             <div v-if="contact?.price_document_url" class="mt-2">

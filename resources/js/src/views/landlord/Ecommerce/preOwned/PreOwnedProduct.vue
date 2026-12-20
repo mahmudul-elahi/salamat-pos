@@ -18,6 +18,7 @@
 </template>
 
 <script setup>
+import appI18n from '@/i18n';
 import { ref, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -144,13 +145,13 @@ const options = ref({
             modifier: () => canAccess('delete_pre_owned_products')
         },
         {
-            title: 'Care',
+            title: appI18n.global.t('care'),
             type: 'care',
             icon: markRaw(HeartSolid),
             modifier: () => canAccess('view_pre_owned_products_care') || canAccess('create_pre_owned_products_care'),
         }
         // {
-        //     title: 'Gift',
+        //     title: appI18n.global.t('gift'),
         //     type: 'gift',
         //     icon: markRaw(Gift),
         //     modifier: () => canAccess('update_pre_owned_products'),

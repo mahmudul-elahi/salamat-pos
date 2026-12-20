@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { onMounted, ref } from "vue";
 import Attachment from "@/views/global/input/uploader/Attachment.vue";
 import Axios from "@/services/axios/index.js";
@@ -56,7 +57,7 @@ const submit = async () => {
         toast.success(response.data.message);
     } catch (err) {
         if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') {
-            toast.error('Request timed out. Please try again.');
+            toast.error(appI18n.global.t('request_timed_out_please_try_again'));
         } else if (err.response?.status === 422) {
             errors.value = err.response.data.errors;
         } else {
@@ -74,7 +75,7 @@ const getServerGeneralSetting = async () => {
         const { data } = await Axios.get(`${LANDLORD_SHOP_SETTINGS}/${props.shopId}`);
         formData.value = data;
     } catch (error) {
-        toast.error('Failed to load settings.');
+        toast.error(appI18n.global.t('failed_to_load_settings'));
     } finally {
         pageLoader.value = false;
     }

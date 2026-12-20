@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed, onMounted } from "vue";
 import { debounce as _debounce } from "lodash";
 import Observer from "@/views/global/observer/Observer.vue";
@@ -54,7 +55,7 @@ const afterSearch = () => {
 
 const getInitialOption = () => {
     if (!props.data.fetchUrl) {
-        toast.error("You should give fetch-url in advance search");
+        toast.error(appI18n.global.t('you_should_give_fetch_url_in_advance_search'));
         return;
     }
 
@@ -72,7 +73,7 @@ const getInitialOption = () => {
 const getOptions = async () => {
     preloader.value = true;
     if (!props.data.fetchUrl) {
-        toast.error("You should give fetch-url in advance search");
+        toast.error(appI18n.global.t('you_should_give_fetch_url_in_advance_search'));
         return;
     }
     let url = props.data.fetchUrl,
@@ -193,7 +194,7 @@ onMounted(() => {
                     <span class="search-icon">
                         <Search />
                     </span>
-                    <input v-model="search" @input="getSearchValue" placeholder="Search" class="form-control" />
+                    <input v-model="search" @input="getSearchValue" :placeholder="$t('search')" class="form-control" />
                 </div>
             </li>
 

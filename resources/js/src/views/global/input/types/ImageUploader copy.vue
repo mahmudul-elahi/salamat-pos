@@ -107,7 +107,7 @@ const triggerFileInput = () => {
             <!-- Placeholder -->
             <div v-else class="upload-placeholder" @click="triggerFileInput">
                 <Camera class="upload-icon" />
-                <p class="upload-text">Click or drag image here</p>
+                <p class="upload-text">{{ $t('click_or_drag_image_here') }}</p>
                 <p v-if="recommendedSize" class="upload-hint">{{ recommendedSize }}</p>
                 <p v-if="recommendedFileSize" class="upload-hint">{{ recommendedFileSize }}</p>
             </div>

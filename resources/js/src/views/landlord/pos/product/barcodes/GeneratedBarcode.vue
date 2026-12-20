@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -48,7 +49,7 @@ const options = ref({
 
 
         {
-            title: 'P.Price',
+            title: appI18n.global.t('p_price'),
             type: 'custom-html',
             key: 'purchases_history',
             modifier: (values) => {

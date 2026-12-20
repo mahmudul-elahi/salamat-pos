@@ -1,4 +1,5 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import usePermission from "@/composable/permission/usePermission.js";
@@ -78,11 +79,11 @@ const options = ref({
             key: 'status',
             modifier: (status) => {
                 if (status === 'due')
-                    return `<div class="mb-2"><span class="badge-square-light bg-danger text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-danger text-capitalize">${tv(status)}</span></div>`;
                 else if (status === 'partially_paid')
-                    return `<div class="mb-2"><span class="badge-square-light bg-info text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-info text-capitalize">${tv(status)}</span></div>`;
                 else
-                    return `<div class="mb-2"><span class="badge-square-light bg-success text-capitalize">${status}</span></div>`;
+                    return `<div class="mb-2"><span class="badge-square-light bg-success text-capitalize">${tv(status)}</span></div>`;
             }
         },
     ],

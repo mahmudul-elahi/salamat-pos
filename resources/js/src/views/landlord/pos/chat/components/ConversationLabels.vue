@@ -69,9 +69,9 @@ const create = () =>
                 <Xmark width="14" height="14" />
             </button>
         </span>
-        <span v-if="!attached.length && !canEdit">No labels</span>
+        <span v-if="!attached.length && !canEdit">{{ $t('no_labels') }}</span>
         <button v-if="canEdit && !isPickerOpen" type="button" class="label-add" :disabled="isSaving" @click="openPicker">
-            <Plus width="16" height="16" /> Add label
+            <Plus width="16" height="16" /> {{ $t('add_label') }}
         </button>
     </div>
 
@@ -90,10 +90,10 @@ const create = () =>
             <Check v-if="isAttached(label)" width="17" height="17" />
         </button>
         <form v-if="canAccess('create_chat_labels')" class="label-new" @submit.prevent="create">
-            <input v-model="newName" type="text" maxlength="255" placeholder="New label" aria-label="New label" />
-            <button type="submit" class="btn btn-primary" :disabled="isSaving || !newName.trim()">Add</button>
+            <input v-model="newName" type="text" maxlength="255" :placeholder="$t('new_label')" :aria-label="$t('new_label')" />
+            <button type="submit" class="btn btn-primary" :disabled="isSaving || !newName.trim()">{{ $t('add') }}</button>
         </form>
-        <button type="button" class="label-done" @click="isPickerOpen = false">Done</button>
+        <button type="button" class="label-done" @click="isPickerOpen = false">{{ $t('done') }}</button>
     </div>
 </template>
 

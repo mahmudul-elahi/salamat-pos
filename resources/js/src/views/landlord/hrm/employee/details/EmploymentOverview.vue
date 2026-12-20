@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import Axios from '@/services/axios/index.js';
@@ -42,19 +43,19 @@ const formatDate = (dateStr) => {
 
 const overviewItems = computed(() => [
     {
-        label: 'Job Title',
+        label: appI18n.global.t('job_title'),
         value: profile.value?.job_title ?? '—',
         iconClass: 'ov-icon-title',
         icon: 'briefcase',
     },
     {
-        label: 'Joining Date',
+        label: appI18n.global.t('joining_date'),
         value: formatDate(profile.value?.joining_date),
         iconClass: 'ov-icon-date',
         icon: 'calendar',
     },
     {
-        label: 'Job Level',
+        label: appI18n.global.t('job_level'),
         value: profile.value?.job_level ?? '—',
         iconClass: 'ov-icon-level',
         icon: 'level',
@@ -65,8 +66,8 @@ const overviewItems = computed(() => [
 <template>
     <div>
         <div class="detail-section-header">
-            <h6 class="detail-section-title">Employment Overview</h6>
-            <p class="detail-section-sub">Current employment and position details</p>
+            <h6 class="detail-section-title">{{ $t('employment_overview') }}</h6>
+            <p class="detail-section-sub">{{ $t('current_employment_and_position_details') }}</p>
         </div>
 
         <app-loader v-if="loading" />
@@ -84,7 +85,7 @@ const overviewItems = computed(() => [
                     </svg>
                 </div>
                 <div class="ov-card-body">
-                    <p class="ov-card-label">Joining Date</p>
+                    <p class="ov-card-label">{{ $t('joining_date') }}</p>
                     <p class="ov-card-value">{{ formatDate(profile?.joining_date) }}</p>
                 </div>
             </div>
@@ -99,7 +100,7 @@ const overviewItems = computed(() => [
                     </svg>
                 </div>
                 <div class="ov-card-body">
-                    <p class="ov-card-label">Employment Status</p>
+                    <p class="ov-card-label">{{ $t('employment_status') }}</p>
                     <p class="ov-card-value">
                         <span v-if="profile?.employment_status" class="ov-status-badge" :style="statusStyle">
                             {{ profile.employment_status }}
@@ -119,7 +120,7 @@ const overviewItems = computed(() => [
                     </svg>
                 </div>
                 <div class="ov-card-body">
-                    <p class="ov-card-label">Department</p>
+                    <p class="ov-card-label">{{ $t('department') }}</p>
                     <p class="ov-card-value">{{ profile?.department ?? '—' }}</p>
                 </div>
             </div>
@@ -134,7 +135,7 @@ const overviewItems = computed(() => [
                     </svg>
                 </div>
                 <div class="ov-card-body">
-                    <p class="ov-card-label">Designation</p>
+                    <p class="ov-card-label">{{ $t('designation') }}</p>
                     <p class="ov-card-value">{{ profile?.designation ?? '—' }}</p>
                 </div>
             </div>
@@ -148,7 +149,7 @@ const overviewItems = computed(() => [
                     </svg>
                 </div>
                 <div class="ov-card-body">
-                    <p class="ov-card-label">Role</p>
+                    <p class="ov-card-label">{{ $t('role') }}</p>
                     <p class="ov-card-value">
                         <span v-if="profile?.role" class="ov-role-badge">{{ profile.role }}</span>
                         <span v-else>—</span>
@@ -166,7 +167,7 @@ const overviewItems = computed(() => [
                     </svg>
                 </div>
                 <div class="ov-card-body">
-                    <p class="ov-card-label">Assigned Shops / Tenants</p>
+                    <p class="ov-card-label">{{ $t('assigned_shops_tenants') }}</p>
                     <div class="ov-tenant-list" v-if="profile?.tenants?.length">
                         <span v-for="tenant in profile.tenants" :key="tenant" class="ov-tenant-badge">
                             {{ tenant }}

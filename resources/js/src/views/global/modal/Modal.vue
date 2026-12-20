@@ -189,7 +189,7 @@ onBeforeUnmount(() => {
                             v-if="showCloseIcon"
                             data-bs-dismiss="modal"
                             @click.prevent="closeModal"
-                            aria-label="Close">
+                            :aria-label="$t('close')">
                             <XmarkCircle />
                         </span>
                     </div>

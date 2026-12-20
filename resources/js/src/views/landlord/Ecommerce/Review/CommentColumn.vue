@@ -25,7 +25,7 @@ const closeNote = () => {
             data-bs-toggle="dropdown"
             data-bs-auto-close="outside"
             aria-expanded="false"
-            aria-label="View comment">
+            :aria-label="$t('view_comment')">
             <div class="view-icon">
                 <Eye class="brand-color"/>
             </div>

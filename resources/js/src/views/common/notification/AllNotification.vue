@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
                                         class="d-flex flex-column justify-content-between notification-title w-100 flex-wrap gap-2">
                                         <div class="d-flex gap-2 justify-content-between">
                                             <h4 class="name">{{ notification.data.title }}</h4>
-                                            <span v-if="notification.read_at" class="text-success" title="Read">
+                                            <span v-if="notification.read_at" class="text-success" :title="$t('read')">
                                                 <DoubleCheck/>
                                             </span>
                                         </div>

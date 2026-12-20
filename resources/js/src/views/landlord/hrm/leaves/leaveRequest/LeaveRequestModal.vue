@@ -123,7 +123,7 @@ const submit = () => {
 
                     <!-- Leave Availability -->
                     <div class="col-md-12">
-                        <p class="lra-heading">Leave Availability</p>
+                        <p class="lra-heading">{{ $t('leave_availability') }}</p>
 
                         <div v-if="allowancesLoading" class="lra-skeleton">
                             <div class="lra-skeleton-pill" v-for="n in 3" :key="n"></div>
@@ -140,7 +140,7 @@ const submit = () => {
                                     <span class="lra-total">{{ leave.allowance }}</span>
                                 </div>
                                 <div class="lra-card-sub">
-                                    <span>Remaining</span>
+                                    <span>{{ $t('remaining') }}</span>
                                     <span class="lra-taken">{{ leave.taken }} taken</span>
                                 </div>
                                 <div class="lra-bar-wrap">
@@ -153,7 +153,7 @@ const submit = () => {
                         </div>
 
                         <div v-else class="lra-empty">
-                            Please contact your administrator for leave availability.
+                            {{ $t('please_contact_your_administrator_for_leave_availability') }}
                         </div>
                     </div>
 

@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed } from 'vue';
 import { Trash } from "@iconoir/vue";
 import Axios from "@/services/axios/index.js";
@@ -32,7 +33,7 @@ const scrape = async () => {
         const res = await Axios.post(PRODUCTS_SCRAPE_SPECS, { url: url.value });
         specs.value = res.data.specs.map((s, i) => ({ ...s, _key: i }));
         if (specs.value.length === 0) {
-            toast.warning('No specifications found on this page.');
+            toast.warning(appI18n.global.t('no_specifications_found_on_this_page'));
         }
     } catch (e) {
         toast.error(e.response?.data?.message ?? 'Failed to scrape the page.');
@@ -47,7 +48,7 @@ const removeSpec = (key) => {
 
 const save = async () => {
     if (specs.value.length === 0) {
-        toast.warning('No specifications to save.');
+        toast.warning(appI18n.global.t('no_specifications_to_save'));
         return;
     }
     saving.value = true;
@@ -55,7 +56,7 @@ const save = async () => {
         await Axios.post(`${PRODUCTS_SAVE_SPECS}/${props.product.id}/save-specs`, {
             specs: specs.value.map(({ group, sub, value }) => ({ group, sub, value })),
         });
-        toast.success('Specifications saved successfully.');
+        toast.success(appI18n.global.t('specifications_saved_successfully'));
         emit('close');
     } catch (e) {
         toast.error(e.response?.data?.message ?? 'Failed to save specifications.');
@@ -83,13 +84,13 @@ const groupedSpecs = computed(() => {
             <!-- Product name banner -->
             <div class="mb-4 px-3 py-2 rounded-2 d-flex align-items-center gap-2"
                 style="background:#f8f9fa; border:1px solid #e9ecef;">
-                <span style="font-size:0.75rem; color:#888; white-space:nowrap;">Product:</span>
+                <span style="font-size:0.75rem; color:#888; white-space:nowrap;">{{ $t('product') }}:</span>
                 <span style="font-weight:600; font-size:0.9rem; color:#222;">{{ product?.product_name }}</span>
             </div>
 
             <!-- URL Input -->
             <div class="mb-4">
-                <label class="form-label fw-semibold" style="font-size:0.85rem;">Product Page URL</label>
+                <label class="form-label fw-semibold" style="font-size:0.85rem;">{{ $t('product_page_url') }}</label>
                 <div class="d-flex gap-2">
                     <input v-model="url" type="url" class="form-control"
                         placeholder="https://example.com/product-page"
@@ -152,7 +153,7 @@ const groupedSpecs = computed(() => {
                         <!-- Premium delete button -->
                         <button
                             @click="removeSpec(spec._key)"
-                            title="Remove"
+                            :title="$t('remove')"
                             class="d-flex align-items-center justify-content-center ms-3 flex-shrink-0"
                             style="
                                 width:28px; height:28px; border-radius:6px;
@@ -182,10 +183,10 @@ const groupedSpecs = computed(() => {
                 class="text-center py-5 d-flex flex-column align-items-center gap-2">
                 <div style="font-size:2rem;">🔍</div>
                 <div style="font-size:0.9rem; color:#868e96;">
-                    Enter a product URL above and click <strong>Scrape</strong>
+                    {{ $t('enter_a_product_url_above_and_click') }} <strong>{{ $t('scrape') }}</strong>
                 </div>
                 <div style="font-size:0.8rem; color:#adb5bd;">
-                    Specifications will be extracted from the page automatically
+                    {{ $t('specifications_will_be_extracted_from_the_page_automatically') }}
                 </div>
             </div>
 

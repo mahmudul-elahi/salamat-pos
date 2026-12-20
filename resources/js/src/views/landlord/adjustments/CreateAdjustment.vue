@@ -164,11 +164,11 @@ const submit = async () => {
                             <table class="table purchase-table">
                                 <thead>
                                     <tr>
-                                        <th>Product</th>
-                                        <th>Stock</th>
-                                        <th>Quantity</th>
-                                        <th>Type</th>
-                                        <th>Action</th>
+                                        <th>{{ $t('product') }}</th>
+                                        <th>{{ $t('stock') }}</th>
+                                        <th>{{ $t('quantity') }}</th>
+                                        <th>{{ $t('type') }}</th>
+                                        <th>{{ $t('action') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>

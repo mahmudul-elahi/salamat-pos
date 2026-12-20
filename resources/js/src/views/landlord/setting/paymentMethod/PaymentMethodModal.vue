@@ -54,7 +54,7 @@ const submit = () => {
                     <div class="col-xl-6">
                         <app-input type="advance-search-select"
                                    id="director"
-                                   label="Directors"
+                                   :label="$t('directors')"
                                    listValueField="name"
                                    list-key-field="id"
                                    v-model="formData.director_id"
@@ -65,7 +65,7 @@ const submit = () => {
                     </div>
                     <div class="col-xl-6">
                         <Attachment
-                            label="Logo (Optional)"
+                            :label="$t('logo_optional')"
                             :value="formData.logo"
                             :showInput="false"
                             :error="$errors(errors, 'logo')"

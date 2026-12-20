@@ -24,15 +24,15 @@ const submit = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="Rate Supplier" save-button-label="Save" :preloader="preloader"
+    <app-modal :modal-id="modalId" :title="$t('rate_supplier')" :save-button-label="$t('save')" :preloader="preloader"
         @submit="submit" @close="closeModal">
         <template #body>
             <form>
                 <div class="row g-4">
                     <div class="col-md-12">
-                        <app-input type="select" id="rating" label="Rating" label-required
+                        <app-input type="select" id="rating" :label="$t('rating')" label-required
                             list-value-field="name" :selected-disable="false" :options="ratingOptions"
-                            v-model="formData.rating" choose-label="Choose a rating"
+                            v-model="formData.rating" :choose-label="$t('choose_a_rating')"
                             :errors="$errors(errors, 'rating')" />
                     </div>
                 </div>

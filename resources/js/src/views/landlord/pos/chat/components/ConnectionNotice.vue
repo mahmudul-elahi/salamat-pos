@@ -39,12 +39,12 @@ const lastMessageAt = computed(
             <WarningTriangle width="17" height="17" class="flex-shrink-0" />
             <span>
                 <strong>{{ names }} {{ offlineChannels.length === 1 ? "is" : "are" }} disconnected.</strong>
-                New messages and replies are paused.
+                {{ $t('new_messages_and_replies_are_paused') }}
             </span>
-            <span class="notice-toggle">Why?</span>
+            <span class="notice-toggle">{{ $t('why') }}</span>
         </summary>
         <p>
-            The connection has to be renewed in Meta.
+            {{ $t('the_connection_has_to_be_renewed_in_meta') }}
             <template v-if="reasons.length">Meta says: {{ reasons.join(" ") }}</template>
             <template v-if="lastMessageAt"> The last customer message came on {{ formatDateTime(lastMessageAt) }}.</template>
         </p>

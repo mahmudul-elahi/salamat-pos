@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { markRaw, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -83,7 +85,7 @@ const options = ref({
             type: 'custom-html',
             key: 'status',
             modifier: (status => {
-                return `<span class="badge-square-light bg-${status.color}">${status.name}</span>`
+                return `<span class="badge-square-light bg-${status.color}">${tv(status.name)}</span>`
             })
         },
         {
@@ -92,7 +94,7 @@ const options = ref({
             key: 'type_status',
             modifier: (status => {
                 if (status.name === 'Active') return '-';
-                return `<span class="badge-square-light bg-${status.color}">${status.name}</span>`
+                return `<span class="badge-square-light bg-${status.color}">${tv(status.name)}</span>`
             })
         },
         {
@@ -200,7 +202,7 @@ const options = ref({
             )),
         },
         {
-            title: 'Mark as Featured',
+            title: appI18n.global.t('mark_as_featured'),
             type: 'feature',
             key: 8,
             icon: markRaw(Running),
@@ -211,14 +213,14 @@ const options = ref({
             )),
         },
         {
-            title: 'Remove Featured',
+            title: appI18n.global.t('remove_featured'),
             type: 'unfeature',
             key: 1,
             icon: markRaw(MinusCircle),
             modifier: (row => canAccess('update_product_status') && row.type_status?.name === "Featured"),
         },
         {
-            title: 'Mark as Coming Soon',
+            title: appI18n.global.t('mark_as_coming_soon'),
             type: 'coming_soon',
             key: 7,
             icon: markRaw(BubbleIncome),
@@ -229,21 +231,21 @@ const options = ref({
             )),
         },
         {
-            title: 'Edit Coming Soon Details',
+            title: appI18n.global.t('edit_coming_soon_details'),
             type: 'edit_coming_soon',
             key: 7,
             icon: markRaw(BubbleIncome),
             modifier: (row => canAccess('update_product_status') && row.type_status?.name === "Comming"),
         },
         {
-            title: 'Remove Coming Soon',
+            title: appI18n.global.t('remove_coming_soon'),
             type: 'remove_coming_soon',
             key: 1,
             icon: markRaw(MinusCircle),
             modifier: (row => canAccess('update_product_status') && row.type_status?.name === "Comming"),
         },
         {
-            title: 'Mark as Arrival',
+            title: appI18n.global.t('mark_as_arrival'),
             type: 'for_arrival',
             key: 6,
             icon: markRaw(ShieldPlusIn),
@@ -254,80 +256,80 @@ const options = ref({
             )),
         },
         {
-            title: 'Remove Arrival',
+            title: appI18n.global.t('remove_arrival'),
             type: 'remove_arrival',
             key: 1,
             icon: markRaw(MinusCircle),
             modifier: (row => canAccess('update_product_status') && row.type_status?.name === "Arrival"),
         },
         {
-            title: 'Specifications',
+            title: appI18n.global.t('specifications'),
             type: 'manage_specs',
             icon: markRaw(DatabaseScript),
             modifier: () => canAccess('view_product_specifications'),
         },
         {
-            title: 'Scrape Specifications',
+            title: appI18n.global.t('scrape_specifications'),
             type: 'scrape_specs',
             icon: markRaw(DatabaseScript),
             modifier: () => canAccess('scrape_product_specifications') && canAccess('create_scrape_product_specifications'),
         },
         {
-            title: 'Add Official Warranty',
+            title: appI18n.global.t('add_official_warranty'),
             type: 'warranty_add',
             icon: markRaw(ShieldCheck),
             modifier: (row => canAccess('update_product_warranty') && !row.has_official_warranty),
         },
         {
-            title: 'Remove Official Warranty',
+            title: appI18n.global.t('remove_official_warranty'),
             type: 'warranty_remove',
             icon: markRaw(ShieldXmark),
             modifier: (row => canAccess('update_product_warranty') && row.has_official_warranty),
         },
         {
-            title: 'Enable Ecommerce',
+            title: appI18n.global.t('enable_ecommerce'),
             type: 'ecommerce_enable',
             icon: markRaw(Shop),
             modifier: (row => canAccess('update_product_ecommerce') && !row.is_ecommerce),
         },
         {
-            title: 'Disable Ecommerce',
+            title: appI18n.global.t('disable_ecommerce'),
             type: 'ecommerce_disable',
             icon: markRaw(MinusCircle),
             modifier: (row => canAccess('update_product_ecommerce') && row.is_ecommerce),
         },
         {
-            title: 'Add Chinese Badge',
+            title: appI18n.global.t('add_chinese_badge'),
             type: 'chinese_add',
             icon: markRaw(Globe),
             modifier: (row => canAccess('update_product_chinese') && !row.is_chinese),
         },
         {
-            title: 'Remove Chinese Badge',
+            title: appI18n.global.t('remove_chinese_badge'),
             type: 'chinese_remove',
             icon: markRaw(Xmark),
             modifier: (row => canAccess('update_product_chinese') && row.is_chinese),
         },
         {
-            title: 'Add Unofficial Badge',
+            title: appI18n.global.t('add_unofficial_badge'),
             type: 'unofficial_add',
             icon: markRaw(WarningTriangle),
             modifier: (row => canAccess('update_product_unofficial') && !row.is_unofficial),
         },
         {
-            title: 'Remove Unofficial Badge',
+            title: appI18n.global.t('remove_unofficial_badge'),
             type: 'unofficial_remove',
             icon: markRaw(CheckCircle),
             modifier: (row => canAccess('update_product_unofficial') && row.is_unofficial),
         },
         {
-            title: 'Add Refurbished Badge',
+            title: appI18n.global.t('add_refurbished_badge'),
             type: 'refurbished_add',
             icon: markRaw(RefreshCircle),
             modifier: (row => canAccess('update_product_refurbished') && !row.is_refurbished),
         },
         {
-            title: 'Remove Refurbished Badge',
+            title: appI18n.global.t('remove_refurbished_badge'),
             type: 'refurbished_remove',
             icon: markRaw(MinusCircle),
             modifier: (row => canAccess('update_product_refurbished') && row.is_refurbished),

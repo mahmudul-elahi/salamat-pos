@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, watch, computed, nextTick } from 'vue';
 import { Trash } from '@iconoir/vue';
 import {
@@ -73,7 +74,7 @@ const items = ref([]);
 const addSerial = (serial) => {
     const exists = items.value.some(i => i.product_serial_id === serial.product_serial_id);
     if (exists) {
-        toast.warning('This serial is already added.');
+        toast.warning(appI18n.global.t('this_serial_is_already_added'));
         searchQuery.value = '';
         searchResults.value = [];
         focusSearch();
@@ -106,11 +107,11 @@ const totalItems = computed(() => items.value.length);
 
 const submit = async () => {
     if (!formData.value.tenant_id) {
-        toast.warning('Please scan a serial number first.');
+        toast.warning(appI18n.global.t('please_scan_a_serial_number_first'));
         return;
     }
     if (items.value.length === 0) {
-        toast.warning('Please add at least one serial.');
+        toast.warning(appI18n.global.t('please_add_at_least_one_serial'));
         return;
     }
 
@@ -135,7 +136,7 @@ const submit = async () => {
         items.value = [];
         searchQuery.value = '';
         searchResults.value = [];
-        toast.success('Damage product recorded successfully.');
+        toast.success(appI18n.global.t('damage_product_recorded_successfully'));
         router.push({ name: 'damageProducts' });
     } catch (e) {
         if (e.response?.status === 422) {
@@ -151,7 +152,7 @@ const submit = async () => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Record Damage Product" />
+        <app-breadcrumb :page-title="$t('record_damage_product')" />
 
         <div class="card">
             <div class="card-body">
@@ -159,12 +160,12 @@ const submit = async () => {
                 <!-- Header row -->
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
-                        <label class="form-label">Shop *</label>
+                        <label class="form-label">{{ $t('shop') }} *</label>
                         <div class="d-flex align-items-center gap-2">
                             <span v-if="shopOption" class="dp-shop-text">{{ shopOption.name }}</span>
-                            <span v-else class="dp-shop-text dp-muted">Scan a serial to detect shop</span>
+                            <span v-else class="dp-shop-text dp-muted">{{ $t('scan_a_serial_to_detect_shop') }}</span>
                             <button v-if="shopOption" type="button" class="dp-shop-reset" @click="resetShop">
-                                Change
+                                {{ $t('change') }}
                             </button>
                         </div>
                         <div v-if="$errors(errors, 'tenant_id')" class="text-danger" style="font-size:0.78rem;margin-top:2px;">
@@ -172,12 +173,12 @@ const submit = async () => {
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <app-input type="date" id="damage_date" label="Damage Date *"
+                        <app-input type="date" id="damage_date" :label="$t('damage_date') + ' *'"
                             v-model="formData.damage_date" :errors="$errors(errors, 'damage_date')"
                             :enable-time-picker="false" auto-apply />
                     </div>
                     <div class="col-md-4">
-                        <app-input type="textarea" id="note" label="Note / Reason" v-model="formData.note"
+                        <app-input type="textarea" id="note" :label="$t('note_reason')" v-model="formData.note"
                             :errors="$errors(errors, 'note')" />
                     </div>
                 </div>
@@ -185,14 +186,14 @@ const submit = async () => {
                 <!-- Serial search -->
                 <div class="mb-3">
                     <div style="font-size:0.8rem;font-weight:600;color:#495057;margin-bottom:6px;">
-                        Search by Serial Number
+                        {{ $t('search_by_serial_number') }}
                         <span v-if="!formData.tenant_id"
-                            style="font-weight:400;color:#adb5bd;margin-left:6px;">(Shop will be auto-selected from the scan)</span>
+                            style="font-weight:400;color:#adb5bd;margin-left:6px;">({{ $t('shop_will_be_auto_selected_from_the_scan') }})</span>
                     </div>
                     <div class="position-relative" style="max-width:480px;">
                         <div class="d-flex align-items-center gap-2 px-3">
                             <app-input ref="searchInput" id="search" v-model="searchQuery" type="text"
-                                placeholder="Scan or type serial number..." />
+                                :placeholder="$t('scan_or_type_serial_number')" />
                         </div>
 
                         <!-- Dropdown results -->
@@ -243,9 +244,9 @@ const submit = async () => {
                                 <thead>
                                     <tr>
                                         <th class="dp-th">#</th>
-                                        <th class="dp-th">Serial No.</th>
-                                        <th class="dp-th">Product</th>
-                                        <th class="dp-th">Variant</th>
+                                        <th class="dp-th">{{ $t('serial_no') }}</th>
+                                        <th class="dp-th">{{ $t('product') }}</th>
+                                        <th class="dp-th">{{ $t('variant') }}</th>
                                         <th class="dp-th"></th>
                                     </tr>
                                 </thead>
@@ -278,15 +279,15 @@ const submit = async () => {
                                     <span class="dp-muted">{{ idx + 1 }}</span>
                                 </div>
                                 <div class="dp-mobile-field">
-                                    <span class="dp-mobile-label">Serial No.</span>
+                                    <span class="dp-mobile-label">{{ $t('serial_no') }}</span>
                                     <span class="dp-serial">{{ item.serial_number }}</span>
                                 </div>
                                 <div class="dp-mobile-field">
-                                    <span class="dp-mobile-label">Product</span>
+                                    <span class="dp-mobile-label">{{ $t('product') }}</span>
                                     <span class="dp-bold">{{ item.product_name }}</span>
                                 </div>
                                 <div v-if="item.attributes && item.attributes !== 'Default'" class="dp-mobile-field">
-                                    <span class="dp-mobile-label">Variant</span>
+                                    <span class="dp-mobile-label">{{ $t('variant') }}</span>
                                     <span class="dp-badge">{{ item.attributes }}</span>
                                 </div>
                                 <div class="d-flex justify-content-end mt-2">
@@ -303,16 +304,16 @@ const submit = async () => {
                 <!-- Empty state -->
                 <div v-else class="text-center py-5 text-muted mb-4">
                     <div style="font-size:2rem;">🔨</div>
-                    <div class="mt-2" style="font-size:0.88rem;">Search serial numbers to add damaged items</div>
+                    <div class="mt-2" style="font-size:0.88rem;">{{ $t('search_serial_numbers_to_add_damaged_items') }}</div>
                 </div>
 
                 <!-- Footer buttons -->
                 <div class="d-flex justify-content-end gap-2 mt-2">
                     <button class="btn btn-light btn-sm px-4"
-                        @click="router.push({ name: 'damageProducts' })">Cancel</button>
+                        @click="router.push({ name: 'damageProducts' })">{{ $t('cancel') }}</button>
                     <button class="btn btn-primary btn-sm px-5" @click="submit" :disabled="preloader">
                         <span v-if="preloader" class="spinner-border spinner-border-sm me-1"></span>
-                        Record Damage
+                        {{ $t('record_damage') }}
                     </button>
                 </div>
 

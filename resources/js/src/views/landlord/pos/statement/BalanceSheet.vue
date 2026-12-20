@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -126,7 +127,7 @@ const buttonAction = () => {
             window.open(fileURL);
         })
         .catch(error => {
-            toast.error("Failed to generate daily closing PDF");
+            toast.error(appI18n.global.t('failed_to_generate_daily_closing_pdf'));
         })
         .finally(() => {
             preloader.value = false;

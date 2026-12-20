@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, computed, h } from "vue";
 import { useI18n } from "vue-i18n";
 import usePermission from "@/composable/permission/usePermission.js";
@@ -165,7 +166,7 @@ const downloadLedger = async () => {
                     const errorData = JSON.parse(reader.result);
                     toast.error(errorData.message || 'Something went wrong');
                 } catch {
-                    toast.error('Failed to download ledger');
+                    toast.error(appI18n.global.t('failed_to_download_ledger'));
                 }
             };
 

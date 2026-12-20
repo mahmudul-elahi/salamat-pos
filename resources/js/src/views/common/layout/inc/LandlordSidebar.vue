@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Collapse } from 'bootstrap'
@@ -65,7 +66,7 @@ const sidebarData = ref([
         icon: 'pie-chart',
     },
     {
-        name: 'Main Menu',
+        name: appI18n.global.t('main_menu'),
         isTitle: true,
     },
     {
@@ -134,22 +135,22 @@ const sidebarData = ref([
             },
             {
                 url: '/product-barcode-generate',
-                name: 'Create barcode',
+                name: appI18n.global.t('create_barcode'),
                 permission: canAccess('product_barcode_generate'),
             },
             {
                 url: '/print-barcode',
-                name: 'Print Barcodes',
+                name: appI18n.global.t('print_barcodes'),
                 permission: canAccess('product_print_barcodes'),
             },
             {
                 url: '/product-barcode-history',
-                name: 'Barcode History',
+                name: appI18n.global.t('barcode_history'),
                 permission: canAccess('view_product_serial_history'),
             },
             {
                 url: '/barcode-generates',
-                name: 'Generate Barcodes',
+                name: appI18n.global.t('generate_barcodes'),
                 permission: canAccess('view_barcode_generates'),
             },
         ],
@@ -220,19 +221,19 @@ const sidebarData = ref([
     },
     {
         icon: markRaw(Package),
-        name: 'Stock Transfer',
+        name: appI18n.global.t('stock_transfer_2'),
         url: '/stock-transfers',
         permission: canAccess('view_stock_transfers'),
     },
     {
         icon: markRaw(HandCash),
-        name: 'Cash Transfer',
+        name: appI18n.global.t('cash_transfer'),
         url: '/cash-transfers',
         permission: canAccess('view_cash_transfers'),
     },
     {
         icon: markRaw(WarningTriangle),
-        name: 'Damage Product',
+        name: appI18n.global.t('damage_product'),
         url: '/damage-products',
         permission: canAccess('view_damage_products'),
     },
@@ -385,7 +386,7 @@ const sidebarData = ref([
     },
     {
         icon: markRaw(ProfileCircle),
-        name: 'Directors',
+        name: appI18n.global.t('directors'),
         permission: canAccess('view_directors'),
         url: '/directors',
     },
@@ -428,7 +429,7 @@ const sidebarData = ref([
         ],
     },
     {
-        name: 'E-Commerce Menu',
+        name: appI18n.global.t('e_commerce_menu'),
         isTitle: true,
     },
     {
@@ -527,35 +528,40 @@ const sidebarData = ref([
     },
     {
         icon: markRaw(DeliveryTruck),
-        name: 'Couriers',
-        permission: canAccess('view_courier_orders') || canAccess('view_pathao_orders') || canAccess('view_steadfast_orders'),
+        name: appI18n.global.t('couriers'),
+        permission: canAccess('view_courier_orders') || canAccess('view_pathao_orders') || canAccess('view_steadfast_orders') || canAccess('view_redx_orders') || canAccess('view_carrybee_orders'),
         id: 'couriers',
         submenu: [
             {
                 url: '/courier-orders',
-                name: 'All Courier Orders',
+                name: appI18n.global.t('all_courier_orders'),
                 permission: canAccess('view_courier_orders'),
             },
             {
                 url: '/pathao-orders',
-                name: 'Pathao Orders',
+                name: appI18n.global.t('pathao_orders'),
                 permission: canAccess('view_pathao_orders'),
             },
             {
                 url: '/steadfast-orders',
-                name: 'Steadfast Orders',
+                name: appI18n.global.t('steadfast_orders'),
                 permission: canAccess('view_steadfast_orders'),
             },
             {
                 url: '/redx-orders',
-                name: 'REDX Orders',
+                name: appI18n.global.t('redx_orders'),
                 permission: canAccess('view_redx_orders'),
+            },
+            {
+                url: '/carrybee-orders',
+                name: appI18n.global.t('carrybee_orders'),
+                permission: canAccess('view_carrybee_orders'),
             },
         ],
     },
     {
         icon: markRaw(SmartphoneDevice),
-        name: 'Chat',
+        name: appI18n.global.t('chat'),
         permission: canAccess('view_chat_conversations'),
         url: '/chat',
     },
@@ -579,7 +585,7 @@ const sidebarData = ref([
     },
     {
         icon: markRaw(ClipboardCheck),
-        name: 'Care',
+        name: appI18n.global.t('care'),
         permission: canAccess('view_cares'),
         url: '/cares',
     },
@@ -653,7 +659,7 @@ const sidebarData = ref([
     {
         url: '/sell-device-requests',
         icon: markRaw(SmartphoneDevice),
-        name: 'Sell Device Requests',
+        name: appI18n.global.t('sell_device_requests'),
         permission: canAccess('view_sell_device_requests'),
     },
     {
@@ -671,7 +677,7 @@ const sidebarData = ref([
     {
         url: '/emi-banks',
         icon: markRaw(Percentage),
-        name: 'EMI Banks',
+        name: appI18n.global.t('emi_banks'),
         permission: canAccess('view_emi_banks'),
     },
     {
@@ -938,7 +944,7 @@ const sidebarData = ref([
     },
 
     {
-        name: 'Others',
+        name: appI18n.global.t('others'),
         isTitle: true,
     },
     {
@@ -1023,7 +1029,7 @@ const sidebarData = ref([
             },
             {
                 url: '/profit-loss-reports',
-                name: 'Profit Loss Report',
+                name: appI18n.global.t('profit_loss_report'),
                 permission: canAccess('view_profit_loss_reports'),
             },
             {
@@ -1048,17 +1054,17 @@ const sidebarData = ref([
             },
             {
                 url: '/stock-transfer-reports',
-                name: 'Stock Transfer',
+                name: appI18n.global.t('stock_transfer_2'),
                 permission: canAccess('view_stock_transfer_reports'),
             },
             {
                 url: '/cash-transfer-reports',
-                name: 'Cash Transfer',
+                name: appI18n.global.t('cash_transfer'),
                 permission: canAccess('view_cash_transfer_reports'),
             },
             {
                 url: '/damage-product-reports',
-                name: 'Damage Product',
+                name: appI18n.global.t('damage_product'),
                 permission: canAccess('view_damage_product_reports'),
             },
             {
@@ -1138,7 +1144,7 @@ const sidebarData = ref([
             },
             {
                 url: '/daily-closing-profit-loss',
-                name: 'Profit Loss',
+                name: appI18n.global.t('profit_loss'),
                 permission: canAccess('view_daily_closing_profit_loss'),
             },
             {

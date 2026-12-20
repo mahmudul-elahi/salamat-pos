@@ -45,9 +45,9 @@ onMounted(() => {
             <div class="form-group mb-4">
                 <app-input type="text"
                            id="name"
-                           label="Subject"
+                           :label="$t('subject')"
                            label-required
-                           placeholder="Subject"
+                           :placeholder="$t('subject')"
                            v-model="formData.description"/>
             </div>
 
@@ -66,7 +66,7 @@ onMounted(() => {
         </div>
         <div class="col-md-4">
             <div class="template-variables">
-                <p class="title">Template Variables</p>
+                <p class="title">{{ $t('template_variables') }}</p>
                 <div class="variables">
                     <button v-for="(tag, index) in Object.keys(getAllTags)" :key="index"
                             class="btn btn-transparent btn-sm d-block text-muted m-0 text-start"

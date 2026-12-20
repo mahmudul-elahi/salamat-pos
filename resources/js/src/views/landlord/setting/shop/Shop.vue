@@ -1,4 +1,5 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
 import { ref, markRaw, h } from "vue";
 import { useI18n } from "vue-i18n";
 import ShopModal from "@/views/landlord/setting/shop/ShopModal.vue";
@@ -59,11 +60,11 @@ const options = ref({
             key: 'status',
             modifier: (value) => {
                 if (value === 'active') {
-                    return `<span class="badge-square-light text-capitalize bg-success">${value}</span>`
+                    return `<span class="badge-square-light text-capitalize bg-success">${tv(value)}</span>`
                 } else if (value === 'inactive') {
-                    return `<span class="badge-square-light text-capitalize bg-danger">${value}</span>`
+                    return `<span class="badge-square-light text-capitalize bg-danger">${tv(value)}</span>`
                 } else {
-                    return `<span class="badge-square-light text-capitalize bg-warning">${value}</span>`
+                    return `<span class="badge-square-light text-capitalize bg-warning">${tv(value)}</span>`
                 }
             }
         },

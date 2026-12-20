@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {h, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {
@@ -57,7 +58,7 @@ const options = ref({
             key: 'serial',
         },
         {
-            title: t('Particular'),
+            title: t('particular'),
             type: 'text',
             key: 'type',
         },
@@ -235,12 +236,12 @@ const preloader = ref(false)
 const printTransactionStatement = async () => {
 
     if (!currentFilters.value.date) {
-        toast.error('Please select date range');
+        toast.error(appI18n.global.t('please_select_date_range'));
         return;
     }
 
     if (isSupperAdmin && !currentFilters.value.warehouse) {
-        toast.error('Please select warehouse');
+        toast.error(appI18n.global.t('please_select_warehouse'));
         return;
     }
 
@@ -257,7 +258,7 @@ const printTransactionStatement = async () => {
         const fileURL = URL.createObjectURL(file);
         window.open(fileURL);
     } catch (error) {
-        toast.error("Failed to generate transaction statement PDF");
+        toast.error(appI18n.global.t('failed_to_generate_transaction_statement_pdf'));
     } finally {
         preloader.value = false
     }
@@ -266,7 +267,7 @@ const printTransactionStatement = async () => {
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Transaction Reports"/>
+        <app-breadcrumb :page-title="$t('transaction_reports')"/>
 
         <app-datatable :id="tableId" :options="options"
                        :button-visible="canAccess('download_transaction_report_pdf')"

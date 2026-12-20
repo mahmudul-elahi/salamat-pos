@@ -119,20 +119,20 @@ onBeforeUnmount(() => {
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Receive Amount</h5>
+                    <h5 class="modal-title">{{ $t('receive_amount') }}</h5>
                     <button type="button" class="btn-close" @click="closeModal" />
                 </div>
                 <div class="modal-body">
                     <div class="row g-3 mb-3">
                         <div class="col-6">
                             <div class="p-3 rounded bg-light text-center">
-                                <small class="text-muted d-block">Payable Amount</small>
+                                <small class="text-muted d-block">{{ $t('payable_amount') }}</small>
                                 <strong>{{ payableAmount }}</strong>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="p-3 rounded bg-light text-center">
-                                <small class="text-muted d-block">Due Amount</small>
+                                <small class="text-muted d-block">{{ $t('due_amount') }}</small>
                                 <strong class="text-danger">{{ dueAmount() }}</strong>
                             </div>
                         </div>
@@ -140,10 +140,10 @@ onBeforeUnmount(() => {
 
                     <div class="mb-1">
                         <label class="form-label fw-semibold">
-                            Received Amount <span class="text-danger">*</span>
+                            {{ $t('received_amount') }} <span class="text-danger">*</span>
                         </label>
                         <input type="number" class="form-control" :class="{ 'is-invalid': errors.received_amount }"
-                            placeholder="Enter received amount" v-model="receivedAmount" :min="0" :max="payableAmount"
+                            :placeholder="$t('enter_received_amount')" v-model="receivedAmount" :min="0" :max="payableAmount"
                             @input="clampValue" />
                         <div v-if="errors.received_amount" class="invalid-feedback">
                             {{ errors.received_amount }}
@@ -157,10 +157,10 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" @click="closeModal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" @click="closeModal">{{ $t('cancel') }}</button>
                     <button type="button" class="btn btn-primary" @click="submit" :disabled="preloader">
                         <span v-if="preloader" class="spinner-border spinner-border-sm me-1" />
-                        Save
+                        {{ $t('save') }}
                     </button>
                 </div>
             </div>

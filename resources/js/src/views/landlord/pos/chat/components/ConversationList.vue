@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import {onBeforeUnmount, ref, watch} from "vue";
 import {Search} from "@iconoir/vue";
 import {useChatStore} from "@/stores/chat/chat.js";
@@ -9,11 +10,11 @@ import ConversationRow from "./ConversationRow.vue";
 const channel = defineModel("channel", {type: String, default: null});
 
 const VIEWS = [
-    {key: "all", label: "All", filters: {}},
-    {key: "unread", label: "Unread", filters: {unread: 1}},
-    {key: "unassigned", label: "Unassigned", filters: {unassigned: 1}},
-    {key: "mine", label: "Mine", filters: {assigned_to_me: 1}},
-    {key: "closed", label: "Closed", filters: {status: "closed"}},
+    {key: "all", label: appI18n.global.t('all'), filters: {}},
+    {key: "unread", label: appI18n.global.t('unread'), filters: {unread: 1}},
+    {key: "unassigned", label: appI18n.global.t('unassigned'), filters: {unassigned: 1}},
+    {key: "mine", label: appI18n.global.t('mine'), filters: {assigned_to_me: 1}},
+    {key: "closed", label: appI18n.global.t('closed'), filters: {status: "closed"}},
 ];
 
 const store = useChatStore();
@@ -40,13 +41,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 </script>
 
 <template>
-    <section class="conversation-list" aria-label="Conversations">
+    <section class="conversation-list" :aria-label="$t('conversations')">
         <header class="list-header">
-            <h4>Chat</h4>
+            <h4>{{ $t('chat') }}</h4>
             <ChannelTabs v-model="channel" />
             <label class="list-search">
                 <Search width="17" height="17" />
-                <input v-model="search" type="search" placeholder="Search by name or phone" aria-label="Search conversations" />
+                <input v-model="search" type="search" :placeholder="$t('search_by_name_or_phone')" :aria-label="$t('search_conversations')" />
             </label>
             <div class="list-views">
                 <button
@@ -77,7 +78,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
                 :has-more="list.hasMore"
                 :is-loading="list.isLoading"
                 :has-failed="list.hasFailed"
-                failed-text="Could not load the conversations."
+                :failed-text="$t('could_not_load_the_conversations')"
                 @load="list.loadMore"
             />
         </div>

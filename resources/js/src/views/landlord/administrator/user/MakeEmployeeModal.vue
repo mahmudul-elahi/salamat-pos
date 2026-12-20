@@ -56,7 +56,7 @@ const closeModal = () => emit('close');
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="large" title="Make Employee" :preloader="preloader"
+    <app-modal :modal-id="modalId" modal-size="large" :title="$t('make_employee')" :preloader="preloader"
         @submit="submit" @close="closeModal">
         <template #body>
             <div class="mb-3 p-3 bg-light rounded border">

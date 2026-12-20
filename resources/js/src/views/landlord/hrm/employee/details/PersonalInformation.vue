@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import Axios from '@/services/axios/index.js';
@@ -78,7 +79,7 @@ const fetchProfile = async () => {
             tin_no: data.tin_no ?? '',
         };
     } catch {
-        toast.error('Failed to load profile.');
+        toast.error(appI18n.global.t('failed_to_load_profile'));
     } finally {
         loading.value = false;
     }
@@ -108,8 +109,8 @@ onMounted(fetchProfile);
     <div>
         <div class="detail-section-header">
             <div class="detail-section-title-wrap">
-                <h6 class="detail-section-title">Personal Information</h6>
-                <p class="detail-section-sub">Manage the employee's personal details</p>
+                <h6 class="detail-section-title">{{ $t('personal_information') }}</h6>
+                <p class="detail-section-sub">{{ $t('manage_the_employee_s_personal_details') }}</p>
             </div>
         </div>
 
@@ -118,63 +119,63 @@ onMounted(fetchProfile);
         <form v-else @submit.prevent="save">
             <div class="row g-4">
                 <div class="col-md-6">
-                    <app-input id="pi_name" type="text" label="Full Name" label-required placeholder="Enter full name"
+                    <app-input id="pi_name" type="text" :label="$t('full_name')" label-required :placeholder="$t('enter_full_name')"
                         v-model="formData.name" :errors="$errors(errors, 'name')" />
                 </div>
 
                 <div class="col-md-6">
-                    <app-input id="pi_email" type="text" label="Email" placeholder="Enter email address"
+                    <app-input id="pi_email" type="text" :label="$t('email')" :placeholder="$t('enter_email_address')"
                         v-model="formData.email" :errors="$errors(errors, 'email')" />
                 </div>
 
                 <div class="col-md-6">
-                    <app-input id="pi_phone" type="text" label="Phone Number" placeholder="Enter phone number"
+                    <app-input id="pi_phone" type="text" :label="$t('phone_number')" :placeholder="$t('enter_phone_number')"
                         v-model="formData.phone_number" :errors="$errors(errors, 'phone_number')" />
                 </div>
 
                 <div class="col-md-6">
-                    <app-input id="pi_dob" type="date" label="Date of Birth" v-model="formData.date_of_birth"
+                    <app-input id="pi_dob" type="date" :label="$t('date_of_birth')" v-model="formData.date_of_birth"
                         :enable-time-picker="false" auto-apply :errors="$errors(errors, 'date_of_birth')" />
                 </div>
 
                 <div class="col-md-3">
-                    <app-input id="pi_place_of_birth" type="text" label="Place of Birth"
-                        placeholder="Enter place of birth" v-model="formData.place_of_birth"
+                    <app-input id="pi_place_of_birth" type="text" :label="$t('place_of_birth')"
+                        :placeholder="$t('enter_place_of_birth')" v-model="formData.place_of_birth"
                         :errors="$errors(errors, 'place_of_birth')" />
                 </div>
 
                 <div class="col-md-4">
-                    <div><label class="form-label mb-2">Gender</label></div>
+                    <div><label class="form-label mb-2">{{ $t('gender') }}</label></div>
                     <app-input type="radio" id="pi_gender" radio-checkbox-name="pi_gender" list-value-field="name"
                         v-model="formData.gender" :options="genderOptions" :errors="$errors(errors, 'gender')" />
                 </div>
 
                 <div class="col-md-5">
-                    <div><label class="form-label mb-2">Marital Status</label></div>
+                    <div><label class="form-label mb-2">{{ $t('marital_status') }}</label></div>
                     <app-input type="radio" id="pi_married_status" radio-checkbox-name="pi_married_status"
                         list-value-field="name" v-model="formData.married_status" :options="maritalStatusOptions"
                         :errors="$errors(errors, 'married_status')" />
                 </div>
 
                 <div class="col-md-6">
-                    <app-input id="pi_religion" type="select" label="Religion" list-value-field="name"
+                    <app-input id="pi_religion" type="select" :label="$t('religion')" list-value-field="name"
                         list-key-field="id" :options="religionOptions" v-model="formData.religion"
                         :errors="$errors(errors, 'religion')" />
                 </div>
 
                 <div class="col-md-6">
-                    <app-input id="pi_blood_type" type="select" label="Blood Type" list-value-field="name"
+                    <app-input id="pi_blood_type" type="select" :label="$t('blood_type')" list-value-field="name"
                         list-key-field="id" :options="bloodTypeOptions" v-model="formData.blood_type"
                         :errors="$errors(errors, 'blood_type')" />
                 </div>
 
                 <div class="col-md-6">
-                    <app-input id="pi_nid_no" type="text" label="NID No" placeholder="Enter NID number"
+                    <app-input id="pi_nid_no" type="text" :label="$t('nid_no')" :placeholder="$t('enter_nid_number')"
                         v-model="formData.nid_no" :errors="$errors(errors, 'nid_no')" />
                 </div>
 
                 <div class="col-md-6">
-                    <app-input id="pi_tin_no" type="text" label="TIN No" placeholder="Enter TIN number"
+                    <app-input id="pi_tin_no" type="text" :label="$t('tin_no')" :placeholder="$t('enter_tin_number')"
                         v-model="formData.tin_no" :errors="$errors(errors, 'tin_no')" />
                 </div>
 
@@ -182,7 +183,7 @@ onMounted(fetchProfile);
                     <button type="submit" class="btn btn-primary" :disabled="saving">
                         <app-button-loader v-if="saving" />
                         <Download v-else />
-                        Save Changes
+                        {{ $t('save_changes') }}
                     </button>
                 </div>
             </div>

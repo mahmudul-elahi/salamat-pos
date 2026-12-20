@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDeleteModal } from "@/composable/modal/useDeleteModal.js";
@@ -29,7 +30,7 @@ const options = ref({
     showFilter: false,
     columns: [
         {
-            title: t('Shop'),
+            title: t('shop'),
             type: 'component',
             key: 'tenant',
             componentName: h(WareHouseProfile),
@@ -41,7 +42,7 @@ const options = ref({
             componentName: h(DirectorCategoryProfile),
         },
         {
-            title: 'Total Deposit Count',
+            title: appI18n.global.t('total_deposit_count'),
             type: 'text',
             key: 'investments_count',
         },

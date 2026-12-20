@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import {ref, markRaw} from "vue";
 import {useI18n} from "vue-i18n";
 import {
@@ -39,7 +41,7 @@ const options = ref({
     showFilter: true,
     columns: [
         {
-            title: 'Ref #',
+            title: appI18n.global.t('ref'),
             type: 'text',
             key: 'reference_no',
         },
@@ -49,12 +51,12 @@ const options = ref({
             key: 'transfer_date',
         },
         {
-            title: 'From Warehouse',
+            title: appI18n.global.t('from_warehouse'),
             type: 'text',
             key: 'from_warehouse_name',
         },
         {
-            title: 'To Warehouse',
+            title: appI18n.global.t('to_warehouse'),
             type: 'text',
             key: 'to_warehouse_name',
         },
@@ -70,7 +72,7 @@ const options = ref({
             title: t('status'),
             type: 'custom-html',
             key: 'status',
-            modifier: (status) => `<span class="badge-square-light ${statusBadgeClass(status)} text-capitalize">${status}</span>`,
+            modifier: (status) => `<span class="badge-square-light ${statusBadgeClass(status)} text-capitalize">${tv(status)}</span>`,
         },
         {
             title: t('created_by'),
@@ -78,7 +80,7 @@ const options = ref({
             key: 'created_by_name',
         },
         {
-            title: 'Received By',
+            title: appI18n.global.t('received_by'),
             type: 'text',
             key: 'received_by_name',
         },
@@ -86,7 +88,7 @@ const options = ref({
     actions: [],
     filters: [
         {
-            label: 'Warehouse',
+            label: appI18n.global.t('warehouse'),
             type: 'advance-search-select',
             key: 'warehouse',
             listKeyField: 'id',
@@ -96,7 +98,7 @@ const options = ref({
             permission: canFilterByShop(),
         },
         {
-            label: 'From Warehouse',
+            label: appI18n.global.t('from_warehouse'),
             type: 'advance-search-select',
             key: 'from_warehouse',
             listKeyField: 'id',
@@ -106,7 +108,7 @@ const options = ref({
             permission: canFilterByShop(),
         },
         {
-            label: 'To Warehouse',
+            label: appI18n.global.t('to_warehouse'),
             type: 'advance-search-select',
             key: 'to_warehouse',
             listKeyField: 'id',
@@ -139,7 +141,7 @@ const options = ref({
             permission: true,
         },
         {
-            label: 'Received By',
+            label: appI18n.global.t('received_by'),
             type: 'advance-search-select',
             key: 'received_by',
             listKeyField: 'id',

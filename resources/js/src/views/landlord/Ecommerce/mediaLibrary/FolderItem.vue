@@ -26,21 +26,21 @@ const openFolder = (event) => {
     <li class="folder-item flex items-center gap-2" style="cursor: pointer;" @click="openFolder">
         <div v-if="canRename || canDelete" class="dropdown folder-dropdown">
             <button class="btn media-menu-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"
-                aria-label="Folder options">
+                :aria-label="$t('folder_options')">
                 <MoreVert />
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
                 <li v-if="canRename">
                     <button class="dropdown-item media-menu-item" type="button" @click="emit('rename', folder)">
                         <EditPencil />
-                        Rename
+                        {{ $t('rename') }}
                     </button>
                 </li>
                 <li v-if="canDelete">
                     <button class="dropdown-item media-menu-item media-menu-danger" type="button"
                         @click="emit('delete', folder)">
                         <Trash />
-                        Delete
+                        {{ $t('delete') }}
                     </button>
                 </li>
             </ul>

@@ -45,7 +45,7 @@ const handleSubmit = async () => {
     <div class="row g-4">
         <div class="col-md-6">
             <app-input type="select" id="timezone" :label="$t('timezone')" label-required list-value-field="name"
-                list-key-field="id" :options="timezones" show-search choose-label="Select timezone"
+                list-key-field="id" :options="timezones" show-search :choose-label="$t('select_timezone')"
                 v-model="timezone" />
         </div>
 

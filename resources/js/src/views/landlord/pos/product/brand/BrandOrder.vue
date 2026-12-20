@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from "vue";
 import draggable from "vuedraggable";
 import { useI18n } from "vue-i18n";
@@ -34,7 +35,7 @@ const loadBrands = async () => {
         pageLoader.value = true;
         await fetchBrands();
     } catch (error) {
-        toast.error("Failed to load brands");
+        toast.error(appI18n.global.t('failed_to_load_brands'));
     } finally {
         pageLoader.value = false;
     }

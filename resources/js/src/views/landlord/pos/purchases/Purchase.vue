@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { ref, markRaw, h } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -102,16 +104,16 @@ const options = ref({
         //     key: 'status',
         //     modifier: (status) => {
         //         if (status === 'due')
-        //             return `<div class="mb-2"><span class="badge-square-light bg-danger text-capitalize">${status}</span></div>`;
+        //             return `<div class="mb-2"><span class="badge-square-light bg-danger text-capitalize">${tv(status)}</span></div>`;
         //         else if (status === 'partially_paid')
-        //             return `<div class="mb-2"><span class="badge-square-light bg-info text-capitalize">${status}</span></div>`;
+        //             return `<div class="mb-2"><span class="badge-square-light bg-info text-capitalize">${tv(status)}</span></div>`;
         //         else
-        //             return `<div class="mb-2"><span class="badge-square-light bg-success text-capitalize">${status}</span></div>`;
+        //             return `<div class="mb-2"><span class="badge-square-light bg-success text-capitalize">${tv(status)}</span></div>`;
         //     }
         // },
 
         {
-            title: 'Created By',
+            title: appI18n.global.t('created_by'),
             type: 'object',
             key: 'created_by',
             modifier: (val) => val?.name ?? '-',

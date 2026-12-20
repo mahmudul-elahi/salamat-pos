@@ -19,7 +19,7 @@ const closeNote = () => {
 <template>
     <div class="dropdown d-inline-flex" v-if="rowData.customer_note">
         <a :href="`#note${rowData.id}`" role="button" :id="`#note${rowData.id}`" data-bs-toggle="dropdown"
-            data-bs-auto-close="outside" aria-expanded="false" aria-label="View note">
+            data-bs-auto-close="outside" aria-expanded="false" :aria-label="$t('view_note')">
             <div class="view-icon">
                 <Eye class="brand-color" />
             </div>

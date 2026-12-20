@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from "vue";
 import Axios from "@/services/axios/index.js";
 import { ORDER_SSLCOMMERZ_VERIFY, ORDER_SSLCOMMERZ_CHECK_STATUS } from "@/services/endpoints/Ecommerce.js";
@@ -58,9 +59,9 @@ const recordPayment = async () => {
 };
 
 const verdicts = {
-    fully_paid: { label: "Fully paid", hint: "SSLCommerz confirms the customer paid the full order total.", tone: "success" },
-    partially_paid: { label: "Partially paid", hint: "SSLCommerz confirms part of the order total (for example a booking amount).", tone: "warning" },
-    not_paid: { label: "Not paid", hint: "SSLCommerz has no successful payment for this order.", tone: "danger" },
+    fully_paid: { label: appI18n.global.t('fully_paid'), hint: "SSLCommerz confirms the customer paid the full order total.", tone: "success" },
+    partially_paid: { label: appI18n.global.t('partially_paid'), hint: "SSLCommerz confirms part of the order total (for example a booking amount).", tone: "warning" },
+    not_paid: { label: appI18n.global.t('not_paid'), hint: "SSLCommerz has no successful payment for this order.", tone: "danger" },
 };
 
 const statusTone = (payment) => {
@@ -73,14 +74,14 @@ onMounted(verify);
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" title="SSLCommerz Payment Verification" modal-size="large" :show-footer="false"
+    <app-modal :modal-id="modalId" :title="$t('sslcommerz_payment_verification')" modal-size="large" :show-footer="false"
         @close="$emit('close')">
         <template #body>
             <app-loader v-if="loading" />
 
             <div v-else-if="errorMessage" class="text-center py-4">
                 <p class="text-danger fw-semibold mb-3">{{ errorMessage }}</p>
-                <button type="button" class="btn btn-sm btn-outline-primary" @click="verify">Try again</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" @click="verify">{{ $t('try_again') }}</button>
             </div>
 
             <div v-else-if="result">
@@ -90,14 +91,14 @@ onMounted(verify);
                         <p class="mb-0 small">{{ verdicts[result.summary.verdict].hint }}</p>
                     </div>
                     <div class="text-end">
-                        <p class="sv-label mb-1">Paid on SSLCommerz</p>
+                        <p class="sv-label mb-1">{{ $t('paid_on_sslcommerz') }}</p>
                         <p class="sv-amount mb-0">{{ numberWithCurrencySymbol(result.summary.paid_on_gateway) }}</p>
                     </div>
                 </div>
 
                 <div v-if="result.summary.unrecorded" class="sv-alert mb-3">
                     <div>
-                        <p class="fw-bold mb-1">Not recorded in our system</p>
+                        <p class="fw-bold mb-1">{{ $t('not_recorded_in_our_system') }}</p>
                         <p class="mb-0 small">
                             SSLCommerz received {{ numberWithCurrencySymbol(result.summary.paid_on_gateway) }}, but this order
                             shows {{ numberWithCurrencySymbol(result.order.recorded_paid) }} paid.
@@ -115,11 +116,11 @@ onMounted(verify);
 
                 <div class="row g-3 mb-3">
                     <div class="col-6 col-md-3">
-                        <p class="sv-label mb-1">Order</p>
+                        <p class="sv-label mb-1">{{ $t('order') }}</p>
                         <p class="sv-value mb-0">{{ result.order.invoice_number }}</p>
                     </div>
                     <div class="col-6 col-md-3">
-                        <p class="sv-label mb-1">Order total</p>
+                        <p class="sv-label mb-1">{{ $t('order_total') }}</p>
                         <p class="sv-value mb-0">
                             {{ numberWithCurrencySymbol(result.order.grand_total) }}
                             <span v-if="result.order.booking_amount > 0" class="d-block text-muted small fw-normal">
@@ -128,13 +129,13 @@ onMounted(verify);
                         </p>
                     </div>
                     <div class="col-6 col-md-3">
-                        <p class="sv-label mb-1">Remaining (per SSLCommerz)</p>
+                        <p class="sv-label mb-1">{{ $t('remaining_per_sslcommerz') }}</p>
                         <p class="sv-value mb-0" :class="result.summary.remaining > 0 ? 'text-danger' : 'text-success'">
                             {{ numberWithCurrencySymbol(result.summary.remaining) }}
                         </p>
                     </div>
                     <div class="col-6 col-md-3">
-                        <p class="sv-label mb-1">Our record</p>
+                        <p class="sv-label mb-1">{{ $t('our_record') }}</p>
                         <p class="sv-value mb-0">
                             {{ numberWithCurrencySymbol(result.order.recorded_paid) }} paid,
                             {{ numberWithCurrencySymbol(result.order.recorded_due) }} due
@@ -143,7 +144,7 @@ onMounted(verify);
                 </div>
 
                 <p v-if="!result.payments.length" class="text-muted text-center py-3 mb-0">
-                    SSLCommerz has no attempt for this order's transaction.
+                    {{ $t('sslcommerz_has_no_attempt_for_this_order_s_transaction') }}
                 </p>
 
                 <div v-for="(payment, index) in result.payments" :key="index" class="sv-payment mb-2">
@@ -156,7 +157,7 @@ onMounted(verify);
 
                     <div class="row g-2">
                         <div class="col-6 col-md-4">
-                            <p class="sv-label mb-1">Amount</p>
+                            <p class="sv-label mb-1">{{ $t('amount') }}</p>
                             <p class="sv-value mb-0">
                                 {{ numberWithCurrencySymbol(payment.amount) }}
                                 <span v-if="payment.fee !== null" class="text-muted small fw-normal">
@@ -165,46 +166,46 @@ onMounted(verify);
                             </p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="sv-label mb-1">Paid with</p>
+                            <p class="sv-label mb-1">{{ $t('paid_with') }}</p>
                             <p class="sv-value mb-0">
                                 {{ payment.card_brand ?? payment.card_type ?? '-' }}
                                 <template v-if="payment.card_no"> {{ payment.card_no }}</template>
                             </p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="sv-label mb-1">Bank transaction ID</p>
+                            <p class="sv-label mb-1">{{ $t('bank_transaction_id') }}</p>
                             <p class="sv-value mb-0">{{ payment.bank_tran_id ?? '-' }}</p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="sv-label mb-1">Paid</p>
+                            <p class="sv-label mb-1">{{ $t('paid') }}</p>
                             <p class="sv-value mb-0">{{ payment.paid_at ?? '-' }}</p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="sv-label mb-1">Validated</p>
+                            <p class="sv-label mb-1">{{ $t('validated') }}</p>
                             <p class="sv-value mb-0">
                                 <template v-if="payment.validated">{{ payment.validated_at ?? 'Yes' }}</template>
-                                <span v-else-if="payment.completed" class="text-warning">Not yet</span>
+                                <span v-else-if="payment.completed" class="text-warning">{{ $t('not_yet') }}</span>
                                 <template v-else>-</template>
                             </p>
                         </div>
                         <div class="col-6 col-md-4">
-                            <p class="sv-label mb-1">Risk</p>
+                            <p class="sv-label mb-1">{{ $t('risk') }}</p>
                             <p class="sv-value mb-0" :class="payment.risky ? 'text-danger' : ''">{{ payment.risk ?? '-' }}</p>
                         </div>
                         <div v-if="payment.card_issuer || payment.card_type" class="col-12">
-                            <p class="sv-label mb-1">Issuer</p>
+                            <p class="sv-label mb-1">{{ $t('issuer') }}</p>
                             <p class="sv-value mb-0">{{ payment.card_issuer ?? payment.card_type }}</p>
                         </div>
                         <div v-if="payment.error" class="col-12">
-                            <p class="sv-label mb-1">Reason</p>
+                            <p class="sv-label mb-1">{{ $t('reason') }}</p>
                             <p class="sv-value mb-0 text-danger">{{ payment.error }}</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between mt-3">
-                    <span class="text-muted small">Checked live with SSLCommerz just now.</span>
-                    <button type="button" class="btn btn-sm btn-outline-primary" @click="verify">Re-check</button>
+                    <span class="text-muted small">{{ $t('checked_live_with_sslcommerz_just_now') }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-primary" @click="verify">{{ $t('re_check') }}</button>
                 </div>
             </div>
         </template>

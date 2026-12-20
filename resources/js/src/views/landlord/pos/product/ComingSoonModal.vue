@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { computed, onMounted, ref } from 'vue';
 import Axios from "@/services/axios/index.js";
 import { PRODUCT_VARIANT_SHOW, PRODUCTS_STATUS } from "@/services/endpoints/landlord.js";
@@ -50,7 +51,7 @@ const fetchProduct = async () => {
             booking_amount: data.booking_amount ?? '',
         }
     } catch (error) {
-        toast.error('Failed to load the product')
+        toast.error(appI18n.global.t('failed_to_load_the_product'))
         emit('close')
     } finally {
         preloader.value = false
@@ -86,7 +87,7 @@ onMounted(() => fetchProduct())
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" :title="title" :preloader="saving" modal-size="large" save-button-label="Save"
+    <app-modal :modal-id="modalId" :title="title" :preloader="saving" modal-size="large" :save-button-label="$t('save')"
         @submit="submit" @close="emit('close')">
         <template v-slot:body>
             <app-loader v-if="preloader" />
@@ -95,11 +96,11 @@ onMounted(() => fetchProduct())
                 <div class="product-head">
                     <avatar :image="product.thumbnail_image" name="product" />
                     <div class="product-name" :title="product.name">{{ product.name }}</div>
-                    <span class="status-pill">Coming Soon</span>
+                    <span class="status-pill">{{ $t('coming_soon') }}</span>
                 </div>
 
                 <section class="cs-section">
-                    <div class="section-title">Expected price <span class="text-danger">*</span></div>
+                    <div class="section-title">{{ $t('expected_price') }} <span class="text-danger">*</span></div>
                     <div class="section-hint">Shown on the website as "৳ 25,000 (Expected)". It becomes the variant's price, with no discount.</div>
                     <div v-if="fieldError('variants')" class="text-danger small mb-2">{{ fieldError('variants') }}</div>
 
@@ -128,8 +129,8 @@ onMounted(() => fetchProduct())
                 <section class="prebook-card" :class="{ 'prebook-card--on': form.is_prebook }">
                     <label class="prebook-card__head" for="coming_soon_prebook">
                         <div>
-                            <div class="section-title mb-0">Allow pre-booking</div>
-                            <div class="section-hint mb-0">Customers can book it now by paying the booking money.</div>
+                            <div class="section-title mb-0">{{ $t('allow_pre_booking') }}</div>
+                            <div class="section-hint mb-0">{{ $t('customers_can_book_it_now_by_paying_the_booking_money') }}</div>
                         </div>
                         <div class="form-check form-switch mb-0">
                             <input class="form-check-input" type="checkbox" role="switch" id="coming_soon_prebook"
@@ -138,7 +139,7 @@ onMounted(() => fetchProduct())
                     </label>
 
                     <div v-if="form.is_prebook" class="prebook-card__body">
-                        <label class="field-label" for="booking_amount">Booking money <span class="text-danger">*</span></label>
+                        <label class="field-label" for="booking_amount">{{ $t('booking_money') }} <span class="text-danger">*</span></label>
                         <div class="input-group booking-input">
                             <span class="input-group-text">৳</span>
                             <input type="number" min="0" id="booking_amount" class="form-control"

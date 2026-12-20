@@ -359,6 +359,15 @@ export default [
                 },
             },
             {
+                path: "/carrybee-orders",
+                name: "carrybeeOrders",
+                component: () =>
+                    import("@/views/landlord/pos/courier/CarryBeeOrders.vue"),
+                meta: {
+                    permissions: ["view_carrybee_orders"],
+                },
+            },
+            {
                 path: "edit-sale/:id",
                 name: "editSale",
                 props: true,
