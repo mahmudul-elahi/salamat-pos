@@ -28,6 +28,7 @@ export const NEWS = "/admin/ecommerce/news";
 export const BLOGS = "/admin/ecommerce/blogs";
 export const SLIDERS = "/admin/ecommerce/sliders";
 export const SLIDER_STATUS_CHANGE = "/admin/ecommerce/sliders/status-update";
+export const SLIDERS_ORDER = "/admin/ecommerce/sliders/order";
 export const MEDIAS_BULK_DELETE = "/admin/ecommerce/medias/bulk-delete";
 export const MEDIAS_RESTORE = "/admin/ecommerce/medias/restore";
 export const MEDIAS_FORCE_DELETE = "/admin/ecommerce/medias/force-delete";

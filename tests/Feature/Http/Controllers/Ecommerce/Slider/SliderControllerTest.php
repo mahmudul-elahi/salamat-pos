@@ -85,6 +85,7 @@ class SliderControllerTest extends TestCase
             $table->string('heading')->nullable();
             $table->string('url')->nullable();
             $table->integer('status')->nullable();
+            $table->integer('numbering')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
@@ -142,6 +143,73 @@ class SliderControllerTest extends TestCase
 
         $this->patchJson(route('sliders.update', $slider), $this->sliderPayload())
             ->assertUnauthorized();
+    }
+
+    public function test_it_lists_main_sliders_in_website_order(): void
+    {
+        $this->signInEmployeeWithPermission('view_sliders');
+        $second = Slider::query()->create($this->sliderPayload(['heading' => 'Second', 'numbering' => 2]));
+        $first = Slider::query()->create($this->sliderPayload(['heading' => 'First', 'numbering' => 1]));
+        $unnumbered = Slider::query()->create($this->sliderPayload(['heading' => 'Unnumbered']));
+        Slider::query()->create($this->sliderPayload(['heading' => 'A banner', 'status' => 11]));
+
+        $this->getJson(route('sliders.lists'))
+            ->assertOk()
+            ->assertJsonCount(3)
+            ->assertJsonPath('0.id', $unnumbered->id)
+            ->assertJsonPath('1.id', $first->id)
+            ->assertJsonPath('2.id', $second->id)
+            ->assertJsonPath('1.tenant.name', 'TEKZO');
+    }
+
+    public function test_it_saves_a_new_slider_order(): void
+    {
+        $this->signInEmployeeWithPermission('update_sliders');
+        $a = $this->createWebsiteSlider();
+        $b = $this->createWebsiteSlider();
+        $c = $this->createWebsiteSlider();
+
+        $this->patchJson(route('sliders.edit'), ['ids' => [$c->id, $a->id, $b->id]])
+            ->assertOk();
+
+        $this->assertSame(1, $c->fresh()->numbering);
+        $this->assertSame(2, $a->fresh()->numbering);
+        $this->assertSame(3, $b->fresh()->numbering);
+    }
+
+    public function test_it_refuses_to_order_banners_or_mix_shops(): void
+    {
+        $this->signInEmployeeWithPermission('update_sliders');
+        $slider = $this->createWebsiteSlider();
+        $banner = Slider::query()->create($this->sliderPayload(['status' => 11]));
+        $otherShop = Slider::query()->create($this->sliderPayload(['tenant_id' => self::PHYSICAL_SHOP_ID]));
+
+        $this->patchJson(route('sliders.edit'), ['ids' => [$slider->id, $banner->id]])
+            ->assertUnprocessable();
+        $this->patchJson(route('sliders.edit'), ['ids' => [$slider->id, $otherShop->id]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('ids');
+
+        $this->assertNull($slider->fresh()->numbering);
+    }
+
+    public function test_it_needs_the_update_permission_to_reorder(): void
+    {
+        $this->signInEmployeeWithPermission('view_sliders');
+        $slider = $this->createWebsiteSlider();
+
+        $this->patchJson(route('sliders.edit'), ['ids' => [$slider->id]])
+            ->assertForbidden();
+    }
+
+    public function test_editing_a_numbered_slider_keeps_working(): void
+    {
+        $this->signInEmployeeWithPermission('update_sliders');
+        $slider = Slider::query()->create($this->sliderPayload(['heading' => 'Old heading', 'numbering' => 1]));
+        Slider::query()->create($this->sliderPayload(['tenant_id' => self::PHYSICAL_SHOP_ID, 'numbering' => 1]));
+
+        $this->patchJson(route('sliders.update', $slider), $this->sliderPayload(['heading' => 'New', 'numbering' => 1]))
+            ->assertOk();
     }
 
     private function signInEmployeeWithPermission(string $permissionName): void

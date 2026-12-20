@@ -7,11 +7,15 @@ namespace App\Models\Ecommerce\Slider;
 use App\Helpers\Traits\RevalidatesFrontendTrait;
 use App\Models\Common\BaseModel;
 use App\Models\Tenant\Tenant;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Slider extends BaseModel
 {
     use RevalidatesFrontendTrait, SoftDeletes;
+
+    /** `status` of a main (hero) slider; banners use 11. */
+    public const int MAIN_SLIDER = 1;
 
     protected string $revalidationType = 'slider';
 
@@ -37,7 +41,10 @@ class Slider extends BaseModel
         'is_active' => 'boolean',
     ];
 
-    public function tenant()
+    /**
+     * @return BelongsTo<Tenant, $this>
+     */
+    public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class, 'tenant_id', 'id');
     }

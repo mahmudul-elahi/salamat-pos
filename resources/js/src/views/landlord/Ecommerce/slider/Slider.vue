@@ -3,6 +3,7 @@ import {ref, markRaw, h} from "vue";
 import {useI18n} from "vue-i18n";
 import {SLIDERS, SLIDER_STATUS_CHANGE} from "@/services/endpoints/Ecommerce.js";
 import SliderModal from "@/views/landlord/Ecommerce/slider/SliderModal.vue";
+import SliderOrderModal from "@/views/landlord/Ecommerce/slider/SliderOrderModal.vue";
 import {useOpenModal} from "@/composable/modal/useOpenModal.js";
 import {useDeleteModal} from "@/composable/modal/useDeleteModal.js";
 import {formatDateToLocal} from "@/utils/helper.js";
@@ -20,6 +21,7 @@ const tableId = ref('slider-table')
 const toast = useToast();
 const emitter = useEmitter();
 const statusChangeModal = ref(false);
+const isOrderModalActive = ref(false);
 const statusChangeData = ref(null);
 
 const options = ref({
@@ -158,7 +160,16 @@ const actionTiger = (row, action) => {
                        :add-button-text="$t('add_slider')"
                        :button-visible="canAccess('create_sliders')"
                        @buttonAction="isModalActive = true"
-                       @action="actionTiger"/>
+                       @action="actionTiger">
+            <template #extra-actions>
+                <button v-if="canAccess('update_sliders')" type="button" class="btn btn-primary-outline"
+                        @click="isOrderModalActive = true">
+                    {{ $t('arrange_sliders') }}
+                </button>
+            </template>
+        </app-datatable>
+
+        <slider-order-modal v-if="isOrderModalActive" @close="isOrderModalActive = false"/>
 
         <slider-modal v-if="isModalActive"
                       :table-id="tableId"

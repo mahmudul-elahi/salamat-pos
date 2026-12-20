@@ -34,6 +34,12 @@ Route::group(['prefix' => 'ecommerce', 'middleware' => 'auth.permission', 'exclu
 
     $router->apiResource('news', NewsController::class);
     $router->apiResource('blogs', BlogController::class);
+    // Before the resource, so "order" is not taken for a slider id.
+    // Route names map to the view_sliders / update_sliders permissions.
+    $router->get('sliders/order', [SliderController::class, 'order'])
+        ->name('sliders.lists');
+    $router->patch('sliders/order', [SliderController::class, 'updateOrder'])
+        ->name('sliders.edit');
     $router->apiResource('sliders', SliderController::class);
     $router->patch('sliders/status-update/{slider}', [SliderController::class, 'statusUpdate'])
         ->name('sliders.status_update');

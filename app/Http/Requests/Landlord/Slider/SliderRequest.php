@@ -22,7 +22,7 @@ class SliderRequest extends FormRequest
             'paragraph' => ['nullable', 'string', 'max:255'],
             'short_para' => ['nullable', 'string', 'max:255'],
             'url' => ['nullable', 'string', 'max:255'],
-            'numbering' => ['nullable', 'integer', 'unique:sliders'],
+            'numbering' => ['nullable', 'integer', 'min:0'],
             'button_type' => ['nullable'],
             'banner_feature' => ['nullable'],
             'image' => ['required'],
