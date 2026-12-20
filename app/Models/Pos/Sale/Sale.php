@@ -97,9 +97,13 @@ class Sale extends TenantBaseModel implements HasMedia
         return $this->belongsTo(Tenant::class);
     }
 
+    /**
+     * The parcel that delivered this sale; return and exchange parcels
+     * created from it later are separate rows and are left out here.
+     */
     public function courierOrder(): HasOne
     {
-        return $this->hasOne(CourierOrder::class);
+        return $this->hasOne(CourierOrder::class)->where('order_kind', 'delivery');
     }
 
     public function items()

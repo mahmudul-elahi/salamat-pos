@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pos\Courier;
 use App\Exceptions\GeneralException;
 use App\Filters\Pos\Courier\CourierOrderFilter;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Pos\Courier\Concerns\GuardsDuplicateParcels;
 use App\Models\Pos\Courier\CourierOrder;
 use App\Models\Pos\Sale\Sale;
 use App\Services\Courier\PathaoService;
@@ -15,6 +16,8 @@ use Throwable;
 
 class PathaoController extends Controller
 {
+    use GuardsDuplicateParcels;
+
     public function __construct(protected PathaoService $pathaoService, protected CourierOrderFilter $filter) {}
 
     public function index()
@@ -55,6 +58,8 @@ class PathaoController extends Controller
                 'delivery_type' => $order->delivery_type == 12 ? 'On Demand' : 'Normal',
                 'amount_to_collect' => $order->amount_to_collect,
                 'delivery_fee' => $order->delivery_fee,
+                'cod_fee' => $order->cod_fee,
+                'collected_amount' => $order->collected_amount,
                 'discount' => $order->discount,
                 'status' => $order->status,
                 'payment_status' => $order->payment_status,
@@ -157,10 +162,22 @@ class PathaoController extends Controller
             return $this->webhookResponse(['message' => 'Order not found, ignored']);
         }
 
+        // "order.paid" carries no billing field; the event itself is the signal.
+        if (($payload['event'] ?? null) === 'order.paid') {
+            $paymentStatus = 'Paid';
+        }
+
+        // Pathao reports total_fee = delivery fee + its 1% COD charge.
+        $codFee = isset($payload['total_fee'], $payload['delivery_fee'])
+            ? round((float) $payload['total_fee'] - (float) $payload['delivery_fee'], 2)
+            : null;
+
         $courierOrder->update([
             'status' => $status ?? $courierOrder->status,
             'payment_status' => $paymentStatus ?? $courierOrder->payment_status,
             'delivery_fee' => $payload['delivery_fee'] ?? $courierOrder->delivery_fee,
+            'cod_fee' => $codFee ?? $courierOrder->cod_fee,
+            'collected_amount' => $payload['collected_amount'] ?? $courierOrder->collected_amount,
             'discount' => is_null($discount) && is_null($promoDiscount)
                 ? $courierOrder->discount
                 : (float) ($discount ?? 0) + (float) ($promoDiscount ?? 0),
@@ -310,6 +327,8 @@ class PathaoController extends Controller
             'special_instruction' => ['nullable', 'string'],
         ]);
 
+        $this->ensureSaleNotAlreadySent($sale);
+
         try {
             DB::beginTransaction();
 
@@ -330,10 +349,13 @@ class PathaoController extends Controller
                 'amount_to_collect' => $data['amount_to_collect'],
             ]);
 
+            // Keyed by provider too: keyed by sale alone, sending a sale here
+            // after another courier overwrote that courier's record.
             $courierOrder = CourierOrder::query()->updateOrCreate(
-                ['sale_id' => $sale->id],
+                ['sale_id' => $sale->id, 'provider' => 'pathao', 'order_kind' => 'delivery'],
                 [
                     'created_by' => auth()->id(),
+                    'provider' => 'pathao',
                     'store_id' => $data['store_id'],
                     'store_name' => $data['store_name'] ?? null,
                     'consignment_id' => $response['data']['consignment_id'] ?? null,
@@ -355,6 +377,8 @@ class PathaoController extends Controller
                     'special_instruction' => $data['special_instruction'] ?? null,
                     'status' => $response['data']['order_status'] ?? 'pending',
                     'delivery_fee' => $response['data']['delivery_fee'] ?? null,
+                    'cod_fee' => null,
+                    'collected_amount' => null,
                     'payment_status' => $response['data']['billing_status'] ?? null,
                     'courier_created_at' => now(),
                     'raw_response' => $response,

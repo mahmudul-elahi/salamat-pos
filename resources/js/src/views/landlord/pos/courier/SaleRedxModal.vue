@@ -91,55 +91,55 @@ const submit = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="large" title="Send via REDX Courier" save-button-label="Send"
+    <app-modal :modal-id="modalId" modal-size="large" :title="$t('send_via_redx_courier')" :save-button-label="$t('send')"
         :preloader="preloader" scrollable @submit="submit" @close="$emit('close')">
         <template #body>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <app-input type="text" id="redx_recipient_name" label="Name" label-required
-                        placeholder="Type Recipient Name" v-model="form.recipient_name"
+                    <app-input type="text" id="redx_recipient_name" :label="$t('name')" label-required
+                        :placeholder="$t('type_recipient_name')" v-model="form.recipient_name"
                         :errors="$errors(errors, 'recipient_name')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="text" id="redx_recipient_phone" label="Phone#" label-required
-                        placeholder="Type Phone Number" v-model="form.recipient_phone"
+                    <app-input type="text" id="redx_recipient_phone" :label="$t('phone_2')" label-required
+                        :placeholder="$t('type_phone_number')" v-model="form.recipient_phone"
                         :errors="$errors(errors, 'recipient_phone')" />
                 </div>
                 <div class="col-md-12">
-                    <app-input type="textarea" id="redx_recipient_address" label="Address" label-required
-                        placeholder="Type Address" v-model="form.recipient_address"
+                    <app-input type="textarea" id="redx_recipient_address" :label="$t('address')" label-required
+                        :placeholder="$t('type_address')" v-model="form.recipient_address"
                         :errors="$errors(errors, 'recipient_address')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="select" id="redx_delivery_area" label="Delivery Area" label-required
+                    <app-input type="select" id="redx_delivery_area" :label="$t('delivery_area')" label-required
                         list-key-field="id" list-value-field="name" v-model="areaId" show-search :options="areas"
-                        choose-label="Choose a delivery area" :errors="$errors(errors, 'delivery_area_id')" />
+                        :choose-label="$t('choose_a_delivery_area')" :errors="$errors(errors, 'delivery_area_id')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="select" id="redx_pickup_store" label="Pickup Store" list-key-field="id"
+                    <app-input type="select" id="redx_pickup_store" :label="$t('pickup_store')" list-key-field="id"
                         list-value-field="name" v-model="form.pickup_store_id" show-search :options="stores"
-                        choose-label="Choose a pickup store" :errors="$errors(errors, 'pickup_store_id')" />
+                        :choose-label="$t('choose_a_pickup_store')" :errors="$errors(errors, 'pickup_store_id')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="number" id="redx_amount_to_collect" label="COD Amount" label-required
-                        placeholder="Type Cash on Delivery Amount" v-model="form.amount_to_collect"
+                    <app-input type="number" id="redx_amount_to_collect" :label="$t('cod_amount')" label-required
+                        :placeholder="$t('type_cash_on_delivery_amount')" v-model="form.amount_to_collect"
                         :errors="$errors(errors, 'amount_to_collect')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="number" id="redx_value" label="Parcel Value" placeholder="0" v-model="form.value"
+                    <app-input type="number" id="redx_value" :label="$t('parcel_value')" placeholder="0" v-model="form.value"
                         :errors="$errors(errors, 'value')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="text" id="redx_item_description" label="Item Description"
-                        placeholder="Type Item description" maxlength="255" v-model="form.item_description"
+                    <app-input type="text" id="redx_item_description" :label="$t('item_description')"
+                        :placeholder="$t('type_item_description')" maxlength="255" v-model="form.item_description"
                         :errors="$errors(errors, 'item_description')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="number" id="redx_item_weight" label="Weight (KG)" placeholder="0.5"
+                    <app-input type="number" id="redx_item_weight" :label="$t('weight_kg')" placeholder="0.5"
                         v-model="form.item_weight" :errors="$errors(errors, 'item_weight')" />
                 </div>
                 <div class="col-md-12">
-                    <app-input type="textarea" id="redx_special_instruction" label="Note" placeholder="Type Note"
+                    <app-input type="textarea" id="redx_special_instruction" :label="$t('note')" :placeholder="$t('type_note')"
                         maxlength="400" v-model="form.special_instruction"
                         :errors="$errors(errors, 'special_instruction')" />
                 </div>
@@ -147,7 +147,7 @@ const submit = () => {
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" id="redx_is_closed_box"
                             v-model="form.is_closed_box" />
-                        <label class="form-check-label" for="redx_is_closed_box">Closed Box</label>
+                        <label class="form-check-label" for="redx_is_closed_box">{{ $t('closed_box') }}</label>
                     </div>
                 </div>
             </div>

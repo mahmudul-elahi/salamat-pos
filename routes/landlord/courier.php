@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Pos\Courier\BdCourierController;
+use App\Http\Controllers\Pos\Courier\CarryBeeController;
 use App\Http\Controllers\Pos\Courier\CourierOrderController;
 use App\Http\Controllers\Pos\Courier\PathaoController;
 use App\Http\Controllers\Pos\Courier\RedxController;
@@ -79,4 +80,38 @@ Route::group(['prefix' => 'pos', 'middleware' => 'auth.permission'], function (R
 
     $router->get('redx/track/{trackingId}', [RedxController::class, 'track'])
         ->name('redx_trackings.index');
+
+    $router->get('carrybee-orders', [CarryBeeController::class, 'index'])
+        ->name('carrybee_orders.index');
+
+    $router->post('sales/{sale}/carrybee-order', [CarryBeeController::class, 'storeOrder'])
+        ->name('carrybee_order.create');
+
+    $router->get('carrybee/stores', [CarryBeeController::class, 'stores'])
+        ->name('carrybee_stores.index');
+
+    $router->get('carrybee/cities', [CarryBeeController::class, 'cities'])
+        ->name('carrybee_cities.index');
+
+    $router->get('carrybee/cities/{cityId}/zones', [CarryBeeController::class, 'zones'])
+        ->name('carrybee_zones.index');
+
+    $router->get('carrybee/cities/{cityId}/zones/{zoneId}/areas', [CarryBeeController::class, 'areas'])
+        ->name('carrybee_areas.index');
+
+    $router->get('carrybee/track/{consignmentId}', [CarryBeeController::class, 'track'])
+        ->name('carrybee_trackings.index');
+
+    $router->post('carrybee-orders/{courierOrder}/cancel', [CarryBeeController::class, 'cancel'])
+        ->name('carrybee_order.cancel');
+
+    $router->post('carrybee-orders/{courierOrder}/reverse-pickup', [CarryBeeController::class, 'reversePickup'])
+        ->name('carrybee_reverse_pickup.create');
+
+    $router->post('carrybee-orders/{courierOrder}/exchange', [CarryBeeController::class, 'exchange'])
+        ->name('carrybee_exchange.create');
+
+    // POST because CarryBee's lookup takes the address in a body; read-only.
+    $router->post('carrybee/address-details', [CarryBeeController::class, 'addressDetails'])
+        ->name('carrybee_address_details.index');
 });

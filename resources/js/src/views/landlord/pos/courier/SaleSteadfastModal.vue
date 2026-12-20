@@ -100,7 +100,7 @@ const submit = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="large" title="Send via Steadfast Courier" save-button-label="Send"
+    <app-modal :modal-id="modalId" modal-size="large" :title="$t('send_via_steadfast_courier')" :save-button-label="$t('send')"
         :preloader="preloader" scrollable @submit="submit" @close="$emit('close')">
         <template #body>
             <div class="row g-3">
@@ -109,64 +109,64 @@ const submit = () => {
                         list-key-field="id" list-value-field="name" :options="deliveryTypeOptions" form-check-inline />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="text" id="steadfast_recipient_phone" label="Phone#" label-required
-                        placeholder="Type Phone Number" v-model="form.recipient_phone"
+                    <app-input type="text" id="steadfast_recipient_phone" :label="$t('phone_2')" label-required
+                        :placeholder="$t('type_phone_number')" v-model="form.recipient_phone"
                         :errors="$errors(errors, 'recipient_phone')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="number" id="steadfast_amount_to_collect" label="COD Amount" label-required
-                        placeholder="Type Cash on Delivery Amount" v-model="form.amount_to_collect"
+                    <app-input type="number" id="steadfast_amount_to_collect" :label="$t('cod_amount')" label-required
+                        :placeholder="$t('type_cash_on_delivery_amount')" v-model="form.amount_to_collect"
                         :errors="$errors(errors, 'amount_to_collect')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="text" id="steadfast_recipient_name" label="Name" label-required
-                        placeholder="Type Recipient Name" v-model="form.recipient_name"
+                    <app-input type="text" id="steadfast_recipient_name" :label="$t('name')" label-required
+                        :placeholder="$t('type_recipient_name')" v-model="form.recipient_name"
                         :errors="$errors(errors, 'recipient_name')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="text" id="steadfast_recipient_alternative_phone" label="Alternative Phone"
-                        placeholder="Type Alternative Phone" v-model="form.recipient_alternative_phone"
+                    <app-input type="text" id="steadfast_recipient_alternative_phone" :label="$t('alternative_phone')"
+                        :placeholder="$t('type_alternative_phone')" v-model="form.recipient_alternative_phone"
                         :errors="$errors(errors, 'recipient_alternative_phone')" />
                 </div>
                 <div class="col-md-12">
-                    <app-input type="textarea" id="steadfast_recipient_address" label="Address" label-required
-                        placeholder="Type Address" v-model="form.recipient_address"
+                    <app-input type="textarea" id="steadfast_recipient_address" :label="$t('address')" label-required
+                        :placeholder="$t('type_address')" v-model="form.recipient_address"
                         :errors="$errors(errors, 'recipient_address')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="select" id="steadfast_recipient_district" label="District" list-key-field="id"
+                    <app-input type="select" id="steadfast_recipient_district" :label="$t('district')" list-key-field="id"
                         list-value-field="name" v-model="districtId" show-search :options="districts"
-                        choose-label="Choose a district" :errors="$errors(errors, 'recipient_district')" />
+                        :choose-label="$t('choose_a_district')" :errors="$errors(errors, 'recipient_district')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="select" id="steadfast_recipient_thana" label="Thana" list-key-field="id"
+                    <app-input type="select" id="steadfast_recipient_thana" :label="$t('thana')" list-key-field="id"
                         list-value-field="name" v-model="thanaId" show-search :options="thanas"
-                        choose-label="Choose a thana" :errors="$errors(errors, 'recipient_thana')" />
+                        :choose-label="$t('choose_a_thana')" :errors="$errors(errors, 'recipient_thana')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="email" id="steadfast_recipient_email" label="Recipient Email"
-                        placeholder="Type Recipient Email" v-model="form.recipient_email"
+                    <app-input type="email" id="steadfast_recipient_email" :label="$t('recipient_email')"
+                        :placeholder="$t('type_recipient_email')" v-model="form.recipient_email"
                         :errors="$errors(errors, 'recipient_email')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="text" id="steadfast_item_description" label="Item Description"
-                        placeholder="Type Item description (max. 400 Chars)" maxlength="400"
+                    <app-input type="text" id="steadfast_item_description" :label="$t('item_description')"
+                        :placeholder="$t('type_item_description_max_400_chars')" maxlength="400"
                         v-model="form.item_description" :errors="$errors(errors, 'item_description')" />
                 </div>
                 <div class="col-md-12">
-                    <app-input type="textarea" id="steadfast_special_instruction" label="Note"
-                        placeholder="Type Note (max. 400 Chars)" maxlength="400" v-model="form.special_instruction"
+                    <app-input type="textarea" id="steadfast_special_instruction" :label="$t('note')"
+                        :placeholder="$t('type_note_max_400_chars')" maxlength="400" v-model="form.special_instruction"
                         :errors="$errors(errors, 'special_instruction')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="number" id="steadfast_item_weight" label="Weight (KG)" placeholder="0"
+                    <app-input type="number" id="steadfast_item_weight" :label="$t('weight_kg')" placeholder="0"
                         v-model="form.item_weight" :errors="$errors(errors, 'item_weight')" />
                 </div>
                 <div class="col-md-6 d-flex align-items-center">
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" id="steadfast_is_exchange"
                             v-model="form.is_exchange" />
-                        <label class="form-check-label" for="steadfast_is_exchange">Exchange</label>
+                        <label class="form-check-label" for="steadfast_is_exchange">{{ $t('exchange') }}</label>
                     </div>
                 </div>
             </div>

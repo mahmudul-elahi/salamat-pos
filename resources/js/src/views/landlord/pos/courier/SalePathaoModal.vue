@@ -1,4 +1,5 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, computed, onMounted, watch } from 'vue';
 import {
     PATHAO_STORES,
@@ -139,7 +140,7 @@ const selectedAreaName = computed(() => areas.value.find(a => a.area_id === form
 
 const submit = () => {
     if (isOnDemandRestricted.value) {
-        toast.error('Pathao On Demand delivery can only be booked before 12:30 PM or after 6:00 PM (Bangladesh time). Please choose Normal Delivery or try again later.');
+        toast.error(appI18n.global.t('pathao_on_demand_delivery_can_only_be_booked_before_12_30_pm'));
         return;
     }
 
@@ -171,74 +172,72 @@ const submit = () => {
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" modal-size="large" title="Send via Pathao Courier" save-button-label="Send"
+    <app-modal :modal-id="modalId" modal-size="large" :title="$t('send_via_pathao_courier')" :save-button-label="$t('send')"
         :preloader="preloader" scrollable @submit="submit" @close="$emit('close')">
         <template #body>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <app-input type="select" id="pathao_store_id" label="Store" label-required list-key-field="store_id"
+                    <app-input type="select" id="pathao_store_id" :label="$t('store')" label-required list-key-field="store_id"
                         list-value-field="store_name" v-model="form.store_id" :options="stores"
-                        choose-label="Choose a store" :errors="$errors(errors, 'store_id')" />
+                        :choose-label="$t('choose_a_store')" :errors="$errors(errors, 'store_id')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="text" id="pathao_recipient_name" label="Recipient Name" label-required
+                    <app-input type="text" id="pathao_recipient_name" :label="$t('recipient_name')" label-required
                         v-model="form.recipient_name" :errors="$errors(errors, 'recipient_name')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="text" id="pathao_recipient_phone" label="Recipient Phone" label-required
+                    <app-input type="text" id="pathao_recipient_phone" :label="$t('recipient_phone')" label-required
                         v-model="form.recipient_phone" :errors="$errors(errors, 'recipient_phone')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="number" id="pathao_amount_to_collect" label="Amount to Collect" label-required
+                    <app-input type="number" id="pathao_amount_to_collect" :label="$t('amount_to_collect')" label-required
                         v-model="form.amount_to_collect" :errors="$errors(errors, 'amount_to_collect')" />
                 </div>
                 <div class="col-md-12">
-                    <app-input type="textarea" id="pathao_recipient_address" label="Recipient Address" label-required
+                    <app-input type="textarea" id="pathao_recipient_address" :label="$t('recipient_address')" label-required
                         v-model="form.recipient_address" :errors="$errors(errors, 'recipient_address')" />
                 </div>
                 <div class="col-md-4">
-                    <app-input type="select" id="pathao_city" label="City" label-required list-key-field="city_id"
+                    <app-input type="select" id="pathao_city" :label="$t('city')" label-required list-key-field="city_id"
                         show-search list-value-field="city_name" v-model="form.recipient_city_id" :options="cities"
-                        choose-label="Choose a city" :errors="$errors(errors, 'recipient_city_id')" />
+                        :choose-label="$t('choose_a_city')" :errors="$errors(errors, 'recipient_city_id')" />
                 </div>
                 <div class="col-md-4">
-                    <app-input type="select" id="pathao_zone" label="Zone" label-required list-key-field="zone_id"
+                    <app-input type="select" id="pathao_zone" :label="$t('zone')" label-required list-key-field="zone_id"
                         list-value-field="zone_name" v-model="form.recipient_zone_id" show-search :options="zones"
-                        choose-label="Choose a zone" :errors="$errors(errors, 'recipient_zone_id')" />
+                        :choose-label="$t('choose_a_zone')" :errors="$errors(errors, 'recipient_zone_id')" />
                 </div>
                 <div class="col-md-4">
-                    <app-input type="select" id="pathao_area" label="Area" list-key-field="area_id"
+                    <app-input type="select" id="pathao_area" :label="$t('area')" list-key-field="area_id"
                         list-value-field="area_name" show-search v-model="form.recipient_area_id" :options="areas"
-                        choose-label="Choose an area" :errors="$errors(errors, 'recipient_area_id')" />
+                        :choose-label="$t('choose_an_area')" :errors="$errors(errors, 'recipient_area_id')" />
                 </div>
                 <div class="col-md-4">
-                    <app-input type="select" id="pathao_item_type" label="Item Type" label-required list-key-field="id"
+                    <app-input type="select" id="pathao_item_type" :label="$t('item_type')" label-required list-key-field="id"
                         list-value-field="name" v-model="form.item_type" :options="itemTypeOptions"
-                        choose-label="Choose item type" :errors="$errors(errors, 'item_type')" />
+                        :choose-label="$t('choose_item_type')" :errors="$errors(errors, 'item_type')" />
                 </div>
                 <div class="col-md-4">
-                    <app-input type="select" id="pathao_delivery_type" label="Delivery Type" label-required
+                    <app-input type="select" id="pathao_delivery_type" :label="$t('delivery_type')" label-required
                         list-key-field="id" list-value-field="name" v-model="form.delivery_type"
-                        :options="deliveryTypeOptions" choose-label="Choose delivery type"
+                        :options="deliveryTypeOptions" :choose-label="$t('choose_delivery_type')"
                         :errors="$errors(errors, 'delivery_type')" />
                 </div>
                 <div class="col-md-12" v-if="isOnDemandRestricted">
                     <div class="alert alert-warning mb-0">
-                        Pathao On Demand (same-day) delivery can only be booked before 12:30 PM or after 6:00 PM
-                        (Bangladesh time) — this is Pathao's own restriction. Please choose Normal Delivery, or try
-                        again after 6:00 PM.
+                        {{ $t('pathao_on_demand_same_day_delivery_can_only_be_booked_before') }}
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <app-input type="number" id="pathao_item_weight" label="Item Weight (kg)" label-required
+                    <app-input type="number" id="pathao_item_weight" :label="$t('item_weight_kg')" label-required
                         v-model="form.item_weight" :errors="$errors(errors, 'item_weight')" />
                 </div>
                 <div class="col-md-6">
-                    <app-input type="number" id="pathao_item_quantity" label="Item Quantity" label-required
+                    <app-input type="number" id="pathao_item_quantity" :label="$t('item_quantity')" label-required
                         v-model="form.item_quantity" :errors="$errors(errors, 'item_quantity')" />
                 </div>
                 <div class="col-md-12">
-                    <app-input type="textarea" id="pathao_special_instruction" label="Special Instruction"
+                    <app-input type="textarea" id="pathao_special_instruction" :label="$t('special_instruction')"
                         v-model="form.special_instruction" :errors="$errors(errors, 'special_instruction')" />
                 </div>
             </div>

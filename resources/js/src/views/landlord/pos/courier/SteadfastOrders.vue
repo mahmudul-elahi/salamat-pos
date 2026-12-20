@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { STEADFAST_ORDERS, STEADFAST_ORDERS_IMPORT } from "@/services/endpoints/landlord.js";
@@ -37,7 +39,7 @@ const onFileChange = (event) => {
 
 const importOrders = () => {
     if (!importFile.value) {
-        toast.error('Please choose a file first');
+        toast.error(appI18n.global.t('please_choose_a_file_first'));
         return;
     }
 
@@ -86,18 +88,18 @@ const options = ref({
             key: 'invoice_number',
         },
         {
-            title: 'Consignment ID',
+            title: appI18n.global.t('consignment_id'),
             type: 'text',
             key: 'consignment_id',
         },
         {
-            title: 'Tracking Code',
+            title: appI18n.global.t('tracking_code'),
             type: 'custom-html',
             key: 'tracking_code',
             modifier: trackLink,
         },
         {
-            title: 'Recipient',
+            title: appI18n.global.t('recipient'),
             type: 'custom-html',
             key: 'recipient_name',
             modifier: (name, row) => {
@@ -111,24 +113,45 @@ const options = ref({
             componentName: h(AddressColumn),
         },
         {
-            title: 'COD Amount',
+            title: appI18n.global.t('cod_amount'),
             type: 'object',
             key: 'amount_to_collect',
             accountAble: true,
             modifier: (amount => numberWithCurrencySymbol(amount)),
         },
         {
-            title: 'Delivery Type',
+            title: appI18n.global.t('delivery_fee'),
+            type: 'custom-html',
+            key: 'delivery_fee',
+            // Delivery fee, with the COD charge underneath when known.
+            modifier: (fee, row) => {
+                if (fee === null || fee === undefined || fee === '') return '<span class="text-muted">-</span>';
+                const cod = row.cod_fee !== null && row.cod_fee !== undefined
+                    ? `<div class="text-muted fs-6">${appI18n.global.t('cod_fee')}: ${numberWithCurrencySymbol(row.cod_fee)}</div>`
+                    : '';
+                return `<div>${numberWithCurrencySymbol(fee)}</div>${cod}`;
+            },
+        },
+        {
+            title: appI18n.global.t('collected_amount'),
+            type: 'custom-html',
+            key: 'collected_amount',
+            modifier: (amount) => amount !== null && amount !== undefined
+                ? numberWithCurrencySymbol(amount)
+                : '<span class="text-muted">-</span>',
+        },
+        {
+            title: appI18n.global.t('delivery_type'),
             type: 'text',
             key: 'delivery_type',
         },
         {
-            title: 'Weight (KG)',
+            title: appI18n.global.t('weight_kg'),
             type: 'text',
             key: 'item_weight',
         },
         {
-            title: 'Exchange',
+            title: appI18n.global.t('exchange'),
             type: 'custom-html',
             key: 'is_exchange',
             modifier: (isExchange) => isExchange
@@ -136,7 +159,7 @@ const options = ref({
                 : '<span class="text-muted">-</span>',
         },
         {
-            title: 'Status',
+            title: appI18n.global.t('status'),
             type: 'custom-html',
             key: 'status',
             modifier: (status) => {
@@ -145,18 +168,18 @@ const options = ref({
                 if (normalized.includes('delivered')) className = 'bg-success';
                 else if (normalized.includes('cancel')) className = 'bg-danger';
                 else if (normalized.includes('review') || normalized.includes('pending') || normalized.includes('hold')) className = 'bg-warning';
-                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${status}</span></div>`;
+                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${tv(status)}</span></div>`;
             }
         },
         {
-            title: 'Payment',
+            title: appI18n.global.t('payment'),
             type: 'custom-html',
             key: 'payment_status',
             modifier: (paymentStatus) => {
                 if (!paymentStatus) return '<span class="text-muted">-</span>';
                 const normalized = paymentStatus.toLowerCase();
                 const className = normalized.includes('unpaid') ? 'bg-danger' : 'bg-success';
-                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${paymentStatus}</span></div>`;
+                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${tv(paymentStatus)}</span></div>`;
             }
         },
         {
@@ -173,20 +196,19 @@ const options = ref({
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Steadfast Orders" />
+        <app-breadcrumb :page-title="$t('steadfast_orders')" />
 
         <app-datatable :id="tableId" :options="options" :button-visible="canAccess('import_steadfast_orders')"
-            add-button-text="Import from Excel" @buttonAction="isImportModalActive = true" />
+            :add-button-text="$t('import_from_excel')" @buttonAction="isImportModalActive = true" />
 
-        <app-modal v-if="isImportModalActive" modal-id="steadfast-import-modal" title="Import Orders from Excel"
-            save-button-label="Import" :preloader="importing" @submit="importOrders"
+        <app-modal v-if="isImportModalActive" modal-id="steadfast-import-modal" :title="$t('import_orders_from_excel')"
+            :save-button-label="$t('import')" :preloader="importing" @submit="importOrders"
             @close="isImportModalActive = false">
             <template #body>
-                <label class="form-label">Steadfast Orders File (.xlsx, .xls, .csv)</label>
+                <label class="form-label">{{ $t('steadfast_orders_file_xlsx_xls_csv') }}</label>
                 <input type="file" class="form-control" accept=".xlsx,.xls,.csv" @change="onFileChange" />
                 <p class="text-muted fs-6 mt-2">
-                    Export your orders from the Steadfast merchant dashboard and upload that file here. Orders
-                    already in the list will be updated, not duplicated.
+                    {{ $t('export_your_orders_from_the_steadfast_merchant_dashboard_and') }}
                 </p>
             </template>
         </app-modal>

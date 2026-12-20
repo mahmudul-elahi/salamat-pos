@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Ecommerce\SslCommerz\SslCommerzController;
 use App\Http\Controllers\Landlord\Setting\General\SettingController;
 use App\Http\Controllers\Pos\Chat\MetaWebhookController;
+use App\Http\Controllers\Pos\Courier\CarryBeeController;
 use App\Http\Controllers\Pos\Courier\PathaoController;
 use App\Http\Controllers\Pos\Courier\RedxController;
 use App\Http\Controllers\Pos\Courier\SteadfastController;
@@ -50,6 +51,7 @@ Route::post('webhooks/pathao', [PathaoController::class, 'webhook'])->name('path
 
 Route::post('webhooks/steadfast', [SteadfastController::class, 'webhook'])->name('steadfast.webhook');
 Route::post('webhooks/redx', [RedxController::class, 'webhook'])->name('redx.webhook');
+Route::post('webhooks/carrybee', [CarryBeeController::class, 'webhook'])->name('carrybee.webhook');
 
 // Meta only allows ONE registered Callback URL per App - WhatsApp, Messenger,
 // and Instagram events all arrive here (see MetaWebhookController docblock).

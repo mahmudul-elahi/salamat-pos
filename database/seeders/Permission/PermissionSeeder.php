@@ -529,6 +529,62 @@ class PermissionSeeder extends Seeder
             ],
 
             [
+                'name' => 'view_carrybee_orders',
+                'label' => 'Can view CarryBee orders',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'create_carrybee_order',
+                'label' => 'Can send a sale via CarryBee',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'view_carrybee_stores',
+                'label' => 'Can view CarryBee stores',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'view_carrybee_cities',
+                'label' => 'Can view CarryBee cities',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'view_carrybee_zones',
+                'label' => 'Can view CarryBee zones',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'view_carrybee_areas',
+                'label' => 'Can view CarryBee areas',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'view_carrybee_trackings',
+                'label' => 'Can refresh CarryBee parcel status',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'cancel_carrybee_order',
+                'label' => 'Can cancel a CarryBee parcel',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'create_carrybee_reverse_pickup',
+                'label' => 'Can create a CarryBee return pickup',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'create_carrybee_exchange',
+                'label' => 'Can create a CarryBee exchange',
+                'group_name' => 'couriers',
+            ],
+            [
+                'name' => 'view_carrybee_address_details',
+                'label' => 'Can auto-detect CarryBee city and zone from an address',
+                'group_name' => 'couriers',
+            ],
+
+            [
                 'name' => 'view_bdcourier_check_fraud',
                 'label' => 'Can run the courier fraud check',
                 'group_name' => 'couriers',

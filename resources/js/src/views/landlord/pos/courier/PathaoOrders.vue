@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { PATHAO_ORDERS, PATHAO_ORDERS_SYNC, PATHAO_STORES } from "@/services/endpoints/landlord.js";
@@ -48,7 +50,7 @@ const openSyncModal = () => {
 
 const syncOrders = () => {
     if (!syncStoreId.value) {
-        toast.error('Please choose a store');
+        toast.error(appI18n.global.t('please_choose_a_store'));
         return;
     }
 
@@ -91,18 +93,18 @@ const options = ref({
             key: 'invoice_number',
         },
         {
-            title: 'Consignment ID',
+            title: appI18n.global.t('consignment_id'),
             type: 'custom-html',
             key: 'consignment_id',
             modifier: trackLink,
         },
         {
-            title: 'Store',
+            title: appI18n.global.t('store'),
             type: 'text',
             key: 'store_name',
         },
         {
-            title: 'Recipient',
+            title: appI18n.global.t('recipient'),
             type: 'custom-html',
             key: 'recipient_name',
             modifier: (name, row) => {
@@ -116,31 +118,52 @@ const options = ref({
             componentName: h(AddressColumn),
         },
         {
-            title: 'Item Type',
+            title: appI18n.global.t('item_type'),
             type: 'text',
             key: 'item_type',
         },
         {
-            title: 'Delivery Type',
+            title: appI18n.global.t('delivery_type'),
             type: 'text',
             key: 'delivery_type',
         },
         {
-            title: 'Amount to Collect',
+            title: appI18n.global.t('amount_to_collect'),
             type: 'object',
             key: 'amount_to_collect',
             accountAble: true,
             modifier: (amount => numberWithCurrencySymbol(amount)),
         },
         {
-            title: 'Discount',
+            title: appI18n.global.t('discount'),
             type: 'object',
             key: 'discount',
             accountAble: true,
             modifier: (discount => numberWithCurrencySymbol(discount)),
         },
         {
-            title: 'Status',
+            title: appI18n.global.t('delivery_fee'),
+            type: 'custom-html',
+            key: 'delivery_fee',
+            // Delivery fee, with the courier's COD charge underneath when known.
+            modifier: (fee, row) => {
+                if (fee === null || fee === undefined || fee === '') return '<span class="text-muted">-</span>';
+                const cod = row.cod_fee !== null && row.cod_fee !== undefined
+                    ? `<div class="text-muted fs-6">${appI18n.global.t('cod_fee')}: ${numberWithCurrencySymbol(row.cod_fee)}</div>`
+                    : '';
+                return `<div>${numberWithCurrencySymbol(fee)}</div>${cod}`;
+            },
+        },
+        {
+            title: appI18n.global.t('collected_amount'),
+            type: 'custom-html',
+            key: 'collected_amount',
+            modifier: (amount) => amount !== null && amount !== undefined
+                ? numberWithCurrencySymbol(amount)
+                : '<span class="text-muted">-</span>',
+        },
+        {
+            title: appI18n.global.t('status'),
             type: 'custom-html',
             key: 'status',
             modifier: (status) => {
@@ -149,18 +172,18 @@ const options = ref({
                 if (normalized.includes('deliver')) className = 'bg-success';
                 else if (normalized.includes('cancel') || normalized.includes('fail')) className = 'bg-danger';
                 else if (normalized.includes('pending')) className = 'bg-warning';
-                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${status}</span></div>`;
+                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${tv(status)}</span></div>`;
             }
         },
         {
-            title: 'Payment',
+            title: appI18n.global.t('payment'),
             type: 'custom-html',
             key: 'payment_status',
             modifier: (paymentStatus) => {
                 if (!paymentStatus) return '<span class="text-muted">-</span>';
                 const normalized = paymentStatus.toLowerCase();
                 const className = normalized.includes('unpaid') ? 'bg-danger' : 'bg-success';
-                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${paymentStatus}</span></div>`;
+                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${tv(paymentStatus)}</span></div>`;
             }
         },
         {
@@ -179,19 +202,19 @@ const options = ref({
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="Pathao Orders" />
+        <app-breadcrumb :page-title="$t('pathao_orders')" />
 
         <app-datatable :id="tableId" :options="options" :button-visible="canAccess('sync_pathao_orders')"
-            add-button-text="Sync from Pathao" @buttonAction="openSyncModal" />
+            :add-button-text="$t('sync_from_pathao')" @buttonAction="openSyncModal" />
 
-        <app-modal v-if="isSyncModalActive" modal-id="pathao-sync-modal" title="Sync Orders from Pathao"
-            save-button-label="Sync" :preloader="syncing" @submit="syncOrders" @close="isSyncModalActive = false">
+        <app-modal v-if="isSyncModalActive" modal-id="pathao-sync-modal" :title="$t('sync_orders_from_pathao')"
+            :save-button-label="$t('sync')" :preloader="syncing" @submit="syncOrders" @close="isSyncModalActive = false">
             <template #body>
-                <app-input type="select" id="sync_store_id" label="Store" label-required list-key-field="store_id"
+                <app-input type="select" id="sync_store_id" :label="$t('store')" label-required list-key-field="store_id"
                     list-value-field="store_name" v-model="syncStoreId" :options="stores"
-                    choose-label="Choose a store" />
+                    :choose-label="$t('choose_a_store')" />
                 <p class="text-muted fs-6 mt-2">
-                    This will pull all orders placed under the selected store from Pathao into this list.
+                    {{ $t('this_will_pull_all_orders_placed_under_the_selected_store_fr') }}
                 </p>
             </template>
         </app-modal>

@@ -16,6 +16,8 @@ class CourierOrder extends BaseModel
         'sale_id',
         'created_by',
         'provider',
+        'order_kind',
+        'parent_id',
         'store_id',
         'store_name',
         'consignment_id',
@@ -45,6 +47,9 @@ class CourierOrder extends BaseModel
         'status',
         'payment_status',
         'delivery_fee',
+        'cod_fee',
+        'collected_amount',
+        'cancellation_reason',
         'discount',
         'raw_response',
         'courier_created_at',
@@ -80,6 +85,18 @@ class CourierOrder extends BaseModel
                 : null,
             default => null,
         };
+    }
+
+    /**
+     * Whether the sale may be booked again: the parcel never went out
+     * (cancelled, failed to create) or it has come back to the merchant.
+     */
+    public function allowsResend(): bool
+    {
+        $status = trim(preg_replace('/[\s_-]+/', ' ', mb_strtolower((string) $this->status)));
+
+        return str_contains($status, 'cancel')
+            || in_array($status, ['create failed', 'return', 'returned', 'returned to merchant', 'paid return'], true);
     }
 
     public function sale()

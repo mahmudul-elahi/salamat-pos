@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pos\Courier;
 use App\Exceptions\GeneralException;
 use App\Filters\Pos\Courier\CourierOrderFilter;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Pos\Courier\Concerns\GuardsDuplicateParcels;
 use App\Models\Pos\Courier\CourierOrder;
 use App\Models\Pos\Sale\Sale;
 use App\Services\Courier\SteadfastService;
@@ -17,6 +18,8 @@ use Throwable;
 
 class SteadfastController extends Controller
 {
+    use GuardsDuplicateParcels;
+
     public function __construct(protected SteadfastService $steadfastService, protected CourierOrderFilter $filter) {}
 
     public function districts()
@@ -70,6 +73,8 @@ class SteadfastController extends Controller
                 'recipient_thana' => $order->recipient_thana,
                 'amount_to_collect' => $order->amount_to_collect,
                 'delivery_fee' => $order->delivery_fee,
+                'cod_fee' => $order->cod_fee,
+                'collected_amount' => $order->collected_amount,
                 'delivery_type' => $order->delivery_type == 1 ? 'Point Delivery' : 'Home Delivery',
                 'item_description' => $order->item_description,
                 'item_weight' => $order->item_weight,
@@ -177,8 +182,16 @@ class SteadfastController extends Controller
             return response()->json(['message' => 'Order not found, ignored'], 202);
         }
 
+        // cod_amount is the amount due until delivery, and what was actually
+        // collected once Steadfast marks the parcel (partially) delivered.
+        $collected = in_array($status, ['delivered', 'partial_delivered'], true)
+            ? ($payload['cod_amount'] ?? null)
+            : null;
+
         $courierOrder->update([
             'status' => $status ?? $courierOrder->status,
+            'delivery_fee' => $payload['delivery_charge'] ?? $courierOrder->delivery_fee,
+            'collected_amount' => $collected ?? $courierOrder->collected_amount,
             'raw_response' => [
                 ...($courierOrder->raw_response ?? []),
                 'webhook_events' => [
@@ -300,6 +313,8 @@ class SteadfastController extends Controller
             'special_instruction' => ['nullable', 'string'],
         ]);
 
+        $this->ensureSaleNotAlreadySent($sale);
+
         $fullAddress = collect([
             $data['recipient_address'],
             $data['recipient_thana'] ?? null,
@@ -327,7 +342,7 @@ class SteadfastController extends Controller
             $consignment = $response['consignment'] ?? [];
 
             $courierOrder = CourierOrder::query()->updateOrCreate(
-                ['sale_id' => $sale->id, 'provider' => 'steadfast'],
+                ['sale_id' => $sale->id, 'provider' => 'steadfast', 'order_kind' => 'delivery'],
                 [
                     'created_by' => auth()->id(),
                     'provider' => 'steadfast',
@@ -348,6 +363,9 @@ class SteadfastController extends Controller
                     'is_exchange' => ! empty($data['is_exchange']),
                     'special_instruction' => $data['special_instruction'] ?? null,
                     'status' => $consignment['status'] ?? 'in_review',
+                    'delivery_fee' => null,
+                    'collected_amount' => null,
+                    'payment_status' => null,
                     'courier_created_at' => now(),
                     'raw_response' => $response,
                 ]

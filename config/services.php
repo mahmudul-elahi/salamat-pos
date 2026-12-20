@@ -60,6 +60,18 @@ return [
         'webhook_bearer_token' => env('REDX_WEBHOOK_BEARER_TOKEN'),
     ],
 
+    'carrybee' => [
+        // Production: https://developers.carrybee.com
+        'base_url' => env('CARRYBEE_BASE_URL', 'https://sandbox.carrybee.com'),
+        'client_id' => env('CARRYBEE_CLIENT_ID'),
+        'client_secret' => env('CARRYBEE_CLIENT_SECRET'),
+        'client_context' => env('CARRYBEE_CLIENT_CONTEXT'),
+        'store_id' => env('CARRYBEE_STORE_ID'),
+        // Shown on CarryBee's Webhook Integration page; sent in the
+        // X-CB-Webhook-Integration-Header of every webhook call.
+        'webhook_secret' => env('CARRYBEE_WEBHOOK_SECRET'),
+    ],
+
     'bdcourier' => [
         'base_url' => env('BDCOURIER_BASE_URL', 'https://api.bdcourier.com'),
         'api_key' => env('BDCOURIER_API_KEY'),

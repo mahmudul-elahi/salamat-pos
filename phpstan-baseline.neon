@@ -1492,6 +1492,30 @@ parameters:
 			message: '#^Relation ''createdBy'' is not found in App\\Models\\Pos\\Courier\\CourierOrder model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
+			path: app/Http/Controllers/Pos/Courier/CarryBeeController.php
+
+		-
+			message: '#^Relation ''sale'' is not found in App\\Models\\Pos\\Courier\\CourierOrder model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Pos/Courier/CarryBeeController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>full_invoice_number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Pos/Courier/CarryBeeController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Pos/Courier/CarryBeeController.php
+
+		-
+			message: '#^Relation ''createdBy'' is not found in App\\Models\\Pos\\Courier\\CourierOrder model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
 			path: app/Http/Controllers/Pos/Courier/RedxController.php
 
 		-

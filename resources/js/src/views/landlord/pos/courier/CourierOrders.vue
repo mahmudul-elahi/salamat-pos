@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { COURIER_ORDERS } from "@/services/endpoints/landlord.js";
@@ -46,7 +48,7 @@ const options = ref({
             key: 'created_at',
         },
         {
-            title: 'Provider',
+            title: appI18n.global.t('provider'),
             type: 'custom-html',
             key: 'provider',
             modifier: (provider) => {
@@ -59,18 +61,18 @@ const options = ref({
             key: 'invoice_number',
         },
         {
-            title: 'Tracking',
+            title: appI18n.global.t('tracking'),
             type: 'custom-html',
             key: 'consignment_id',
             modifier: trackLink,
         },
         {
-            title: 'Store',
+            title: appI18n.global.t('store'),
             type: 'text',
             key: 'store_name',
         },
         {
-            title: 'Recipient',
+            title: appI18n.global.t('recipient'),
             type: 'custom-html',
             key: 'recipient_name',
             modifier: (name, row) => {
@@ -84,21 +86,21 @@ const options = ref({
             componentName: h(AddressColumn),
         },
         {
-            title: 'Amount to Collect',
+            title: appI18n.global.t('amount_to_collect'),
             type: 'object',
             key: 'amount_to_collect',
             accountAble: true,
             modifier: (amount => numberWithCurrencySymbol(amount)),
         },
         {
-            title: 'Discount',
+            title: appI18n.global.t('discount'),
             type: 'object',
             key: 'discount',
             accountAble: true,
             modifier: (discount => numberWithCurrencySymbol(discount)),
         },
         {
-            title: 'Status',
+            title: appI18n.global.t('status'),
             type: 'custom-html',
             key: 'status',
             modifier: (status) => {
@@ -107,18 +109,18 @@ const options = ref({
                 if (normalized.includes('deliver')) className = 'bg-success';
                 else if (normalized.includes('cancel') || normalized.includes('fail')) className = 'bg-danger';
                 else if (normalized.includes('pending')) className = 'bg-warning';
-                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${status}</span></div>`;
+                return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${tv(status)}</span></div>`;
             }
         },
         // {
-        //     title: 'Payment',
+        //     title: appI18n.global.t('payment'),
         //     type: 'custom-html',
         //     key: 'payment_status',
         //     modifier: (paymentStatus) => {
         //         if (!paymentStatus) return '<span class="text-muted">-</span>';
         //         const normalized = paymentStatus.toLowerCase();
         //         const className = normalized.includes('unpaid') ? 'bg-danger' : 'bg-success';
-        //         return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${paymentStatus}</span></div>`;
+        //         return `<div class="mb-2"><span class="badge-square-light ${className} text-capitalize">${tv(paymentStatus)}</span></div>`;
         //     }
         // },
         {
@@ -130,12 +132,14 @@ const options = ref({
     actions: [],
     filters: [
         {
-            label: 'Provider',
+            label: appI18n.global.t('provider'),
             type: 'search-select',
             key: 'provider',
             options: [
                 { id: 'pathao', name: 'Pathao' },
                 { id: 'steadfast', name: 'Steadfast' },
+                { id: 'redx', name: 'REDX' },
+                { id: 'carrybee', name: 'CarryBee' },
             ],
             listKeyField: 'id',
             listValueField: 'name',
@@ -148,7 +152,7 @@ const options = ref({
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="All Courier Orders" />
+        <app-breadcrumb :page-title="$t('all_courier_orders')" />
 
         <app-datatable :id="tableId" :options="options" :button-visible="false" />
     </div>

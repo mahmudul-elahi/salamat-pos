@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pos\Courier;
 use App\Exceptions\GeneralException;
 use App\Filters\Pos\Courier\CourierOrderFilter;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Pos\Courier\Concerns\GuardsDuplicateParcels;
 use App\Models\Pos\Courier\CourierOrder;
 use App\Models\Pos\Sale\Sale;
 use App\Services\Courier\RedxService;
@@ -15,6 +16,8 @@ use Throwable;
 
 class RedxController extends Controller
 {
+    use GuardsDuplicateParcels;
+
     private const string PROVIDER = 'redx';
 
     public function __construct(protected RedxService $redxService, protected CourierOrderFilter $filter) {}
@@ -120,6 +123,8 @@ class RedxController extends Controller
             'special_instruction' => ['nullable', 'string'],
         ]);
 
+        $this->ensureSaleNotAlreadySent($sale);
+
         // Falls back to the configured store so the common case needs no input.
         $pickupStoreId = $data['pickup_store_id'] ?? config('services.redx.pickup_store_id');
 
@@ -161,7 +166,7 @@ class RedxController extends Controller
             }
 
             $courierOrder = CourierOrder::query()->updateOrCreate(
-                ['sale_id' => $sale->id, 'provider' => self::PROVIDER],
+                ['sale_id' => $sale->id, 'provider' => self::PROVIDER, 'order_kind' => 'delivery'],
                 [
                     'created_by' => auth()->id(),
                     'provider' => self::PROVIDER,
@@ -178,6 +183,9 @@ class RedxController extends Controller
                     'item_weight' => $data['item_weight'] ?? 0.5,
                     'special_instruction' => $data['special_instruction'] ?? null,
                     'status' => 'pending',
+                    'delivery_fee' => null,
+                    'collected_amount' => null,
+                    'payment_status' => null,
                 ]
             );
 

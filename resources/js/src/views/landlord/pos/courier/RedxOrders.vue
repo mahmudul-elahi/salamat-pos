@@ -1,4 +1,6 @@
 <script setup>
+import { tv } from '@/utils/translateValue';
+import appI18n from '@/i18n';
 import { ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import { REDX_ORDERS } from "@/services/endpoints/landlord.js";
@@ -39,7 +41,7 @@ const options = ref({
             key: 'invoice_number',
         },
         {
-            title: 'Tracking ID',
+            title: appI18n.global.t('tracking_id'),
             // REDX's tracking id is the only handle on a parcel, so it doubles
             // as the link to their public tracking page.
             type: 'custom-html',
@@ -49,7 +51,7 @@ const options = ref({
                 : '<span class="text-muted">-</span>',
         },
         {
-            title: 'Recipient',
+            title: appI18n.global.t('recipient'),
             type: 'custom-html',
             key: 'recipient_name',
             modifier: (name, row) =>
@@ -62,25 +64,25 @@ const options = ref({
             componentName: h(AddressColumn),
         },
         {
-            title: 'Delivery Area',
+            title: appI18n.global.t('delivery_area'),
             type: 'object',
             key: 'recipient_area_name',
             modifier: (area) => area || '-',
         },
         {
-            title: 'COD Amount',
+            title: appI18n.global.t('cod_amount'),
             type: 'object',
             key: 'amount_to_collect',
             accountAble: true,
             modifier: (amount) => numberWithCurrencySymbol(amount),
         },
         {
-            title: 'Weight (KG)',
+            title: appI18n.global.t('weight_kg'),
             type: 'text',
             key: 'item_weight',
         },
         {
-            title: 'Status',
+            title: appI18n.global.t('status'),
             type: 'custom-html',
             key: 'status',
             modifier: (status) => {
@@ -90,7 +92,7 @@ const options = ref({
                 if (normalized.includes('delivered')) className = 'bg-success';
                 else if (normalized.includes('cancel') || normalized.includes('return')) className = 'bg-danger';
                 else if (normalized.includes('pending') || normalized.includes('hold')) className = 'bg-warning';
-                return `<span class="badge-square-light ${className} text-capitalize">${escapeHtml(status)}</span>`;
+                return `<span class="badge-square-light ${className} text-capitalize">${escapeHtml(tv(status))}</span>`;
             },
         },
         {
@@ -106,7 +108,7 @@ const options = ref({
 
 <template>
     <div class="content-wrapper">
-        <app-breadcrumb page-title="REDX Orders" />
+        <app-breadcrumb :page-title="$t('redx_orders')" />
 
         <app-datatable :id="tableId" :options="options" :button-visible="false" />
     </div>
