@@ -7,7 +7,7 @@ import usePermission from "@/composable/permission/usePermission.js";
 import { ORDERS } from "@/services/endpoints/Ecommerce.js";
 import CustomerProfile from "@/views/landlord/Ecommerce/Order/Component/CustomerProfile.vue";
 import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
-import { Circle, DoubleCheck, Eye } from "@iconoir/vue";
+import { Circle, DoubleCheck, Eye, UndoCircle } from "@iconoir/vue";
 import router from "@/router/index.js";
 import useOrderStatus from "@/composable/ecommerce/useOrderStatus.js";
 import OrderStatusModal from "@/views/landlord/Ecommerce/Order/Component/OrderStatusModal.vue";
@@ -95,6 +95,12 @@ const options = ref({
             modifier: (row => canAccess('update_order_status') && row.status && row.status.name === 'Approved'),
         },
         {
+            title: t('back_to_pending'),
+            type: 'pending',
+            icon: markRaw(UndoCircle),
+            modifier: (row => canAccess('update_order_status') && canAccess('approved_order_status') && row.status && row.status.name === 'Approved'),
+        },
+        {
             title: t('complete'),
             type: 'complete',
             icon: markRaw(DoubleCheck),
@@ -121,6 +127,10 @@ const actionTiger = (row, action) => {
 
         case "processing":
             openStatusModal("processing", row);
+            break;
+
+        case "pending":
+            openStatusModal("pending", row);
             break;
 
         case "complete":

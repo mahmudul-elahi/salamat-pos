@@ -28,6 +28,7 @@ class Sale extends TenantBaseModel implements HasMedia
     #[\Override]
     protected $fillable = [
         'contact_id',
+        'order_id',
         'customer_id',
         'tenant_id',
         'created_by',

@@ -351,6 +351,7 @@ class SaleService extends BaseService
             ->withoutGlobalScope(new TenantScope)
             ->create([
                 'contact_id' => $request['contact_id'],
+                'order_id' => $request['order_id'] ?? null,
                 'tenant_id' => $request['tenant_id'],
                 'date' => $request['date'],
                 'address' => $request['address'] ?? null,

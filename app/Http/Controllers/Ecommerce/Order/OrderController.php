@@ -18,6 +18,7 @@ use App\Models\Product\GiftProductVariant;
 use App\Scopes\TenantScope;
 use App\Services\Ecommerce\Bkash\BkashPaymentSearchService;
 use App\Services\Ecommerce\Bkash\BkashVerificationService;
+use App\Services\Ecommerce\Order\ReturnOrderToPendingService;
 use App\Services\Ecommerce\SslCommerz\SslCommerzPaymentSearchService;
 use App\Services\Ecommerce\SslCommerz\SslCommerzVerificationService;
 use App\Services\Pos\Report\ProfitLoss\ProfitLossSummaryService;
@@ -25,6 +26,7 @@ use App\Services\Pos\Sale\SaleService;
 use App\Services\SSCommerz\SSLCommerzPaymentService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -682,6 +684,10 @@ class OrderController extends Controller
             return response()->json(['message' => 'Amount status changed successfully!']);
         }
 
+        if ($action === 'pending') {
+            return $this->returnToPending($order);
+        }
+
         if (! isset($statusMap[$action])) {
             return response()->json(['message' => 'Invalid status action'], 400);
         }
@@ -689,6 +695,11 @@ class OrderController extends Controller
         if (in_array((int) $order->status, [StatusEnum::Approved->value, StatusEnum::Processing->value, StatusEnum::Complete->value, StatusEnum::OnWay->value], true)) {
             if (in_array($action, ['cancel', 'return'], true)) {
                 return response()->json(['message' => 'Cannot cancel or return an already approved order.'], 400);
+            }
+
+            // These would leave the approved sale behind, and approving again would sell the stock twice.
+            if (in_array($action, ['confirm', 'hold', 'resume'], true)) {
+                return response()->json(['message' => 'This order has already been approved.'], 400);
             }
         }
 
@@ -699,6 +710,21 @@ class OrderController extends Controller
             'message' => "Order status updated to $action successfully.",
             'status' => $order->status,
         ]);
+    }
+
+    /**
+     * Undoing an approval deletes its sales, so it needs the approve permission on top of the
+     * status permission the route already checks.
+     */
+    private function returnToPending(Order $order): JsonResponse
+    {
+        if ((int) $order->status === StatusEnum::Approved->value && ! auth()->user()->isAppAdmin()) {
+            get_authorized('approved_order_status');
+        }
+
+        app(ReturnOrderToPendingService::class)->handle($order);
+
+        return successResponse('Order moved back to pending successfully.');
     }
 
     public function receiveAmount(Request $request, Order $order)
@@ -966,7 +992,7 @@ class OrderController extends Controller
             $createdSaleIds = [];
             foreach ($salesByTenant as $saleData) {
                 $this->saleService
-                    ->orderCreateSale($saleData)
+                    ->orderCreateSale([...$saleData, 'order_id' => $order->id])
                     ->createEcommerceItem($saleData)
                     ->stockUpdate(new Request($saleData));
 

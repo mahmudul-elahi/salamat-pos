@@ -9,7 +9,7 @@ import CustomerProfile from "@/views/landlord/Ecommerce/Order/Component/Customer
 import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
 import OrderStatusModal from "@/views/landlord/Ecommerce/Order/Component/OrderStatusModal.vue";
 import OrderSerialNumberModal from "@/views/landlord/Ecommerce/Order/Component/OrderSerialNumberModal.vue";
-import {Check, Eye, XmarkCircle} from "@iconoir/vue";
+import {Check, Eye, UndoCircle, XmarkCircle} from "@iconoir/vue";
 import router from "@/router/index.js";
 import useOrderStatus from "@/composable/ecommerce/useOrderStatus.js";
 import useEmitter from "@/composable/emitter/useEmitter.js";
@@ -112,6 +112,12 @@ const options = ref({
             modifier: (row => canAccess('approved_order_status') && row.status && row.status.name === 'Confirmed'),
         },
         {
+            title: t('back_to_pending'),
+            type: 'pending',
+            icon: markRaw(UndoCircle),
+            modifier: (row => canAccess('update_order_status') && row.status && row.status.name === 'Confirmed'),
+        },
+        {
             title: t('cancel'),
             type: 'cancel',
             icon: markRaw(XmarkCircle),
@@ -135,6 +141,9 @@ const actionTiger = (row, action) => {
             break;
         case "approved":
             openSerialInputModal(row);
+            break;
+        case "pending":
+            openStatusModal("pending", row);
             break;
         case "cancel":
             openStatusModal("cancel", row);

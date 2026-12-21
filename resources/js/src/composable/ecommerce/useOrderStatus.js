@@ -48,6 +48,11 @@ export default function useOrderStatus(tableId) {
             icon: RefreshCircle,
             color: "success",
         },
+        pending: {
+            message: t("are_you_sure_to_move_this_order_back_to_pending"),
+            icon: UndoCircle,
+            color: "warning",
+        },
         processing: {
             message: t("are_you_sure_to_mark_this_order_processing"),
             icon: Circle,
@@ -83,7 +88,9 @@ export default function useOrderStatus(tableId) {
             type,
             icon: info.icon,
             title: t("are_you_sure"),
-            message: info.message,
+            message: type === "pending" && row.status?.name === "Approved"
+                ? t("are_you_sure_to_undo_this_order_approval")
+                : info.message,
         };
         showStatusModal.value = true;
     };
