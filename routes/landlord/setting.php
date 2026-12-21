@@ -65,7 +65,13 @@ Route::group(['prefix' => 'landlord/setting', 'middleware' => 'auth.permission']
     $route->patch('area-shipping-charges/{area}', [AreaShippingChargeController::class, 'update'])
         ->name('area_shipping_charges.update');
 
-    $route->get('policy-settings', [WidgetController::class, 'index'])->name('policy_settings.index');
-    $route->post('policy-settings/update', [WidgetController::class, 'store'])->name('policy_setting_store.landlord');
-    $route->post('policy-settings/update/{id}', [WidgetController::class, 'update'])->name('policy_settings.update');
+    /*
+     * Policies are website content, not shop data: access is governed by permissions alone,
+     * so shop membership (tenant.check) is not required.
+     */
+    $route->withoutMiddleware('tenant.check')->group(function (Router $route): void {
+        $route->get('policy-settings', [WidgetController::class, 'index'])->name('policy_settings.index');
+        $route->post('policy-settings/update', [WidgetController::class, 'store'])->name('policy_setting_store.landlord');
+        $route->post('policy-settings/update/{id}', [WidgetController::class, 'update'])->name('policy_settings.update');
+    });
 });

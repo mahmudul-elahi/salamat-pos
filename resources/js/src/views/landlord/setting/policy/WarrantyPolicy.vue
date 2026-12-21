@@ -7,6 +7,7 @@ import { useToast } from "vue-toastification";
 
 // Loader
 const pageLoader = ref(false);
+const loadError = ref("");
 const toast = useToast();
 // Form data for the editor
 const formData = ref({
@@ -39,6 +40,9 @@ const fetchPolicies = () => {
                 formData.value.id = null;
                 formData.value.value = "";
             }
+        })
+        .catch((err) => {
+            loadError.value = err.response?.data?.message || appI18n.global.t('failed_to_load_policy');
         })
         .finally(() => (pageLoader.value = false));
 
@@ -80,6 +84,10 @@ onMounted(() => {
     <div class="policy-section">
 
         <app-loader v-if="pageLoader" />
+
+        <div v-else-if="loadError" class="alert alert-danger" role="alert">
+            {{ loadError }}
+        </div>
 
         <form v-else @submit.prevent="submit">
             <div class="mb-4">

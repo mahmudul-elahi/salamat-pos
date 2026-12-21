@@ -2096,6 +2096,7 @@
     "add_section": "সেকশন যোগ করুন",
     "add_tabs": "ট্যাব যোগ করুন",
     "select_a_block_to_edit_its_content": "কনটেন্ট এডিট করতে একটি ব্লক নির্বাচন করুন।",
+    "failed_to_load_policy": "পলিসি লোড করা যায়নি। পেজটি রিফ্রেশ করুন।",
     "failed_to_load_page_sections": "পেজের সেকশন লোড করা যায়নি",
     "page_sections_saved_successfully": "পেজের সেকশন সফলভাবে সেভ হয়েছে",
     "more_information": "আরও তথ্য",

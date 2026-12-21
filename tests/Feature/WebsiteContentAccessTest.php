@@ -116,6 +116,15 @@ class WebsiteContentAccessTest extends TestCase
             $table->timestamps();
         });
 
+        Schema::create('widgets', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('tenant_id')->nullable();
+            $table->string('name')->nullable();
+            $table->longText('value')->nullable();
+            $table->string('type')->nullable();
+            $table->timestamps();
+        });
+
         DB::table('tenants')->insert([
             ['id' => self::SALAMAT_WEBSITE_ID, 'name' => 'Salamat Innovation', 'slug' => 'salamat-innovation', 'is_ecommerce' => true],
             ['id' => self::TEKZO_WEBSITE_ID, 'name' => 'TEKZO', 'slug' => 'tekzo', 'is_ecommerce' => true],
@@ -159,6 +168,51 @@ class WebsiteContentAccessTest extends TestCase
         $this->assertDatabaseHas($table, ['id' => $id, $titleColumn => 'Old title']);
     }
 
+    public function test_it_shows_a_policy_to_a_permitted_employee_not_assigned_to_the_website(): void
+    {
+        $this->signInEmployeeWithPermission('view_policy_settings');
+        $id = $this->createPolicy();
+
+        $this->getJson(route('policy_settings.index', ['type' => 'preorder-policy', 'tenant_id' => self::TEKZO_WEBSITE_ID]))
+            ->assertOk()
+            ->assertJsonCount(1, 'result')
+            ->assertJsonPath('result.0.id', $id)
+            ->assertJsonPath('result.0.value', 'Old policy');
+    }
+
+    public function test_it_returns_403_when_viewing_a_policy_without_the_view_permission(): void
+    {
+        $this->signInEmployeeWithPermission('view_pages');
+        $this->createPolicy();
+
+        $this->getJson(route('policy_settings.index', ['type' => 'preorder-policy', 'tenant_id' => self::TEKZO_WEBSITE_ID]))
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Permission Denied');
+    }
+
+    public function test_it_updates_a_policy_for_a_permitted_employee_not_assigned_to_the_website(): void
+    {
+        $this->signInEmployeeWithPermission('update_policy_settings');
+        $id = $this->createPolicy();
+
+        $this->postJson(route('policy_settings.update', $id), ['value' => 'New policy', 'tenant_id' => self::TEKZO_WEBSITE_ID])
+            ->assertOk();
+
+        $this->assertDatabaseHas('widgets', ['id' => $id, 'tenant_id' => self::TEKZO_WEBSITE_ID, 'value' => 'New policy']);
+    }
+
+    public function test_it_returns_403_when_updating_a_policy_without_the_update_permission(): void
+    {
+        $this->signInEmployeeWithPermission('view_policy_settings');
+        $id = $this->createPolicy();
+
+        $this->postJson(route('policy_settings.update', $id), ['value' => 'New policy', 'tenant_id' => self::TEKZO_WEBSITE_ID])
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Permission Denied');
+
+        $this->assertDatabaseHas('widgets', ['id' => $id, 'value' => 'Old policy']);
+    }
+
     private function signInEmployeeWithPermission(string $permissionName): void
     {
         $employee = User::query()->forceCreate([
@@ -174,6 +228,16 @@ class WebsiteContentAccessTest extends TestCase
         $employee->tenants()->attach(self::PHYSICAL_SHOP_ID);
 
         Sanctum::actingAs($employee);
+    }
+
+    private function createPolicy(): int
+    {
+        return DB::table('widgets')->insertGetId([
+            'tenant_id' => self::TEKZO_WEBSITE_ID,
+            'name' => 'Pre-Order Policy',
+            'type' => 'preorder-policy',
+            'value' => 'Old policy',
+        ]);
     }
 
     private function createContent(string $table, string $titleColumn, int $websiteId): int

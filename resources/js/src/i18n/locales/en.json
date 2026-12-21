@@ -2111,6 +2111,7 @@
     "add_section": "Add Section",
     "add_tabs": "Add Tabs",
     "select_a_block_to_edit_its_content": "Select a block to edit its content.",
+    "failed_to_load_policy": "Failed to load this policy. Please refresh the page.",
     "failed_to_load_page_sections": "Failed to load page sections",
     "page_sections_saved_successfully": "Page sections saved successfully",
     "more_information": "More Information",
