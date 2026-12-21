@@ -234,7 +234,7 @@ const options = ref({
             title: t('back_to_pending'),
             type: 'pending',
             icon: h(UndoCircle),
-            modifier: (row => canAccess('update_order_status') && row.status && (row.status.name === 'Confirmed' || (row.status.name === 'Approved' && canAccess('approved_order_status')))),
+            modifier: (row => canAccess('update_order_status') && row.status && (['Confirmed', 'Rejected'].includes(row.status.name) || (row.status.name === 'Approved' && canAccess('approved_order_status')))),
         },
         {
             title: t('cancel'),

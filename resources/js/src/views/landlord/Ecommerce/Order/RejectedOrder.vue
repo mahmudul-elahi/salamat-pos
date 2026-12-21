@@ -4,11 +4,13 @@ import {ref, markRaw} from "vue";
 import {useI18n} from "vue-i18n";
 import {formatDateToLocal, numberWithCurrencySymbol, orderItemsDiscountText} from "@/utils/helper.js";
 import usePermission from "@/composable/permission/usePermission.js";
-import {Eye} from "@iconoir/vue";
+import {Eye, UndoCircle} from "@iconoir/vue";
 import {ORDERS} from "@/services/endpoints/Ecommerce.js";
 import CustomerProfile from "@/views/landlord/Ecommerce/Order/Component/CustomerProfile.vue";
 import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
+import OrderStatusModal from "@/views/landlord/Ecommerce/Order/Component/OrderStatusModal.vue";
 import router from "@/router/index.js";
+import useOrderStatus from "@/composable/ecommerce/useOrderStatus.js";
 
 const {t} = useI18n();
 const {canAccess} = usePermission();
@@ -75,7 +77,7 @@ const options = ref({
             title: t('action'),
             type: 'action',
             align: 'right',
-            permission: canAccess('view_order_details'),
+            permission: canAccess('view_order_details') || canAccess('update_order_status'),
         },
     ],
     actions: [
@@ -84,15 +86,32 @@ const options = ref({
             type: 'order_details',
             icon: markRaw(Eye),
             modifier: () => canAccess('view_order_details'),
-        }
+        },
+        {
+            title: t('back_to_pending'),
+            type: 'pending',
+            icon: markRaw(UndoCircle),
+            modifier: (row => canAccess('update_order_status') && row.status && row.status.name === 'Rejected'),
+        },
     ],
 })
 
+const {
+    showStatusModal,
+    modalData,
+    preloader,
+    openStatusModal,
+    updateOrderStatus,
+    closeStatusModal,
+} = useOrderStatus(tableId);
 
 const actionTiger = (row, action) => {
     switch (action.type) {
         case "order_details":
             router.push(`/order-details/${row.id}`);
+            break;
+        case "pending":
+            openStatusModal("pending", row);
             break;
     }
 }
@@ -106,6 +125,16 @@ const actionTiger = (row, action) => {
                        :options="options"
                        @action="actionTiger"/>
 
+        <order-status-modal
+            v-if="showStatusModal"
+            :modal-id="`order-${modalData.type}-modal`"
+            :icon="modalData.icon"
+            :title="modalData.title"
+            :message="modalData.message"
+            :table-id="tableId"
+            :preloader="preloader"
+            @confirm="updateOrderStatus"
+            @cancel="closeStatusModal"/>
 
     </div>
 </template>

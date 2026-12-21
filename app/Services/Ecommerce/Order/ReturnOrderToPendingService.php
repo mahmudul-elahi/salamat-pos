@@ -23,7 +23,7 @@ class ReturnOrderToPendingService
     ) {}
 
     /**
-     * Puts a Confirmed or Approved order back to Pending. Approving an order creates its sales and
+     * Puts a Confirmed, Rejected or Approved order back to Pending. Approving an order creates its sales and
      * takes the serials out of stock, so for an Approved order those are undone as well.
      *
      * @throws GeneralException
@@ -34,9 +34,9 @@ class ReturnOrderToPendingService
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             $deletedSaleIds = match ((int) $lockedOrder->status) {
-                StatusEnum::Confirmed->value => [],
+                StatusEnum::Confirmed->value, StatusEnum::Rejected->value => [],
                 StatusEnum::Approved->value => $this->undoSales($lockedOrder),
-                default => throw new GeneralException('Only a confirmed or approved order can go back to pending.'),
+                default => throw new GeneralException('Only a confirmed, rejected or approved order can go back to pending.'),
             };
 
             $lockedOrder->status = StatusEnum::Pending->value;

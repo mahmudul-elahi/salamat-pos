@@ -43,9 +43,11 @@ class ReturnOrderToPendingTest extends TestCase
         $this->signIn(isAppAdmin: true);
     }
 
-    public function test_confirmed_order_goes_back_to_pending(): void
+    #[TestWith([StatusEnum::Confirmed])]
+    #[TestWith([StatusEnum::Rejected])]
+    public function test_order_without_a_sale_goes_back_to_pending(StatusEnum $status): void
     {
-        $this->setOrderStatus(StatusEnum::Confirmed);
+        $this->setOrderStatus($status);
 
         $this->returnToPending()->assertOk();
 
