@@ -28,9 +28,12 @@ class ProductVerify extends BaseModel
         'area_id',
     ];
 
+    /**
+     * Includes deleted products, so records made before the deletion keep their name.
+     */
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     #[\Override]

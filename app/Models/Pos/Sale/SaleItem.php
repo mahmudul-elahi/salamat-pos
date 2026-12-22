@@ -36,14 +36,20 @@ class SaleItem extends BaseModel
         return $this->belongsTo(Sale::class);
     }
 
+    /**
+     * Includes deleted products, so records made before the deletion keep their name.
+     */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
+    /**
+     * Includes deleted variants, so records made before the deletion keep their name.
+     */
     public function productVariant(): BelongsTo
     {
-        return $this->belongsTo(ProductVariant::class);
+        return $this->belongsTo(ProductVariant::class)->withTrashed();
     }
 
     public function saleReturnItems()

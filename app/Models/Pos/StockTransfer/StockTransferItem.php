@@ -20,14 +20,20 @@ class StockTransferItem extends BaseModel
         'quantity',
     ];
 
+    /**
+     * Includes deleted products, so records made before the deletion keep their name.
+     */
     public function product()
     {
-        return $this->belongsTo(Product::class, 'product_id');
+        return $this->belongsTo(Product::class, 'product_id')->withTrashed();
     }
 
+    /**
+     * Includes deleted variants, so records made before the deletion keep their name.
+     */
     public function productVariant()
     {
-        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id')->withTrashed();
     }
 
     public function productSerial()

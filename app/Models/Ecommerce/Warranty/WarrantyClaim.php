@@ -32,14 +32,20 @@ class WarrantyClaim extends BaseModel
         'is_within_warranty' => 'boolean',
     ];
 
+    /**
+     * Includes deleted products, so records made before the deletion keep their name.
+     */
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
+    /**
+     * Includes deleted variants, so records made before the deletion keep their name.
+     */
     public function productVariant()
     {
-        return $this->belongsTo(ProductVariant::class);
+        return $this->belongsTo(ProductVariant::class)->withTrashed();
     }
 
     public function sale()

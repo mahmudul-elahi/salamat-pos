@@ -171,7 +171,7 @@ class PurchaseController extends Controller
                 ->get()
                 ->map(function ($item) use ($isAdmin, $purchase) {
                     $matchedSerial = $item->product?->serial
-                        ->firstWhere('serial_number', $item->serial_number);
+                        ?->firstWhere('serial_number', $item->serial_number);
 
                     $productSerialStatus = TenantProductSerial::query()
                         ->when($isAdmin, fn ($query) => $query->where('tenant_id', $purchase->tenant_id))

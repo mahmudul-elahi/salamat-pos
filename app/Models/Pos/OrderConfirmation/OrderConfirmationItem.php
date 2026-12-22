@@ -51,13 +51,19 @@ class OrderConfirmationItem extends BaseModel
         return $this->belongsTo(OrderConfirmation::class);
     }
 
+    /**
+     * Includes deleted products, so records made before the deletion keep their name.
+     */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
+    /**
+     * Includes deleted variants, so records made before the deletion keep their name.
+     */
     public function variant(): BelongsTo
     {
-        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id')->withTrashed();
     }
 }

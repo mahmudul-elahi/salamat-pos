@@ -29,9 +29,12 @@ class ProductVariant extends BaseModel
         'is_prebook' => 'boolean',
     ];
 
+    /**
+     * Includes deleted products, so records made before the deletion keep their name.
+     */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     public function attributeValues(): BelongsToMany

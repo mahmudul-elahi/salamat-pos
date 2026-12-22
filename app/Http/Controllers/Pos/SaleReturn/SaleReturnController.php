@@ -96,7 +96,7 @@ class SaleReturnController extends Controller
             'invoice_bill' => $saleReturn->getSaleReturnBillAttachmentAttribute(),
             'items' => $saleReturn->items()->with(['product:id,product_name', 'product.serial:product_id,serial_number,status', 'productVariant:id,sku'])->get()->map(function ($item) {
                 $matchedSerial = $item->product?->serial
-                    ->firstWhere('serial_number', $item->serial_number);
+                    ?->firstWhere('serial_number', $item->serial_number);
 
                 return [
                     'id' => $item->id,
