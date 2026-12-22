@@ -8,6 +8,7 @@ use App\Http\Middleware\AuthorizeMiddleware;
 use App\Http\Middleware\EnsureUserBelongsToTenant;
 use App\Http\Middleware\PermissionMiddleware;
 use App\Http\Requests\Pos\Product\ProductRequest;
+use App\Models\User;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Client\Factory;
@@ -49,6 +50,8 @@ class ProductControllerTest extends TestCase
             $table->integer('booking_amount')->nullable();
             $table->boolean('is_ecommerce')->default(true);
             $table->boolean('is_refurbished')->default(false);
+            $table->unsignedBigInteger('added_by')->nullable();
+            $table->unsignedBigInteger('deleted_by')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -73,8 +76,60 @@ class ProductControllerTest extends TestCase
             $table->softDeletes();
         });
 
+        Schema::create('product_serials', function (Blueprint $table) {
+            $table->id();
+            $table->string('serial_number');
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('product_variant_id');
+            $table->timestamps();
+        });
+
+        Schema::create('tenant_product_serials', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id');
+            $table->unsignedBigInteger('product_serial_id');
+            $table->string('status');
+            $table->timestamps();
+        });
+
         DB::table('products')->insert(['id' => 1, 'product_name' => 'iPhone 13 Pro', 'slug' => 'iphone-13-pro']);
         DB::table('product_variants')->insert(['id' => 1, 'product_id' => 1]);
+    }
+
+    #[DataProvider('inStockStatuses')]
+    public function test_product_with_units_in_stock_is_not_deleted(string $status): void
+    {
+        $this->givenSerialWithStatus('IMEI-1', $status);
+        $this->givenSerialWithStatus('IMEI-2', 'sale');
+
+        $this->deleteJson(route('products.destroy', 1))
+            ->assertBadRequest()
+            ->assertJsonPath('message', 'Cannot delete "iPhone 13 Pro" because it still has 1 unit(s) in stock.');
+
+        $this->assertNotSoftDeleted('products', ['id' => 1]);
+        $this->assertNotSoftDeleted('product_variants', ['id' => 1]);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function inStockStatuses(): array
+    {
+        return [
+            'purchased' => ['purchase'],
+            'returned by a customer' => ['sale_return'],
+        ];
+    }
+
+    public function test_deleting_a_product_without_stock_records_who_deleted_it(): void
+    {
+        $this->givenSerialWithStatus('IMEI-1', 'sale');
+        $this->actingAs((new User)->forceFill(['id' => 42]));
+
+        $this->deleteJson(route('products.destroy', 1))->assertOk();
+
+        $this->assertSoftDeleted('products', ['id' => 1, 'deleted_by' => 42]);
+        $this->assertSoftDeleted('product_variants', ['id' => 1]);
     }
 
     public function test_variant_update_rejects_an_in_stock_variant_without_a_price(): void
@@ -206,6 +261,14 @@ class ProductControllerTest extends TestCase
 
         $this->assertDatabaseHas('products', ['id' => 1, 'a_status' => 1]);
         $this->assertDatabaseHas('product_variants', ['id' => 1, 'stock' => false, 'is_prebook' => false]);
+    }
+
+    private function givenSerialWithStatus(string $serialNumber, string $status): void
+    {
+        $serialId = DB::table('product_serials')->insertGetId([
+            'serial_number' => $serialNumber, 'product_id' => 1, 'product_variant_id' => 1,
+        ]);
+        DB::table('tenant_product_serials')->insert(['tenant_id' => 7, 'product_serial_id' => $serialId, 'status' => $status]);
     }
 
     /**

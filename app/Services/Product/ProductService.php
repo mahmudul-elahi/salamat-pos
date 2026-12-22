@@ -12,6 +12,7 @@ use App\Models\Pos\Product\ProductVariant;
 use App\Models\Pos\Product\ProductVideo;
 use App\Models\Pos\Product\VariantPrice;
 use App\Models\Pos\ProductSpecification\ProductSpecification;
+use App\Scopes\TenantScope;
 use App\Services\BaseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,7 @@ class ProductService extends BaseService
             'brand_id' => $request->brand_id,
             'slug' => str_replace([' ', '/', ',', '.'], '-', strtolower($request->name)) ?? null,
             'is_ecommerce' => false,
+            'added_by' => auth()->id(),
         ]);
 
         return $this;
@@ -374,6 +376,33 @@ class ProductService extends BaseService
         );
     }
 
+    /**
+     * Counts the stock of every shop, not only the current one: units of a deleted product can no
+     * longer be sold anywhere.
+     *
+     * @throws GeneralException
+     */
+    public function ensureNotInStock(): static
+    {
+        /** @var Product $product */
+        $product = $this->model;
+
+        $inStockUnits = ProductSerial::query()
+            ->where('product_id', $product->id)
+            ->whereHas('tenantProductSerials', fn ($query) => $query
+                ->withoutGlobalScope(TenantScope::class)
+                ->whereIn('status', ['purchase', 'sale_return']))
+            ->count();
+
+        if ($inStockUnits > 0) {
+            throw new GeneralException(
+                "Cannot delete \"{$product->product_name}\" because it still has {$inStockUnits} unit(s) in stock."
+            );
+        }
+
+        return $this;
+    }
+
     public function productVariantDeletable(): static
     {
         $this->model->variants()->delete();
@@ -383,6 +412,7 @@ class ProductService extends BaseService
 
     public function productDelete(): static
     {
+        $this->model->forceFill(['deleted_by' => auth()->id()])->saveQuietly();
         $this->model->delete();
 
         return $this;

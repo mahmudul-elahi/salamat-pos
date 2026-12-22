@@ -514,11 +514,11 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        $this->service
-            ->setModel($product)
-            ->productVariantDeletable()
-            ->productDelete()
-            ->revalidate();
+        $this->service->setModel($product)->ensureNotInStock();
+
+        DB::transaction(fn () => $this->service->productVariantDeletable()->productDelete());
+
+        $this->service->revalidate();
 
         return successResponse('Product deleted successfully');
     }

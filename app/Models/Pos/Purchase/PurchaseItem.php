@@ -41,14 +41,20 @@ class PurchaseItem extends Model
         return $this->belongsTo(Purchase::class);
     }
 
+    /**
+     * Includes deleted products, so a past purchase keeps showing what was bought.
+     */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
+    /**
+     * Includes deleted variants, so a past purchase keeps showing what was bought.
+     */
     public function productVariant(): BelongsTo
     {
-        return $this->belongsTo(ProductVariant::class);
+        return $this->belongsTo(ProductVariant::class)->withTrashed();
     }
 
     public function purchaseReturnItems()
