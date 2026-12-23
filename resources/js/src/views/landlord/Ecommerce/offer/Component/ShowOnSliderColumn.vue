@@ -7,7 +7,7 @@ import useEmitter from "@/composable/emitter/useEmitter.js";
 import usePermission from "@/composable/permission/usePermission.js";
 import { OFFERS } from "@/services/endpoints/Ecommerce.js";
 
-// Checkbox that puts an offer's products on the website's flash sale slider.
+// Switch that puts an offer's products on the website's flash sale slider.
 const props = defineProps({
     tableId: [String],
     value: [Boolean, Number],
@@ -40,7 +40,34 @@ const save = async (event) => {
 </script>
 
 <template>
-    <input type="checkbox" class="form-check-input m-0" :checked="!!value"
-        :disabled="saving || !canAccess('update_offers')" :aria-label="`${t('show_on_slider')}: ${rowData.title}`"
-        @change="save">
+    <div class="form-check form-switch slider-switch">
+        <input type="checkbox" role="switch" class="form-check-input" :checked="!!value"
+            :disabled="saving || !canAccess('update_offers')" :aria-label="`${t('show_on_slider')}: ${rowData.title}`"
+            @change="save">
+    </div>
 </template>
+
+<style scoped lang="scss">
+.slider-switch {
+    display: inline-block;
+    min-height: 0;
+    margin: 0;
+    vertical-align: middle;
+
+    .form-check-input {
+        width: 2.5rem;
+        height: 1.25rem;
+        margin-top: 0;
+        cursor: pointer;
+
+        &:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+        }
+    }
+}
+</style>
