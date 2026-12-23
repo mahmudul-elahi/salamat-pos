@@ -12,7 +12,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Page extends BaseModel
 {
-    use RevalidatesFrontendTrait, SoftDeletes;
+    use RevalidatesFrontendTrait {
+        revalidateFrontendCache as private revalidateWebsitePage;
+    }
+    use SoftDeletes;
 
     protected string $revalidationType = 'page-seo';
 
@@ -28,6 +31,16 @@ class Page extends BaseModel
         'shop_banner',
         'info_banner',
     ];
+
+    /**
+     * Only TEKZO's pages are on the website that is told about changes; the other shops' pages are not.
+     */
+    public function revalidateFrontendCache(): void
+    {
+        if ($this->tenant?->slug === 'tekzo') {
+            $this->revalidateWebsitePage();
+        }
+    }
 
     public function seo(): MorphOne
     {

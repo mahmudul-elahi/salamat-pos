@@ -138,6 +138,8 @@ const updateVariantStockList = () => {
             attribute_values: attrIds,
             title: combo.map(item => item),
             sku: '',
+            gtin: '',
+            mpn: '',
             max_retail_price: '',
             discount_percent: '',
             discount_fixed: '',
@@ -355,6 +357,8 @@ const submit = async () => {
                 attribute_values: v.attribute_values,
                 title: v.title,
                 sku: v.sku,
+                gtin: v.gtin ?? '',
+                mpn: v.mpn ?? '',
                 max_retail_price: v.max_retail_price ?? '',
                 discount_percent: v.discount_percent ?? '',
                 discount_fixed: v.discount_fixed ?? '',
@@ -934,6 +938,20 @@ onMounted(() => {
                                                 </div>
                                             </div>
 
+                                            <!-- Barcode + MPN -->
+                                            <div v-if="item.selected" class="vs-identifiers">
+                                                <div class="vs-cell">
+                                                    <label class="vs-label" :for="`variant_gtin_${index}`">{{ $t('gtin_barcode') }}</label>
+                                                    <app-input type="text" :id="`variant_gtin_${index}`" v-model="item.gtin"
+                                                        :placeholder="$t('gtin_placeholder')" :errors="getVariantError('gtin', item)" />
+                                                </div>
+                                                <div class="vs-cell">
+                                                    <label class="vs-label" :for="`variant_mpn_${index}`">{{ $t('mpn') }}</label>
+                                                    <app-input type="text" :id="`variant_mpn_${index}`" v-model="item.mpn"
+                                                        :placeholder="$t('mpn_placeholder')" :errors="getVariantError('mpn', item)" />
+                                                </div>
+                                            </div>
+
                                         </div>
                                     </div>
                                 </div>
@@ -1026,6 +1044,22 @@ $vs-cols: 36px 1.8fr 1.6fr repeat(4, 1fr);
         @media (max-width: 991px) {
             grid-column: 1 / -1;
         }
+    }
+}
+
+/* Second line of a row, starting under the variant title */
+.vs-identifiers {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+
+    @media (max-width: 991px) {
+        grid-column: 1 / -1;
+    }
+
+    @media (max-width: 480px) {
+        grid-template-columns: 1fr;
     }
 }
 

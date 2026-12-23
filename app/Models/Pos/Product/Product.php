@@ -2,6 +2,7 @@
 
 namespace App\Models\Pos\Product;
 
+use App\Jobs\Website\RevalidateWebsiteJob;
 use App\Models\Common\BaseModel;
 use App\Models\Landlord\Brand\Brand;
 use App\Models\Landlord\Category\Category;
@@ -60,6 +61,26 @@ class Product extends BaseModel implements HasMedia
         'tag',
         'description',
     ];
+
+    protected static function booted(): void
+    {
+        // The website also keeps a page under the old address; without this it stays there after a rename.
+        static::updated(function (Product $product) {
+            $oldSlug = $product->getOriginal('slug');
+
+            if ($product->wasChanged('slug') && filled($oldSlug)) {
+                RevalidateWebsiteJob::dispatch(['type' => 'product', 'slug' => $oldSlug]);
+            }
+        });
+    }
+
+    /**
+     * Called when the product's SEO text is saved (see Seo::revalidateParentFrontendCache).
+     */
+    public function revalidateFrontendCache(): void
+    {
+        RevalidateWebsiteJob::dispatch(['type' => 'product', 'slug' => $this->slug]);
+    }
 
     public function category(): BelongsTo
     {

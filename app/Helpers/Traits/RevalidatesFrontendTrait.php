@@ -2,8 +2,7 @@
 
 namespace App\Helpers\Traits;
 
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use App\Jobs\Website\RevalidateWebsiteJob;
 
 trait RevalidatesFrontendTrait
 {
@@ -32,7 +31,7 @@ trait RevalidatesFrontendTrait
             if ($slug) {
                 $this->sendRevalidation([
                     'type' => $type,
-                    'slug' => strtolower($slug),
+                    'slug' => $slug,
                 ]);
 
                 return;
@@ -46,7 +45,7 @@ trait RevalidatesFrontendTrait
             foreach ($slugs as $slug) {
                 $this->sendRevalidation([
                     'type' => $type,
-                    'slug' => strtolower($slug),
+                    'slug' => $slug,
                 ]);
             }
 
@@ -58,29 +57,13 @@ trait RevalidatesFrontendTrait
         ]);
     }
 
+    /**
+     * The slug goes out exactly as stored: the website keeps its pages under that spelling.
+     *
+     * @param  array{type: string, slug?: string}  $payload
+     */
     protected function sendRevalidation(array $payload): void
     {
-        try {
-            $response = Http::timeout(5)
-                ->retry(2, 200)
-                ->post(
-                    config('app.frontend_url').'/api/revalidate',
-                    array_merge($payload, [
-                        'secret' => config('app.revalidation_secret'),
-                    ])
-                );
-
-            if ($response->failed()) {
-                Log::warning('Revalidation failed', [
-                    'payload' => $payload,
-                    'body' => $response->body(),
-                ]);
-            }
-        } catch (\Throwable $e) {
-            Log::warning('Revalidation error', [
-                'payload' => $payload,
-                'error' => $e->getMessage(),
-            ]);
-        }
+        RevalidateWebsiteJob::dispatch($payload);
     }
 }

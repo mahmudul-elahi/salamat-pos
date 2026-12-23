@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Pos\Product;
 
+use App\Rules\Gtin;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -26,6 +27,11 @@ class ProductRequest extends FormRequest
         foreach ($variants as $index => $variant) {
             if (! isset($variant['selected'])) {
                 $variants[$index]['selected'] = 0;
+            }
+
+            // Barcodes are often typed or pasted with spaces and dashes.
+            if (is_string($variant['gtin'] ?? null)) {
+                $variants[$index]['gtin'] = preg_replace('/[\s-]+/', '', $variant['gtin']) ?: null;
             }
         }
         $this->merge(['variants' => $variants]);
@@ -90,6 +96,8 @@ class ProductRequest extends FormRequest
             'variants.*.selected' => ['required', 'boolean'],
 
             'variants.*.sku' => ['required'],
+            'variants.*.gtin' => ['nullable', 'string', 'distinct', new Gtin],
+            'variants.*.mpn' => ['nullable', 'string', 'max:70'],
 
             // Color Images
             'color_images' => ['nullable', 'array', 'min:1'],
@@ -128,6 +136,7 @@ class ProductRequest extends FormRequest
             'attributes.*.attribute_id' => 'The attribute field is required.',
             'attributes.*.attribute_value_id' => 'The attribute values field is required.',
             'variants.*.sku.required_if' => 'SKU is required for selected variants.',
+            'variants.*.gtin.distinct' => 'Two variants cannot share one barcode.',
             'variants.*.attribute_values.required_if' => 'Attribute values are required for selected variants.',
             'variants.*.max_retail_price.required_if' => 'Max retail price is required for selected variants.',
             'variants.*.stock.required_if' => 'Stock is required for selected variants.',

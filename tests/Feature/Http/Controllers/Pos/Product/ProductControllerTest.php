@@ -8,10 +8,10 @@ use App\Http\Middleware\AuthorizeMiddleware;
 use App\Http\Middleware\EnsureUserBelongsToTenant;
 use App\Http\Middleware\PermissionMiddleware;
 use App\Http\Requests\Pos\Product\ProductRequest;
+use App\Jobs\Website\RevalidateWebsiteJob;
 use App\Models\User;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -150,20 +150,12 @@ class ProductControllerTest extends TestCase
 
     public function test_variant_update_refreshes_the_website_after_the_price_is_committed(): void
     {
-        $openTransactions = [];
-        Http::swap(new Factory);
-        Http::fake(function () use (&$openTransactions) {
-            $openTransactions[] = DB::transactionLevel();
-
-            return Http::response();
-        });
-
         $this->postJson(route('products_variant.update'), [
             'id' => 1, 'stock' => true, 'max_retail_price' => 1000, 'sale_price' => 900,
         ])->assertOk();
 
-        $this->assertNotEmpty($openTransactions);
-        $this->assertSame([0], array_values(array_unique($openTransactions)));
+        Queue::assertPushed(RevalidateWebsiteJob::class, fn (RevalidateWebsiteJob $job): bool => $job->afterCommit === true
+            && $job->payload === ['type' => 'product', 'slug' => 'iphone-13-pro']);
     }
 
     /**

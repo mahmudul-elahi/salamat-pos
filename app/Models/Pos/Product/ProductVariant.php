@@ -18,6 +18,8 @@ class ProductVariant extends BaseModel
     protected $fillable = [
         'product_id',
         'sku',
+        'gtin',
+        'mpn',
         'stock',
         'is_prebook',
         'status',

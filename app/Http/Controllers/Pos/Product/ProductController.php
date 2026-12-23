@@ -16,6 +16,7 @@ use App\Models\Pos\Product\ProductVideo;
 use App\Models\Pos\Product\VariantPrice;
 use App\Services\Product\ProductService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -145,6 +146,8 @@ class ProductController extends Controller
                 return [
                     'id' => (int) $variant->id,
                     'sku' => $variant->sku,
+                    'gtin' => $variant->gtin,
+                    'mpn' => $variant->mpn,
                     'stock' => $variant->stock,
                     'image' => $this->resolveVariantImage($variant, $imageMap),
                     'attribute_values' => $attributeValueIds,
@@ -323,6 +326,8 @@ class ProductController extends Controller
                         'sku' => $variantData['sku'],
                         'stock' => $variantData['stock'],
                         'status' => '1',
+                        // Left alone when not sent, so a form opened before these fields existed doesn't clear them
+                        ...Arr::only($variantData, ['gtin', 'mpn']),
                     ]);
                     $variant = $matched;
                     $matchedExistingIds[] = $matched->id;
@@ -331,6 +336,8 @@ class ProductController extends Controller
                     $variant = ProductVariant::query()->create([
                         'product_id' => $product->id,
                         'sku' => $variantData['sku'],
+                        'gtin' => $variantData['gtin'] ?? null,
+                        'mpn' => $variantData['mpn'] ?? null,
                         'stock' => $variantData['stock'],
                         'status' => '1',
                     ]);

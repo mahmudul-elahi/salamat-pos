@@ -11,7 +11,7 @@ class PopupDialog extends Model
 {
     use RevalidatesFrontendTrait;
 
-    protected static $revalidationType = 'popup-dialog';
+    protected string $revalidationType = 'popup-dialog';
 
     #[\Override]
     protected $fillable = [

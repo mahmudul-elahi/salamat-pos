@@ -4,6 +4,7 @@ import { useSubmitForm } from "@/composable/submit/useSubmitForm.js";
 import { SELECTED_ECOMMERCES } from "@/services/endpoints/landlord.js";
 import Axios from "@/services/axios/index.js";
 import { PAGES, TEKZO_PAGES } from "@/services/endpoints/Ecommerce.js";
+import SeoLengthHint from "@/views/landlord/Ecommerce/SEO/Component/SeoLengthHint.vue";
 
 const props = defineProps({
     modalId: String,
@@ -51,12 +52,14 @@ const editorOptions = {
                 <div class="mb-4">
                     <app-input type="text" id="meta_title" :label="$t('meta_title')" :placeholder="$t('meta_title')"
                         v-model="formData.meta_title" :errors="$errors(errors, `meta_title`)" />
+                    <seo-length-hint :text="formData.meta_title" :max="60" />
                 </div>
 
                 <div class="mb-4">
                     <app-input type="textarea" id="meta_desc" :label="$t('meta_description')"
                         :placeholder="$t('meta_description')" v-model="formData.meta_description"
                         :errors="$errors(errors, `meta_description`)" />
+                    <seo-length-hint :text="formData.meta_description" :min="70" :max="155" />
                 </div>
 
                 <div class="mb-4">

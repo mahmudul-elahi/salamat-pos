@@ -7,6 +7,7 @@ import { BLOG_POSTS, BLOG_CATEGORIES, BLOG_TAGS } from '@/services/endpoints/Eco
 import MediaModal from '@/views/landlord/pos/mediaModal/MediaModal.vue';
 import Attachment from '@/views/global/input/uploader/Attachment.vue';
 import Axios from '@/services/axios/index.js';
+import SeoLengthHint from "@/views/landlord/Ecommerce/SEO/Component/SeoLengthHint.vue";
 
 const props = defineProps({
     id: {},
@@ -211,11 +212,13 @@ onMounted(async () => {
                         <app-input type="text" id="meta_title" :label="$t('meta_title')"
                             :placeholder="$t('meta_title')" v-model="formData.meta_title"
                             :errors="$errors(errors, 'meta_title')" />
+                        <seo-length-hint :text="formData.meta_title" :max="60" />
                     </div>
 
                     <div class="col-md-12">
                         <app-input type="textarea" id="meta_description" :label="$t('meta_description')"
                             v-model="formData.meta_description" :errors="$errors(errors, 'meta_description')" />
+                        <seo-length-hint :text="formData.meta_description" :min="70" :max="155" />
                     </div>
 
                     <div class="col-md-12">

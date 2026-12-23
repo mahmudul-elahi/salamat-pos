@@ -4,6 +4,7 @@ namespace App\Services\Product;
 
 use App\Enums\ProductStatusEnum;
 use App\Exceptions\GeneralException;
+use App\Jobs\Website\RevalidateWebsiteJob;
 use App\Models\Pos\Product\AttributeValue;
 use App\Models\Pos\Product\Product;
 use App\Models\Pos\Product\ProductImage;
@@ -16,8 +17,6 @@ use App\Scopes\TenantScope;
 use App\Services\BaseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class ProductService extends BaseService
 {
@@ -148,6 +147,8 @@ class ProductService extends BaseService
         foreach ($variantsData as $variantData) {
             $variantsToInsert[] = [
                 'sku' => $variantData['sku'],
+                'gtin' => $variantData['gtin'] ?? null,
+                'mpn' => $variantData['mpn'] ?? null,
                 'product_id' => $this->model->id,
                 'stock' => $variantData['stock'] ?? 0,
                 'created_at' => now(),
@@ -623,40 +624,11 @@ class ProductService extends BaseService
 
     public function revalidateFrontendPage(string $type): void
     {
-        $this->sendRevalidationRequest(['type' => $type]);
+        RevalidateWebsiteJob::dispatch(['type' => $type]);
     }
 
     public function revalidateFrontend(string $type, ?string $slug = null): void
     {
-        $this->sendRevalidationRequest([
-            'type' => $type,
-            'slug' => $slug ? strtolower($slug) : null,
-        ]);
-    }
-
-    protected function sendRevalidationRequest(array $payload): void
-    {
-        $url = config('app.frontend_url').'/api/revalidate';
-
-        try {
-            $response = Http::timeout(5)
-                ->retry(2, 200)
-                ->post($url, array_merge($payload, [
-                    'secret' => config('app.revalidation_secret'),
-                ]));
-
-            if ($response->failed()) {
-                Log::warning('Revalidation failed', [
-                    'payload' => $payload,
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
-            }
-        } catch (\Throwable $e) {
-            Log::warning('Revalidation request error', [
-                'payload' => $payload,
-                'error' => $e->getMessage(),
-            ]);
-        }
+        RevalidateWebsiteJob::dispatch(array_filter(['type' => $type, 'slug' => $slug]));
     }
 }

@@ -11,7 +11,7 @@ class News extends BaseModel
 {
     use RevalidatesFrontendTrait;
 
-    protected static $revalidationType = 'news';
+    protected string $revalidationType = 'news';
 
     #[\Override]
     protected $fillable = [
