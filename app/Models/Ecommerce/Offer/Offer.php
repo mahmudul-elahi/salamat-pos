@@ -23,6 +23,12 @@ class Offer extends Model
         'end_at',
         'priority',
         'is_active',
+        'show_on_slider',
+    ];
+
+    #[\Override]
+    protected $casts = [
+        'show_on_slider' => 'boolean',
     ];
 
     public static function boot()

@@ -16,6 +16,7 @@ import { Edit, Trash } from "@iconoir/vue";
 import usePermission from "@/composable/permission/usePermission.js";
 import { useDeleteModal } from "@/composable/modal/useDeleteModal.js";
 import { OFFERS } from "@/services/endpoints/Ecommerce.js";
+import ShowOnSliderColumn from "@/views/landlord/Ecommerce/offer/Component/ShowOnSliderColumn.vue";
 
 const { t } = useI18n();
 const { canAccess } = usePermission();
@@ -40,6 +41,7 @@ const options = ref({
         { title: t('end_at'), key: 'end_at', type: 'text' },
         { title: t('priority'), key: 'priority', type: 'text' },
         { title: t('status'), key: 'is_active', type: 'custom-html', modifier: (val) => val ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Inactive</span>' },
+        { title: t('show_on_slider'), key: 'show_on_slider', type: 'component', componentName: markRaw(ShowOnSliderColumn) },
         { title: t('action'), type: 'action', align: 'right', permission: canAccess('update_offers') || canAccess('delete_offers') },
     ],
     actions: [

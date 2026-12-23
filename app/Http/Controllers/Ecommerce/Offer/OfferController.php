@@ -152,6 +152,7 @@ class OfferController extends Controller
             'end_at' => 'nullable|date',
             'priority' => 'nullable|integer',
             'is_active' => 'boolean',
+            'show_on_slider' => 'boolean',
             'products' => ['sometimes', 'array'],
             // Scoped to this offer so one offer's payload can't be used to
             // edit/delete another offer's line items by guessing ids.
