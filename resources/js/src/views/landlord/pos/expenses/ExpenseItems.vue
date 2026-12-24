@@ -52,7 +52,7 @@ const removeItem = (index) => {
                 <Plus width="16" height="16" />
                 {{ $t('add_more') }}
             </button>
-            <span v-if="items.length > 1">
+            <span v-if="items.length > 1" class="expense-items-total">
                 {{ $t('total_amount') }}: <strong>{{ numberWithCurrencySymbol(totalAmount) }}</strong>
             </span>
         </div>
@@ -60,6 +60,10 @@ const removeItem = (index) => {
 </template>
 
 <style scoped lang="scss">
+.expense-items-total {
+    color: var(--secondary-font-color);
+}
+
 .expense-item-category {
     flex: 1;
     min-width: 0;

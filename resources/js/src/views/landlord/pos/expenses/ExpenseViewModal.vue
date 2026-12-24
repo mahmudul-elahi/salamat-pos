@@ -13,7 +13,7 @@ const emit = defineEmits(["close"]);
     <app-modal :modal-id="modalId" modal-size="large" :title="`${$t('expense')} ${expense.invoice_number}`"
         :show-footer="false" scrollable @close="emit('close')">
         <template #body>
-            <div class="row g-4 mb-4">
+            <div class="row g-4 mb-4 expense-view">
                 <div class="col-6 col-md-4">
                     <div class="text-muted fs-6">{{ $t('title') }}</div>
                     <div class="text-break">{{ expense.title }}</div>
@@ -44,7 +44,7 @@ const emit = defineEmits(["close"]);
                 </div>
             </div>
 
-            <table class="table align-middle mb-0">
+            <table class="table align-middle mb-0 expense-view">
                 <thead>
                     <tr>
                         <th scope="col">#</th>
@@ -69,3 +69,16 @@ const emit = defineEmits(["close"]);
         </template>
     </app-modal>
 </template>
+
+<style scoped lang="scss">
+// Bootstrap's own colours stay black on white in dark mode
+.expense-view {
+    color: var(--secondary-font-color);
+
+    &.table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--secondary-font-color);
+        --bs-table-border-color: var(--border-color);
+    }
+}
+</style>
