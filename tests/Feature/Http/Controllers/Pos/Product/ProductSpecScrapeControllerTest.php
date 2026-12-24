@@ -113,6 +113,40 @@ class ProductSpecScrapeControllerTest extends TestCase
         $this->scrape()->assertOk()->assertJsonCount(2, 'specs')->assertJsonPath('specs.*.sub', ['RAM', 'Storage']);
     }
 
+    public function test_it_ignores_a_comparison_with_another_product(): void
+    {
+        Http::fake([self::URL => Http::response(
+            '<p><strong>Technical Specifications</strong></p>'.self::TABLE
+            .'<p><strong>Phone vs Phone Pro</strong></p><table><tr><th>RAM</th><td>8GB</td><td>12GB</td></tr></table>'
+            .'<p><strong>Battery use</strong></p><table><tr><th>5 Minutes</th><td>1%</td></tr></table>'
+        )]);
+
+        $this->scrape()->assertOk()->assertJsonCount(2, 'specs')->assertJsonPath('specs.*.sub', ['RAM', 'Storage']);
+    }
+
+    public function test_it_reads_pasted_page_source_without_contacting_the_website(): void
+    {
+        Http::fake();
+
+        $this->postJson(route('product_specifications.scrape'), ['html' => '<table><tr><td>রঙ</td><td>কালো</td></tr></table>'])
+            ->assertOk()
+            ->assertExactJson(['specs' => [['group' => 'General', 'sub' => 'রঙ', 'value' => 'কালো']]]);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_it_explains_when_the_pasted_text_is_not_a_page_source(): void
+    {
+        $response = $this->postJson(route('product_specifications.scrape'), ['html' => 'just some text'])->assertUnprocessable();
+
+        $this->assertStringContainsString('Ctrl+U', $response->json('message'));
+    }
+
+    public function test_it_requires_a_url_or_page_source(): void
+    {
+        $this->postJson(route('product_specifications.scrape'))->assertUnprocessable()->assertJsonValidationErrors(['url']);
+    }
+
     public function test_it_accepts_a_url_without_https(): void
     {
         Http::fake([self::URL => Http::response(self::TABLE)]);
@@ -134,9 +168,9 @@ class ProductSpecScrapeControllerTest extends TestCase
     }
 
     #[DataProvider('failedResponses')]
-    public function test_it_explains_why_a_page_could_not_be_read(int $status, string $message): void
+    public function test_it_explains_why_a_page_could_not_be_read(int $status, string $body, string $message): void
     {
-        Http::fake([self::URL => Http::response('<p>Nothing here</p>', $status)]);
+        Http::fake([self::URL => Http::response($body, $status)]);
 
         $response = $this->scrape()->assertUnprocessable();
 
@@ -144,15 +178,16 @@ class ProductSpecScrapeControllerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{int, string}>
+     * @return array<string, array{int, string, string}>
      */
     public static function failedResponses(): array
     {
         return [
-            'blocked' => [403, 'does not allow'],
-            'wrong link' => [404, 'not found'],
-            'site down' => [503, 'status 503'],
-            'no specifications' => [200, 'No specifications found'],
+            'blocked' => [403, '<p>Just a moment...</p>', 'does not allow'],
+            'robot check sent as a normal page' => [200, '<title>Turnstile check</title>', 'does not allow'],
+            'wrong link' => [404, '', 'not found'],
+            'site down' => [503, '', 'status 503'],
+            'no specifications' => [200, '<p>Nothing here</p>', 'No specifications found'],
         ];
     }
 

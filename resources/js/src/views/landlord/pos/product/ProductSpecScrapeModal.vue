@@ -20,26 +20,44 @@ const scraping = ref(false);
 const saving = ref(false);
 const specs = ref([]);
 const urlError = ref('');
+const showPasteBox = ref(false);
+const pageSource = ref('');
+const pasteError = ref('');
 
-const scrape = async () => {
+const requestSpecs = async (payload) => {
+    scraping.value = true;
+    specs.value = [];
+    try {
+        const res = await Axios.post(PRODUCTS_SCRAPE_SPECS, payload, { timeout: 60000 });
+        specs.value = res.data.specs.map((s, i) => ({ ...s, _key: i }));
+        showPasteBox.value = false;
+    } catch (e) {
+        toast.error(e.response?.data?.message ?? 'Failed to scrape the page.');
+        // A mistyped URL has field errors; anything else means the page itself could not be read
+        if (!e.response?.data?.errors) {
+            showPasteBox.value = true;
+        }
+    } finally {
+        scraping.value = false;
+    }
+};
+
+const scrape = () => {
     urlError.value = '';
     if (!url.value.trim()) {
         urlError.value = 'URL is required';
         return;
     }
-    scraping.value = true;
-    specs.value = [];
-    try {
-        const res = await Axios.post(PRODUCTS_SCRAPE_SPECS, { url: url.value }, { timeout: 60000 });
-        specs.value = res.data.specs.map((s, i) => ({ ...s, _key: i }));
-        if (specs.value.length === 0) {
-            toast.warning(appI18n.global.t('no_specifications_found_on_this_page'));
-        }
-    } catch (e) {
-        toast.error(e.response?.data?.message ?? 'Failed to scrape the page.');
-    } finally {
-        scraping.value = false;
+    requestSpecs({ url: url.value });
+};
+
+const scrapePastedSource = () => {
+    pasteError.value = '';
+    if (!pageSource.value.trim()) {
+        pasteError.value = appI18n.global.t('page_source_is_required');
+        return;
     }
+    requestSpecs({ html: pageSource.value });
 };
 
 const removeSpec = (key) => {
@@ -78,7 +96,7 @@ const groupedSpecs = computed(() => {
 
 <template>
     <app-modal :modal-id="modalId" modal-size="extra-large" :preloader="scraping || saving"
-        :title="`Scrape Specifications`" @close="emit('close')" :footer="false">
+        :title="`Scrape Specifications`" @close="emit('close')" @submit="save" :save-disabled="specs.length === 0">
         <template v-slot:body>
 
             <!-- Product name banner -->
@@ -101,6 +119,28 @@ const groupedSpecs = computed(() => {
                     </button>
                 </div>
                 <div v-if="urlError" class="text-danger mt-1" style="font-size:0.8rem;">{{ urlError }}</div>
+                <button type="button" class="btn btn-link p-0 mt-2" style="font-size:0.8rem;"
+                    :aria-expanded="showPasteBox" @click="showPasteBox = !showPasteBox">
+                    {{ showPasteBox ? $t('hide_page_source_box') : $t('website_blocked_paste_page_source') }}
+                </button>
+            </div>
+
+            <!-- Page source, for websites that block the server -->
+            <div v-if="showPasteBox" class="mb-4 p-3 rounded-2" style="background:#f8f9fa; border:1px solid #e9ecef;">
+                <label for="spec-page-source" class="form-label fw-semibold" style="font-size:0.85rem;">{{ $t('page_source') }}</label>
+                <ol class="mb-2 ps-3" style="font-size:0.8rem; color:#666; list-style:decimal;">
+                    <li style="list-style:inherit;">{{ $t('page_source_step_open') }}</li>
+                    <li style="list-style:inherit;">{{ $t('page_source_step_copy') }}</li>
+                    <li style="list-style:inherit;">{{ $t('page_source_step_paste') }}</li>
+                </ol>
+                <textarea id="spec-page-source" v-model="pageSource" class="form-control" rows="5" spellcheck="false"
+                    placeholder="<!DOCTYPE html>..." style="font-family:monospace; font-size:0.75rem;"></textarea>
+                <div v-if="pasteError" class="text-danger mt-1" style="font-size:0.8rem;">{{ pasteError }}</div>
+                <div class="d-flex justify-content-end mt-2">
+                    <button type="button" class="btn btn-primary px-4" @click="scrapePastedSource" :disabled="scraping">
+                        {{ scraping ? 'Scraping...' : $t('scrape') }}
+                    </button>
+                </div>
             </div>
 
             <!-- Results -->
@@ -179,7 +219,7 @@ const groupedSpecs = computed(() => {
             </template>
 
             <!-- Empty state -->
-            <div v-else-if="!scraping"
+            <div v-else-if="!scraping && !showPasteBox"
                 class="text-center py-5 d-flex flex-column align-items-center gap-2">
                 <div style="font-size:2rem;">🔍</div>
                 <div style="font-size:0.9rem; color:#868e96;">

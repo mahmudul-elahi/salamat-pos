@@ -18,6 +18,11 @@ use Throwable;
 
 class ProductSpecScrapeController extends Controller
 {
+    private const string BLOCKED_MESSAGE = 'This website does not allow our server to read its pages. Paste the page source instead.';
+
+    /**
+     * Reads specifications from a product page's URL, or from page source pasted by the user.
+     */
     public function scrape(Request $request, ProductSpecParser $parser)
     {
         $url = trim((string) $request->input('url'));
@@ -26,25 +31,14 @@ class ProductSpecScrapeController extends Controller
             $url = 'https://'.$url;
         }
 
-        $request->merge(['url' => $url])->validate([
-            'url' => ['required', 'url:http,https'],
+        $request->merge(['url' => $url ?: null])->validate([
+            'html' => ['nullable', 'string', 'max:10000000'],
+            'url' => ['exclude_with:html', 'required', 'url:http,https'],
         ]);
 
-        try {
-            $response = $this->fetchPage($url);
-        } catch (ConnectionException $e) {
-            throw new GeneralException('Could not connect to the website, or it took too long to respond. Please try again.', 422, $e);
-        }
-
-        if (! $response->successful()) {
-            throw new GeneralException($this->fetchErrorMessage($response->status()), 422);
-        }
-
-        $specs = $parser->parse($response->body(), $this->charset($response));
-
-        if ($specs === []) {
-            throw new GeneralException('No specifications found on this page. The website may load them separately. Try the same product on another website.', 422);
-        }
+        $specs = $request->filled('html')
+            ? $this->specsFromSource((string) $request->input('html'), $parser)
+            : $this->specsFromUrl($url, $parser);
 
         return response()->json(['specs' => $specs]);
     }
@@ -103,6 +97,54 @@ class ProductSpecScrapeController extends Controller
     }
 
     /**
+     * @return list<array{group: string, sub: string, value: string}>
+     */
+    private function specsFromSource(string $html, ProductSpecParser $parser): array
+    {
+        $specs = $parser->parse($html, 'UTF-8');
+
+        if ($specs === []) {
+            throw new GeneralException('No specifications found in the pasted text. Make sure you copied the full page source (Ctrl+U, Ctrl+A, Ctrl+C).', 422);
+        }
+
+        return $specs;
+    }
+
+    /**
+     * @return list<array{group: string, sub: string, value: string}>
+     */
+    private function specsFromUrl(string $url, ProductSpecParser $parser): array
+    {
+        try {
+            $response = $this->fetchPage($url);
+        } catch (ConnectionException $e) {
+            throw new GeneralException('Could not connect to the website, or it took too long to respond. Please try again.', 422, $e);
+        }
+
+        if (! $response->successful()) {
+            throw new GeneralException($this->fetchErrorMessage($response->status()), 422);
+        }
+
+        $specs = $parser->parse($response->body(), $this->charset($response));
+
+        if ($specs === []) {
+            throw new GeneralException($this->isRobotCheck($response)
+                ? self::BLOCKED_MESSAGE
+                : 'No specifications found on this page. The website may load them separately. Try the same product on another website.', 422);
+        }
+
+        return $specs;
+    }
+
+    /**
+     * Some websites answer 200 with a short "are you human" page instead of the product.
+     */
+    private function isRobotCheck(Response $response): bool
+    {
+        return strlen($response->body()) < 20000 && preg_match('/turnstile|captcha/i', $response->body()) === 1;
+    }
+
+    /**
      * @throws ConnectionException
      */
     private function fetchPage(string $url): Response
@@ -122,7 +164,7 @@ class ProductSpecScrapeController extends Controller
     private function fetchErrorMessage(int $status): string
     {
         return match (true) {
-            in_array($status, [401, 403, 429], true) => 'This website does not allow its pages to be read automatically. Try the same product on another website.',
+            in_array($status, [401, 403, 429], true) => self::BLOCKED_MESSAGE,
             in_array($status, [404, 410], true) => 'Product page not found. Please check the URL.',
             default => 'The website did not respond correctly (status '.$status.'). Please try again later.',
         };

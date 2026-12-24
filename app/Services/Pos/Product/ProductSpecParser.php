@@ -104,7 +104,7 @@ class ProductSpecParser
                 $cells = $this->elements('./th|./td', $row);
 
                 // <th rowspan>Group</th><td>label</td><td>value</td>
-                if (count($cells) === 3 && $this->tag($cells[0]) === 'th' && $this->tag($cells[1]) === 'td') {
+                if (count($cells) === 3 && $cells[0]->hasAttribute('rowspan') && $this->tag($cells[1]) === 'td') {
                     $group = $this->label($cells[0]) ?: $group;
                     $previous = null;
                     array_shift($cells);
@@ -372,10 +372,12 @@ class ProductSpecParser
 
     private function isUnderSpecHeading(Element $element): bool
     {
-        $level = 7;
+        $nearest = PHP_INT_MAX;
 
         for ($sibling = $element->previousElementSibling; $sibling instanceof Element; $sibling = $sibling->previousElementSibling) {
-            if (! preg_match('/^h([1-6])$/', $this->tag($sibling), $matches) || (int) $matches[1] >= $level) {
+            $level = $this->headingLevel($sibling);
+
+            if ($level === null || $level >= $nearest) {
                 continue;
             }
 
@@ -383,10 +385,24 @@ class ProductSpecParser
                 return true;
             }
 
-            $level = (int) $matches[1];
+            $nearest = $level;
         }
 
         return false;
+    }
+
+    /**
+     * 1-6 for real headings, 7 for a paragraph that is entirely bold.
+     */
+    private function headingLevel(Element $element): ?int
+    {
+        if (preg_match('/^h([1-6])$/', $this->tag($element), $matches)) {
+            return (int) $matches[1];
+        }
+
+        $bold = $this->tag($element) === 'p' ? ($this->elements('./strong|./b', $element)[0] ?? null) : null;
+
+        return $bold instanceof Element && $this->label($bold) !== '' && $this->label($bold) === $this->label($element) ? 7 : null;
     }
 
     /**
