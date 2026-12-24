@@ -7,44 +7,46 @@ use App\Http\Controllers\Controller;
 use App\Models\Pos\Product\Product;
 use App\Models\Pos\ProductSpecification\ProductSpecification;
 use App\Models\Pos\SpecificationGroup\SpecificationGroup;
-use DOMDocument;
-use DOMXPath;
+use App\Services\Pos\Product\ProductSpecParser;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Throwable;
 
 class ProductSpecScrapeController extends Controller
 {
-    public function scrape(Request $request)
+    public function scrape(Request $request, ProductSpecParser $parser)
     {
-        $request->validate([
-            'url' => ['required', 'url'],
+        $url = trim((string) $request->input('url'));
+
+        if ($url !== '' && ! preg_match('#^[a-z][a-z0-9+.-]*://#i', $url)) {
+            $url = 'https://'.$url;
+        }
+
+        $request->merge(['url' => $url])->validate([
+            'url' => ['required', 'url:http,https'],
         ]);
 
-        $url = $request->input('url');
-
         try {
-            $response = Http::timeout(15)
-                ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'])
-                ->get($url);
-
-            if (! $response->successful()) {
-                throw new GeneralException('Failed to fetch the URL. Status: '.$response->status(), 422);
-            }
-
-            $html = $response->body();
-            $specs = $this->parseSpecs($html);
-
-            if ($specs === []) {
-                throw new GeneralException('No specification data found on this page.', 422);
-            }
-
-            return response()->json(['specs' => $specs]);
-        } catch (GeneralException $e) {
-            throw $e;
-        } catch (\Exception $e) {
-            throw new GeneralException('Could not scrape the page: '.$e->getMessage(), 422, $e);
+            $response = $this->fetchPage($url);
+        } catch (ConnectionException $e) {
+            throw new GeneralException('Could not connect to the website, or it took too long to respond. Please try again.', 422, $e);
         }
+
+        if (! $response->successful()) {
+            throw new GeneralException($this->fetchErrorMessage($response->status()), 422);
+        }
+
+        $specs = $parser->parse($response->body(), $this->charset($response));
+
+        if ($specs === []) {
+            throw new GeneralException('No specifications found on this page. The website may load them separately. Try the same product on another website.', 422);
+        }
+
+        return response()->json(['specs' => $specs]);
     }
 
     public function saveSpecs(Request $request, Product $product)
@@ -77,12 +79,18 @@ class ProductSpecScrapeController extends Controller
                     $subGroupId = $subGroup->id;
                 }
 
-                ProductSpecification::create([
+                $attributes = [
                     'product_id' => $product->id,
                     'parent_id' => $parentGroup->id,
                     'sub_id' => $subGroupId,
-                    'details' => $value,
-                ]);
+                ];
+
+                // Scraping a product again updates its specifications instead of repeating them
+                if ($subGroupId) {
+                    ProductSpecification::updateOrCreate($attributes, ['details' => $value]);
+                } else {
+                    ProductSpecification::firstOrCreate([...$attributes, 'details' => $value]);
+                }
             }
 
             DB::commit();
@@ -94,104 +102,34 @@ class ProductSpecScrapeController extends Controller
         }
     }
 
-    private function parseSpecs(string $html): array
+    /**
+     * @throws ConnectionException
+     */
+    private function fetchPage(string $url): Response
     {
-        libxml_use_internal_errors(true);
-        $dom = new DOMDocument;
-        $dom->loadHTML(mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8'));
-        libxml_clear_errors();
+        return Http::connectTimeout(10)
+            ->timeout(20)
+            ->retry(2, 500, fn (Throwable $e): bool => $e instanceof ConnectionException
+                || ($e instanceof RequestException && $e->response->serverError()), throw: false)
+            ->withHeaders([
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                'Accept' => 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+                'Accept-Language' => 'en-US,en;q=0.9',
+            ])
+            ->get($url);
+    }
 
-        $xpath = new DOMXPath($dom);
-        $specs = [];
+    private function fetchErrorMessage(int $status): string
+    {
+        return match (true) {
+            in_array($status, [401, 403, 429], true) => 'This website does not allow its pages to be read automatically. Try the same product on another website.',
+            in_array($status, [404, 410], true) => 'Product page not found. Please check the URL.',
+            default => 'The website did not respond correctly (status '.$status.'). Please try again later.',
+        };
+    }
 
-        // Strategy 1: definition lists <dl><dt>key</dt><dd>value</dd></dl>
-        $dls = $xpath->query('//dl');
-        if ($dls->length > 0) {
-            foreach ($dls as $dl) {
-                $currentGroup = 'General';
-                $dts = $xpath->query('.//dt', $dl);
-                $dds = $xpath->query('.//dd', $dl);
-
-                for ($i = 0; $i < $dts->length; $i++) {
-                    $key = trim($dts->item($i)->textContent);
-                    $value = $dds->item($i) ? trim($dds->item($i)->textContent) : '';
-                    if ($key && $value) {
-                        $specs[] = ['group' => $currentGroup, 'sub' => $key, 'value' => $value];
-                    }
-                }
-            }
-            if ($specs !== []) {
-                return $specs;
-            }
-        }
-
-        // Strategy 2: tables with section headers (th colspan spanning a row = group name)
-        $tables = $xpath->query('//table');
-        foreach ($tables as $table) {
-            $rows = $xpath->query('.//tr', $table);
-            $currentGroup = 'General';
-
-            foreach ($rows as $row) {
-                $ths = $xpath->query('.//th', $row);
-                $tds = $xpath->query('.//td', $row);
-
-                // Full-width th = group header
-                if ($ths->length === 1 && $tds->length === 0) {
-                    $currentGroup = trim($ths->item(0)->textContent);
-
-                    continue;
-                }
-
-                // th + td = key-value pair
-                if ($ths->length === 1 && $tds->length === 1) {
-                    $key = trim($ths->item(0)->textContent);
-                    $value = trim($tds->item(0)->textContent);
-                    if ($key && $value) {
-                        $specs[] = ['group' => $currentGroup, 'sub' => $key, 'value' => $value];
-                    }
-
-                    continue;
-                }
-
-                // 2-column td/td = key-value pair
-                if ($tds->length === 2) {
-                    $key = trim($tds->item(0)->textContent);
-                    $value = trim($tds->item(1)->textContent);
-                    if ($key && $value) {
-                        $specs[] = ['group' => $currentGroup, 'sub' => $key, 'value' => $value];
-                    }
-                }
-            }
-        }
-        if ($specs !== []) {
-            return $specs;
-        }
-
-        // Strategy 3: heading + sibling table (h2/h3 before a table)
-        $headings = $xpath->query('//h2|//h3|//h4');
-        foreach ($headings as $heading) {
-            $groupName = trim($heading->textContent);
-            $sibling = $heading->nextSibling;
-
-            while ($sibling && $sibling->nodeType !== XML_ELEMENT_NODE) {
-                $sibling = $sibling->nextSibling;
-            }
-
-            if ($sibling && strtolower($sibling->nodeName) === 'table') {
-                $rows = $xpath->query('.//tr', $sibling);
-                foreach ($rows as $row) {
-                    $tds = $xpath->query('.//td', $row);
-                    if ($tds->length >= 2) {
-                        $key = trim($tds->item(0)->textContent);
-                        $value = trim($tds->item(1)->textContent);
-                        if ($key && $value) {
-                            $specs[] = ['group' => $groupName, 'sub' => $key, 'value' => $value];
-                        }
-                    }
-                }
-            }
-        }
-
-        return $specs;
+    private function charset(Response $response): ?string
+    {
+        return preg_match('/charset=["\']?([\w-]+)/i', $response->header('Content-Type'), $matches) ? $matches[1] : null;
     }
 }

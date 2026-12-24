@@ -30,7 +30,7 @@ const scrape = async () => {
     scraping.value = true;
     specs.value = [];
     try {
-        const res = await Axios.post(PRODUCTS_SCRAPE_SPECS, { url: url.value });
+        const res = await Axios.post(PRODUCTS_SCRAPE_SPECS, { url: url.value }, { timeout: 60000 });
         specs.value = res.data.specs.map((s, i) => ({ ...s, _key: i }));
         if (specs.value.length === 0) {
             toast.warning(appI18n.global.t('no_specifications_found_on_this_page'));
