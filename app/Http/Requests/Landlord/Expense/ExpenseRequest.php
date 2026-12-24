@@ -25,21 +25,49 @@ class ExpenseRequest extends FormRequest
      */
     public function rules(): array
     {
+        $category = ['required', 'numeric', 'exists:expense_categories,id'];
+        $amount = ['required', 'numeric', new MaxDigitsPrecision(16)];
+
         return [
             'title' => ['required', 'string', 'max:191'],
             'date' => ['required', 'date'],
             //            'tenant_id' => ['required', 'numeric', 'exists:tenants,id'],
-            'expense_category_id' => ['required', 'numeric', 'exists:expense_categories,id'],
-            'amount' => ['required', 'numeric', new MaxDigitsPrecision(16)],
+            ...($this->hasItems() ? [
+                'items' => ['required', 'array', 'max:50'],
+                'items.*.expense_category_id' => $category,
+                'items.*.amount' => $amount,
+            ] : [
+                'expense_category_id' => $category,
+                'amount' => $amount,
+            ]),
             'note' => ['nullable', 'string'],
             'payment_method_id' => ['required', 'exists:payment_methods,id'],
             'attachments.*' => request()->file('attachments') ? ['nullable', 'mimes:jpeg,png,jpg,gif,svg,pdf,zip,doc,docx,xls,xlsx', 'max:2048'] : [],
         ];
     }
 
+    /**
+     * The category and amount of each expense to create: one, or several that share everything else.
+     *
+     * @return array<int, array{expense_category_id: mixed, amount: mixed}>
+     */
+    public function items(): array
+    {
+        return $this->hasItems()
+            ? array_values($this->validated('items'))
+            : [$this->safe()->only(['expense_category_id', 'amount'])];
+    }
+
+    private function hasItems(): bool
+    {
+        return $this->isMethod('post') && $this->has('items');
+    }
+
     public function attributes(): array
     {
         return [
+            'items.*.expense_category_id' => 'category',
+            'items.*.amount' => 'amount',
             'expense_category_id' => 'category',
         ];
     }

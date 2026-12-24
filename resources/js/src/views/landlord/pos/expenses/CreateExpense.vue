@@ -1,6 +1,6 @@
 <script setup>
-import { ref } from "vue"
-import { formDataAssigner, serverDateFormat } from "@/utils/helper.js";
+import { computed, ref } from "vue"
+import { formDataAssigner, numberWithCurrencySymbol, serverDateFormat } from "@/utils/helper.js";
 import {
     EXPENSES,
     SELECTED_EXPENSE_CATEGORY,
@@ -11,21 +11,38 @@ import Axios from "@/services/axios/index.js";
 import { useToast } from "vue-toastification";
 import { useProfileStore } from "@/stores/profile/profile.js";
 import { storeToRefs } from "pinia";
+import { Plus, Trash } from "@iconoir/vue";
 import MediaModal from "@/views/landlord/pos/mediaModal/MediaModal.vue";
 
 const toast = useToast();
 const store = useProfileStore();
 const { profileData } = storeToRefs(store);
 
-const formData = ref({
+const blankForm = () => ({
     tenant_id: profileData?.value?.tenant?.id || '',
     title: '',
     date: '',
-    amount: '',
-    expense_category_id: '',
+    payment_method_id: '',
     note: '',
     images: []
 });
+const formData = ref(blankForm());
+
+// Each row becomes its own expense; the rest of the form is shared by all of them
+const MAX_ITEMS = 50;
+let nextItemKey = 0;
+const blankItem = () => ({ key: nextItemKey++, amount: '', expense_category_id: '' });
+const items = ref([blankItem()]);
+const totalAmount = computed(() => items.value.reduce((sum, item) => sum + (Number(item.amount) || 0), 0));
+
+const addItem = () => {
+    items.value.push(blankItem());
+};
+const removeItem = (index) => {
+    items.value.splice(index, 1);
+    // The messages name rows by position, which has just changed
+    errors.value = Object.fromEntries(Object.entries(errors.value).filter(([field]) => !field.startsWith('items.')));
+};
 const attachments = ref([]);
 const deletableAttachmentIds = ref([]);
 
@@ -39,6 +56,7 @@ const submit = async () => {
         ...formData.value,
         date: serverDateFormat(formData.value.date),
         note: formData.value.note || '',
+        items: items.value.map(({ amount, expense_category_id }) => ({ amount, expense_category_id })),
     };
 
     let data = formDataAssigner(new FormData(), formDataCustomization);
@@ -59,15 +77,8 @@ const submit = async () => {
         });
         toast.success(response.data?.message);
 
-        formData.value = {
-            tenant_id: profileData?.value?.tenant?.id || '',
-            title: '',
-            date: '',
-            amount: '',
-            expense_category_id: '',
-            note: '',
-            images: []
-        };
+        formData.value = blankForm();
+        items.value = [blankItem()];
         attachments.value = [];
         deletableAttachmentIds.value = [];
     } catch (error) {
@@ -133,15 +144,40 @@ const updateInvestmentAttachments = (files) => {
                             label-required :placeholder="$t('date')" :enable-time-picker="false" :max-date="new Date()"
                             auto-apply :errors="$errors(errors, 'date')" />
                     </div>
-                    <div class="col-xl-6">
-                        <app-input type="number" id="amount" :label="$t('amount')" label-required
-                            :placeholder="$t('amount')" v-model="formData.amount" :errors="$errors(errors, 'amount')" />
-                    </div>
-                    <div class="col-xl-6">
-                        <app-input type="advance-search-select" id="categories" :label="$t('category')" label-required
-                            listValueField="name" list-key-field="id" v-model="formData.expense_category_id"
-                            :loading-length="10" :fetch-url="`${SELECTED_EXPENSE_CATEGORY}?type=expense`"
-                            :choose-label="$t('choose_a_category')" :errors="$errors(errors, 'expense_category_id')" />
+                    <div class="col-12">
+                        <div v-for="(item, index) in items" :key="item.key" class="row g-2 gx-md-4 mb-3">
+                            <div class="col-md-6">
+                                <app-input type="number" :id="`amount-${item.key}`"
+                                    :label="index === 0 ? $t('amount') : ''" label-required
+                                    :placeholder="$t('amount')" v-model="item.amount"
+                                    :errors="$errors(errors, `items.${index}.amount`)" />
+                            </div>
+                            <div class="col-md-6 d-flex align-items-start gap-2">
+                                <div class="expense-item-category">
+                                    <app-input type="advance-search-select" :id="`categories-${item.key}`"
+                                        :label="index === 0 ? $t('category') : ''" label-required listValueField="name"
+                                        list-key-field="id" v-model="item.expense_category_id" :loading-length="10"
+                                        :fetch-url="`${SELECTED_EXPENSE_CATEGORY}?type=expense`"
+                                        :choose-label="$t('choose_a_category')"
+                                        :errors="$errors(errors, `items.${index}.expense_category_id`)" />
+                                </div>
+                                <button v-if="items.length > 1" type="button" class="expense-item-remove"
+                                    :class="{ 'expense-item-remove--labelled': index === 0 }" :title="$t('remove')"
+                                    :aria-label="$t('remove')" @click="removeItem(index)">
+                                    <Trash width="16" height="16" />
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1"
+                                :disabled="items.length >= MAX_ITEMS" @click="addItem">
+                                <Plus width="16" height="16" />
+                                {{ $t('add_more') }}
+                            </button>
+                            <span v-if="items.length > 1">
+                                {{ $t('total_amount') }}: <strong>{{ numberWithCurrencySymbol(totalAmount) }}</strong>
+                            </span>
+                        </div>
                     </div>
                     <div class="col-xl-6">
                         <app-input type="advance-search-select" id="payment_method" :label="$t('payment_method')"
@@ -185,3 +221,36 @@ const updateInvestmentAttachments = (files) => {
     <media-modal v-if="mediaModalActive" modal-id="media-modal" @close="closeMediaModalActive"
         @selected="handleMediaSelected" />
 </template>
+
+<style scoped lang="scss">
+.expense-item-category {
+    flex: 1;
+    min-width: 0;
+
+    :deep(.multi-select-control) {
+        min-width: 0;
+    }
+}
+
+.expense-item-remove {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: transparent;
+    color: #dc3545;
+
+    &:hover {
+        background: rgba(220, 53, 69, 0.08);
+    }
+
+    // The first row has labels above its fields
+    &--labelled {
+        margin-top: 28px;
+    }
+}
+</style>

@@ -44,7 +44,8 @@ class ExpenseController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store one expense per category and amount sent. They share the title, date, payment
+     * method, note and attachments, and are separate expenses from then on.
      *
      * @throws Throwable
      */
@@ -52,23 +53,30 @@ class ExpenseController extends Controller
     {
         try {
             DB::beginTransaction();
-            $expense = Expense::query()->create(array_merge($request->validated(), [
-                'created_by' => auth()->id(),
-            ]));
 
-            if ($request->has('attachments')) {
-                foreach ($request->attachments as $attachmentUrl) {
+            $items = $request->items();
+
+            foreach ($items as $item) {
+                $expense = Expense::query()->create([
+                    ...$request->safe()->except('items'),
+                    ...$item,
+                    'created_by' => auth()->id(),
+                ]);
+
+                foreach ($request->attachments ?? [] as $attachmentUrl) {
                     $expense->attachments()->create([
                         'link' => $attachmentUrl,
                     ]);
                 }
-            }
 
-            $this->syncExpenseDeposit($expense, $request->payment_method_id);
+                $this->syncExpenseDeposit($expense, $request->payment_method_id);
+            }
 
             DB::commit();
 
-            return successResponse('Expense has been created successfully');
+            return successResponse(count($items) > 1
+                ? count($items).' expenses have been created successfully'
+                : 'Expense has been created successfully');
         } catch (\Exception $e) {
             DB::rollBack();
             if (app()->environment('production')) {
