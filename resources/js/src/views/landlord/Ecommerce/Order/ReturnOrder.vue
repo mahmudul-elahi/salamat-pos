@@ -8,7 +8,6 @@ import { Eye } from "@iconoir/vue";
 import { ORDERS } from "@/services/endpoints/Ecommerce.js";
 import CustomerProfile from "@/views/landlord/Ecommerce/Order/Component/CustomerProfile.vue";
 import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
-import router from "@/router/index.js";
 
 const { t } = useI18n();
 const { canAccess } = usePermission();
@@ -92,7 +91,7 @@ const options = ref({
 const actionTiger = (row, action) => {
     switch (action.type) {
         case "order_details":
-            router.push(`/order-details/${row.id}`);
+            window.open(`/order-details/${row.id}`, "_blank", "noopener");
             break;
     }
 }

@@ -10,7 +10,6 @@ import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/Paym
 import OrderStatusModal from "@/views/landlord/Ecommerce/Order/Component/OrderStatusModal.vue";
 import OrderSerialNumberModal from "@/views/landlord/Ecommerce/Order/Component/OrderSerialNumberModal.vue";
 import {Check, Eye, UndoCircle, XmarkCircle} from "@iconoir/vue";
-import router from "@/router/index.js";
 import useOrderStatus from "@/composable/ecommerce/useOrderStatus.js";
 import useEmitter from "@/composable/emitter/useEmitter.js";
 
@@ -137,7 +136,7 @@ const {
 const actionTiger = (row, action) => {
     switch (action.type) {
         case "order_details":
-            router.push(`/order-details/${row.id}`);
+            window.open(`/order-details/${row.id}`, "_blank", "noopener");
             break;
         case "approved":
             openSerialInputModal(row);

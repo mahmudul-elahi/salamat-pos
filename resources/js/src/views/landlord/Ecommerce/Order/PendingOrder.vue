@@ -9,7 +9,6 @@ import CustomerProfile from "@/views/landlord/Ecommerce/Order/Component/Customer
 import PaymentMethodColumn from "@/views/landlord/Ecommerce/Order/Component/PaymentMethodColumn.vue";
 import OrderStatusModal from "@/views/landlord/Ecommerce/Order/Component/OrderStatusModal.vue";
 import {Check, Eye, Pause, XmarkCircle} from "@iconoir/vue";
-import router from "@/router/index.js";
 import useOrderStatus from "@/composable/ecommerce/useOrderStatus.js";
 
 const {t} = useI18n();
@@ -120,7 +119,7 @@ const {
 const actionTiger = (row, action) => {
     switch (action.type) {
         case "order_details":
-            router.push(`/order-details/${row.id}`);
+            window.open(`/order-details/${row.id}`, "_blank", "noopener");
             break;
         case "confirm":
             openStatusModal("confirm", row);

@@ -35,7 +35,8 @@ const printInvoice = () => {
         .sheet { padding: 15mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
         body { font-family: Arial, sans-serif; font-size: 11px; color: #333; line-height: 1.4; }
         .clearfix::after { content: ""; display: table; clear: both; }
-        .header-container { width: 100%; margin-bottom: 30px; }
+        /* Printed on the company pad, which already has the logo and contacts: hide them but keep their space */
+        .header-container { width: 100%; margin-bottom: 30px; visibility: hidden; }
         .logo-area { float: left; width: 50%; }
         .logo-img { height: 30px; width: auto; display: block; }
         .website { color: #666; font-size: 11px; margin-top: 6px; width: 134px; text-align: center; }

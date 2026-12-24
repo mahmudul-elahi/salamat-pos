@@ -300,7 +300,7 @@ const {
 const actionTiger = (row, action) => {
     switch (action.type) {
         case "order_details":
-            router.push(`/order-details/${row.id}`);
+            window.open(`/order-details/${row.id}`, "_blank", "noopener");
             break;
         case "edit":
             router.push(`/edit-order/${row.id}`);
