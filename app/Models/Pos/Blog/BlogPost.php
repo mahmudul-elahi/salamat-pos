@@ -3,6 +3,7 @@
 namespace App\Models\Pos\Blog;
 
 use App\Helpers\Traits\RevalidatesFrontendTrait;
+use App\Helpers\Traits\StoresPastedPictures;
 use App\Models\Common\BaseModel;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,7 @@ class BlogPost extends BaseModel
 {
     use RevalidatesFrontendTrait;
     use SoftDeletes;
+    use StoresPastedPictures;
 
     protected string $revalidationType = 'blog';
 
@@ -104,5 +106,10 @@ class BlogPost extends BaseModel
     public function viewLogs(): HasMany
     {
         return $this->hasMany(BlogPostView::class, 'post_id');
+    }
+
+    public static function editorTextColumns(): array
+    {
+        return ['content'];
     }
 }

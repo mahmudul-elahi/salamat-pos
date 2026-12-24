@@ -3,6 +3,7 @@
 namespace App\Models\Pos\News;
 
 use App\Helpers\Traits\RevalidatesFrontendTrait;
+use App\Helpers\Traits\StoresPastedPictures;
 use App\Models\Common\BaseModel;
 use App\Models\Pos\Seo\Seo;
 use RalphJSmit\Laravel\SEO\Support\SEOData;
@@ -10,6 +11,7 @@ use RalphJSmit\Laravel\SEO\Support\SEOData;
 class News extends BaseModel
 {
     use RevalidatesFrontendTrait;
+    use StoresPastedPictures;
 
     protected string $revalidationType = 'news';
 
@@ -57,5 +59,10 @@ class News extends BaseModel
     public function seos()
     {
         return $this->morphMany(Seo::class, 'model');
+    }
+
+    public static function editorTextColumns(): array
+    {
+        return ['description'];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models\Pos\Product;
 
+use App\Helpers\Traits\StoresPastedPictures;
 use App\Jobs\Website\RevalidateWebsiteJob;
 use App\Models\Common\BaseModel;
 use App\Models\Landlord\Brand\Brand;
@@ -22,7 +23,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Product extends BaseModel implements HasMedia
 {
-    use InteractsWithMedia, SoftDeletes;
+    use InteractsWithMedia, SoftDeletes, StoresPastedPictures;
 
     #[\Override]
     protected $fillable = [
@@ -199,5 +200,10 @@ class Product extends BaseModel implements HasMedia
     {
         return $this->hasMany(ProductImage::class, 'product_id')
             ->where('is_primary', true);
+    }
+
+    public static function editorTextColumns(): array
+    {
+        return ['long_description'];
     }
 }
