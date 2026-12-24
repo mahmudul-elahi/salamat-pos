@@ -7,6 +7,7 @@ use App\Filters\Landlord\Expense\ExpenseFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Landlord\Expense\ExpenseRequest;
 use App\Models\Pos\Expense\Expense;
+use App\Models\Pos\Expense\ExpenseItem;
 use App\Models\Pos\Investment\Investment;
 use App\Models\Pos\Investment\InvestmentCategory;
 use App\Models\Tenant\PaymentMethod\PaymentMethod;
@@ -28,7 +29,8 @@ class ExpenseController extends Controller
 
         return Expense::query()
             ->filters($this->filter)
-            ->with(['category:id,name,logo', 'paymentMethod:id,name,logo', 'createdBy:id,name', 'tenant' => function ($query) {
+            ->withItems()
+            ->with(['paymentMethod:id,name,logo', 'createdBy:id,name', 'tenant' => function ($query) {
                 $query->select('id', 'name')
                     ->with('setting', function ($query) {
                         $query->where('name', 'company_logo');
@@ -44,8 +46,7 @@ class ExpenseController extends Controller
     }
 
     /**
-     * Store one expense per category and amount sent. They share the title, date, payment
-     * method, note and attachments, and are separate expenses from then on.
+     * Store an expense with one or several categories, each with its own amount.
      *
      * @throws Throwable
      */
@@ -56,27 +57,24 @@ class ExpenseController extends Controller
 
             $items = $request->items();
 
-            foreach ($items as $item) {
-                $expense = Expense::query()->create([
-                    ...$request->safe()->except('items'),
-                    ...$item,
-                    'created_by' => auth()->id(),
+            $expense = Expense::query()->create([
+                ...$request->safe()->except('items'),
+                ...$this->summary($items),
+                'created_by' => auth()->id(),
+            ]);
+            $expense->items()->createMany($items);
+
+            foreach ($request->attachments ?? [] as $attachmentUrl) {
+                $expense->attachments()->create([
+                    'link' => $attachmentUrl,
                 ]);
-
-                foreach ($request->attachments ?? [] as $attachmentUrl) {
-                    $expense->attachments()->create([
-                        'link' => $attachmentUrl,
-                    ]);
-                }
-
-                $this->syncExpenseDeposit($expense, $request->payment_method_id);
             }
+
+            $this->syncExpenseDeposit($expense, $request->payment_method_id);
 
             DB::commit();
 
-            return successResponse(count($items) > 1
-                ? count($items).' expenses have been created successfully'
-                : 'Expense has been created successfully');
+            return successResponse('Expense has been created successfully');
         } catch (\Exception $e) {
             DB::rollBack();
             if (app()->environment('production')) {
@@ -91,7 +89,7 @@ class ExpenseController extends Controller
      */
     public function show(Expense $expense)
     {
-        $expense->load('attachments');
+        $expense->load(['attachments', 'items']);
 
         return $expense;
     }
@@ -104,14 +102,19 @@ class ExpenseController extends Controller
     {
         try {
             DB::beginTransaction();
+            $items = $request->items();
+
             $expense->update([
                 'tenant_id' => $request->tenant_id ?? null,
+                'title' => $request->title,
                 'date' => $request->date,
-                'amount' => $request->amount,
-                'expense_category_id' => $request->expense_category_id ?? null,
+                ...$this->summary($items),
                 'payment_method_id' => $request->payment_method_id ?? null,
                 'note' => $request->note ?? null,
             ]);
+
+            $expense->items()->delete();
+            $expense->items()->createMany($items);
 
             // Delete attachments marked for removal
             if ($request->has('deletable_attachment_ids')) {
@@ -147,7 +150,7 @@ class ExpenseController extends Controller
      */
     public function voucherData(Expense $expense)
     {
-        $expense->load(['category:id,name', 'paymentMethod:id,name,logo', 'createdBy:id,name', 'tenant:id,name']);
+        $expense->load(['items.category:id,name', 'paymentMethod:id,name,logo', 'createdBy:id,name', 'tenant:id,name']);
 
         $tenantSettings = resolve(SettingService::class)->getFormattedSettings('tenant', $expense->tenant_id);
 
@@ -158,7 +161,11 @@ class ExpenseController extends Controller
             'date' => $expense->date,
             'amount' => (float) $expense->amount,
             'note' => $expense->note,
-            'category' => $expense->category?->name,
+            'category' => $expense->category_names,
+            'items' => $expense->items->map(fn (ExpenseItem $item) => [
+                'category' => $item->category?->name,
+                'amount' => $item->amount,
+            ]),
             'payment_method' => $expense->paymentMethod?->name,
             'payment_method_logo' => $expense->paymentMethod?->logo,
             'created_by' => $expense->createdBy?->name,
@@ -177,6 +184,20 @@ class ExpenseController extends Controller
         $expense->delete();
 
         return successResponse('Expense deleted successfully');
+    }
+
+    /**
+     * What the expense itself keeps of its items: the total, and the category of the first one.
+     *
+     * @param  array<int, array{expense_category_id: mixed, amount: mixed}>  $items
+     * @return array{expense_category_id: mixed, amount: float}
+     */
+    private function summary(array $items): array
+    {
+        return [
+            'expense_category_id' => $items[0]['expense_category_id'],
+            'amount' => round(array_sum(array_map(fn (array $item): float => round((float) $item['amount'], 2), $items)), 2),
+        ];
     }
 
     private function syncExpenseDeposit(Expense $expense, ?int $paymentMethodId): void

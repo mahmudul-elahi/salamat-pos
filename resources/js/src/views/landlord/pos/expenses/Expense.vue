@@ -11,9 +11,11 @@ import { formatDateToLocal, numberWithCurrencySymbol } from "@/utils/helper.js";
 import { useDeleteModal } from "@/composable/modal/useDeleteModal.js";
 import NoteColumn from "@/views/landlord/common/component/NoteColumn.vue";
 import AttachmentsColumn from "@/views/landlord/common/component/AttachmentsColumn.vue";
-import { Edit, Trash, Printer } from "@iconoir/vue";
+import { Edit, Eye, Trash, Printer } from "@iconoir/vue";
 import { useProfileStore } from "@/stores/profile/profile.js";
 import { storeToRefs } from "pinia";
+import ExpenseCategoriesColumn from "./ExpenseCategoriesColumn.vue";
+import ExpenseViewModal from "./ExpenseViewModal.vue";
 import router from "@/router/index.js";
 import WareHouseProfile from "@/views/landlord/pos/HelperComponent/WareHouseProfile.vue";
 import Axios from "@/services/axios/index.js";
@@ -66,15 +68,9 @@ const options = ref({
         },
         {
             title: t('category'),
-            type: 'custom-html',
-            key: 'category',
-            modifier: (category) => {
-                if (!category) return '<span style="color:#9ca3af;">—</span>';
-                const logo = category.logo
-                    ? `<img src="${category.logo}" style="width:22px;height:22px;border-radius:50%;object-fit:contain;border:1px solid #e5e7eb;background:#f9fafb;margin-right:6px;vertical-align:middle;flex-shrink:0;" />`
-                    : '';
-                return `<div style="display:flex;align-items:center;">${logo}<span>${category.name}</span></div>`;
-            }
+            type: 'component',
+            key: 'items',
+            componentName: h(ExpenseCategoriesColumn),
         },
         {
             title: t('attachments'),
@@ -116,7 +112,7 @@ const options = ref({
             title: t('action'),
             type: 'action',
             align: 'right',
-            permission: canAccess("update_expenses") || canAccess("delete_expenses"),
+            permission: canAccess("view_expenses"),
         },
     ],
     filters: [
@@ -151,6 +147,12 @@ const options = ref({
     ],
     actions: [
         {
+            title: t('view'),
+            type: 'view',
+            icon: h(Eye),
+            modifier: () => canAccess("view_expenses"),
+        },
+        {
             title: t('print'),
             type: 'print',
             icon: h(Printer),
@@ -175,8 +177,12 @@ const { deleteUrl, isDeleteModal, cancelled } = useDeleteModal()
 const isDueModalActive = ref(false)
 const expensePaymentUrl = ref('')
 const expenseData = ref({})
+const viewedExpense = ref(null)
 const actionTiger = (row, action) => {
-    if (action.type === 'print') {
+    if (action.type === 'view') {
+        viewedExpense.value = row
+
+    } else if (action.type === 'print') {
         router.push(`/expense-voucher/${row.id}`)
 
     } else if (action.type === 'edit') {
@@ -287,6 +293,7 @@ const downloadReport = async () => {
 
         <app-delete-modal v-if="isDeleteModal" :table-id="tableId" :selected-url="deleteUrl" @cancelled="cancelled" />
 
-
+        <expense-view-modal v-if="viewedExpense" modal-id="expense-view-modal" :expense="viewedExpense"
+            @close="viewedExpense = null" />
     </div>
 </template>

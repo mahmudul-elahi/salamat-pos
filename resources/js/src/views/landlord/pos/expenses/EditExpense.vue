@@ -4,7 +4,7 @@ import { ref, onMounted } from "vue"
 import { formDataAssigner, serverDateFormat } from "@/utils/helper.js";
 import {
     EXPENSES,
-    SELECTED_EXPENSE_CATEGORY,
+    SELECTED_PAYMENT_METHODS,
     SELECTED_SHOPS,
 } from "@/services/endpoints/landlord.js";
 import Axios from "@/services/axios/index.js";
@@ -13,6 +13,8 @@ import { Xmark } from "@iconoir/vue";
 import { useProfileStore } from "@/stores/profile/profile.js";
 import { storeToRefs } from "pinia";
 import MediaModal from "@/views/landlord/pos/mediaModal/MediaModal.vue";
+import ExpenseItems from "./ExpenseItems.vue";
+import { blankExpenseItem, expenseItemsPayload } from "./expenseItem.js";
 
 const store = useProfileStore();
 const { profileData } = storeToRefs(store);
@@ -25,11 +27,11 @@ const formData = ref({
     tenant_id: profileData?.value?.tenant?.id || '',
     title: '',
     date: '',
-    amount: '',
-    expense_category_id: '',
+    payment_method_id: '',
     note: '',
     images: []
 });
+const items = ref([blankExpenseItem()]);
 const attachments = ref([]);
 
 const deletableAttachmentIds = ref([]);
@@ -80,11 +82,11 @@ const fetchExpense = async () => {
             tenant_id: expenseData.tenant_id,
             title: expenseData.title,
             date: expenseData.date,
-            amount: expenseData.amount,
-            expense_category_id: expenseData.expense_category_id,
+            payment_method_id: expenseData.payment_method_id || '',
             note: expenseData.note,
             images: expenseData.attachments || [],
         };
+        items.value = expenseData.items.map(blankExpenseItem);
     } catch (error) {
         toast.error(appI18n.global.t('failed_to_fetch_expense_data'));
         console.error('Fetch error:', error);
@@ -100,6 +102,7 @@ const submit = async () => {
         ...formData.value,
         date: serverDateFormat(formData.value.date),
         note: formData.value.note || '',
+        items: expenseItemsPayload(items.value),
     };
 
     let data = formDataAssigner(new FormData(), formDataCustomization);
@@ -189,15 +192,15 @@ onMounted(() => {
                             label-required :placeholder="$t('date')" :enable-time-picker="false" :max-date="new Date()"
                             auto-apply :errors="$errors(errors, 'date')" />
                     </div>
-                    <div class="col-xl-6">
-                        <app-input type="number" id="amount" :label="$t('amount')" label-required
-                            :placeholder="$t('amount')" v-model="formData.amount" :errors="$errors(errors, 'amount')" />
+                    <div class="col-12">
+                        <expense-items v-model:items="items" v-model:errors="errors" />
                     </div>
                     <div class="col-xl-6">
-                        <app-input type="advance-search-select" id="categories" :label="$t('category')" label-required
-                            listValueField="name" list-key-field="id" v-model="formData.expense_category_id"
-                            :loading-length="10" :fetch-url="`${SELECTED_EXPENSE_CATEGORY}?type=expense`"
-                            :choose-label="$t('choose_a_category')" :errors="$errors(errors, 'expense_category_id')" />
+                        <app-input type="advance-search-select" id="payment_method" :label="$t('payment_method')"
+                            label-required listValueField="name" list-key-field="id"
+                            v-model="formData.payment_method_id" :loading-length="10"
+                            :fetch-url="`${SELECTED_PAYMENT_METHODS}`" :choose-label="$t('choose_a_payment_method')"
+                            :errors="$errors(errors, 'payment_method_id')" />
                     </div>
                     <div class="col-xl-6">
                         <app-input type="multi-image-uploader" id="attachments" :label="$t('attachments')"

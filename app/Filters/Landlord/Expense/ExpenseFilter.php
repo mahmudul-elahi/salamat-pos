@@ -63,9 +63,17 @@ class ExpenseFilter extends BaseFilter
 
     public function category($ids = null): void
     {
-        $category = explode(',', $ids);
+        $this->builder->when($ids, fn (Builder $query) => $query->whereHas('items', fn (Builder $query) => $query->whereIn('expense_category_id', self::categoryIds())));
+    }
 
-        $this->builder->when($ids, fn (Builder $query) => $query->whereHas('category', fn (Builder $query) => $query->whereIn('expense_category_id', $category)));
+    /**
+     * The categories the request filters by.
+     *
+     * @return array<int, string>
+     */
+    public static function categoryIds(): array
+    {
+        return array_filter(explode(',', (string) request('category')));
     }
 
     public function shop($shopId = null): void

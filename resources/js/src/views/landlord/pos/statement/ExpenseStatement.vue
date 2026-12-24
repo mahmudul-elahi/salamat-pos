@@ -15,6 +15,7 @@ import {useToast} from "vue-toastification";
 import Axios from "@/services/axios/index.js";
 import usePermission from "@/composable/permission/usePermission.js";
 import NoteColumn from "@/views/landlord/common/component/NoteColumn.vue";
+import ExpenseCategoriesColumn from "@/views/landlord/pos/expenses/ExpenseCategoriesColumn.vue";
 import StatementPdfColumnsModal from "@/views/landlord/pos/statement/StatementPdfColumnsModal.vue";
 
 const {canAccess, canFilterByShop} = usePermission();
@@ -59,9 +60,9 @@ const options = ref({
         },
         {
             title: t('category'),
-            type: 'object',
-            key: 'category',
-            modifier: (category => category ? category.name : '-')
+            type: 'component',
+            key: 'items',
+            componentName: h(ExpenseCategoriesColumn),
         },
         {
             title: t('note'),

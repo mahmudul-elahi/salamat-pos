@@ -47,7 +47,7 @@ class ExpenseRequest extends FormRequest
     }
 
     /**
-     * The category and amount of each expense to create: one, or several that share everything else.
+     * The categories and amounts the expense consists of.
      *
      * @return array<int, array{expense_category_id: mixed, amount: mixed}>
      */
@@ -60,7 +60,8 @@ class ExpenseRequest extends FormRequest
 
     private function hasItems(): bool
     {
-        return $this->isMethod('post') && $this->has('items');
+        // Without its items, an expense that has several would lose all but one
+        return $this->has('items') || $this->route('expense')?->items()->count() > 1;
     }
 
     public function attributes(): array

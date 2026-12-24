@@ -18,10 +18,12 @@ class ExpenseReportController extends Controller
     public function index()
     {
         $perPage = request('per_page', 10);
+        $categoryIds = ExpenseFilter::categoryIds();
 
         $queryData = Expense::query()
             ->filters($this->filter)
-            ->with(['category:id,name', 'paymentMethod:id,name,logo', 'createdBy:id,name', 'tenant:id,name'])
+            ->withItems($categoryIds)
+            ->with(['paymentMethod:id,name,logo', 'createdBy:id,name', 'tenant:id,name'])
             ->orderByDesc('id');
 
         $paginated = (clone $queryData)
@@ -29,10 +31,10 @@ class ExpenseReportController extends Controller
             ->through(fn ($expense) => [
                 ...$expense->toArray(),
                 'full_invoice_number' => 'EXP-'.$expense->id,
+                'amount' => $expense->items_amount,
             ]);
 
-        $totalSum = (clone $queryData)
-            ->sum('amount');
+        $totalSum = Expense::totalOfItems($queryData, $categoryIds);
 
         return response()->json([
             ...$paginated->toArray(),

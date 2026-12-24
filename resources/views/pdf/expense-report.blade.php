@@ -254,7 +254,7 @@
     @php $totalAmount = 0; @endphp
 
     @forelse($transactions as $index => $item)
-        @php $totalAmount += (float) $item->amount; @endphp
+        @php $totalAmount += $item->items_amount; @endphp
         <tr>
             <td class="t-center muted">{{ $index + 1 }}</td>
 
@@ -262,14 +262,14 @@
 
             <td>{{ $item->title ?? '-' }}</td>
 
-            <td>{{ $item->category->name ?? '-' }}</td>
+            <td>{{ $item->category_names ?: '-' }}</td>
 
             <td class="muted" style="font-size: 7.5pt;">
                 {{ $item->note ?? '-' }}
             </td>
 
             <td class="t-right">
-                {{ number_format((float) $item->amount, 2) }}
+                {{ number_format($item->items_amount, 2) }}
             </td>
         </tr>
     @empty

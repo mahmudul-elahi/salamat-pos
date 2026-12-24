@@ -6,6 +6,7 @@ namespace Tests\Feature\Http\Controllers\Pos\Expense;
 
 use App\Models\Permission\Permission;
 use App\Models\Pos\Expense\Expense;
+use App\Models\Pos\Expense\ExpenseItem;
 use App\Models\Role\Role;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
@@ -16,6 +17,8 @@ use Tests\TestCase;
 
 class ExpenseControllerTest extends TestCase
 {
+    private const string ITEMS_MIGRATION = 'migrations/2026_12_24_160000_create_expense_items_table.php';
+
     private const int RENT = 1;
 
     private const int FOOD = 2;
@@ -38,7 +41,7 @@ class ExpenseControllerTest extends TestCase
         DB::table('investment_categories')->insert(['id' => 4, 'name' => 'Director', 'director_id' => 9]);
     }
 
-    public function test_each_category_and_amount_becomes_its_own_expense(): void
+    public function test_several_categories_and_amounts_are_saved_as_one_expense(): void
     {
         $user = $this->signInEmployeeWithPermission('create_expenses');
 
@@ -48,19 +51,16 @@ class ExpenseControllerTest extends TestCase
                 ['expense_category_id' => self::FOOD, 'amount' => 350.5],
             ],
             'attachments' => ['https://cdn.test/bill.pdf'],
-        ]))->assertOk()->assertJsonPath('message', '2 expenses have been created successfully');
+        ]))->assertOk();
 
-        $shared = ['title' => 'Office costs', 'date' => '2026-12-24', 'note' => 'December', 'payment_method_id' => self::CASH, 'created_by' => $user->id];
-        $this->assertDatabaseCount('expenses', 2);
-        $this->assertDatabaseHas('expenses', ['expense_category_id' => self::RENT, 'amount' => 20000, ...$shared]);
-        $this->assertDatabaseHas('expenses', ['expense_category_id' => self::FOOD, 'amount' => 350.5, ...$shared]);
-
-        foreach (Expense::all() as $expense) {
-            $this->assertSame(['https://cdn.test/bill.pdf'], $expense->attachments()->pluck('link')->all());
-        }
+        $expense = Expense::query()->sole();
+        $this->assertSame(20350.5, $expense->amount);
+        $this->assertSame($user->id, (int) $expense->created_by);
+        $this->assertSame([[self::RENT, 20000.0], [self::FOOD, 350.5]], $this->itemsOf($expense));
+        $this->assertSame(['https://cdn.test/bill.pdf'], $expense->attachments()->pluck('link')->all());
     }
 
-    public function test_each_expense_paid_by_a_director_adds_its_own_deposit(): void
+    public function test_an_expense_paid_by_a_director_adds_one_deposit_of_its_total(): void
     {
         $this->signInEmployeeWithPermission('create_expenses');
 
@@ -72,10 +72,9 @@ class ExpenseControllerTest extends TestCase
             ],
         ]))->assertOk();
 
-        $this->assertSame(
-            Expense::query()->orderBy('id')->pluck('amount', 'id')->map(fn ($amount): float => (float) $amount)->all(),
-            DB::table('investments')->orderBy('expense_id')->pluck('amount', 'expense_id')->map(fn ($amount): float => (float) $amount)->all(),
-        );
+        $deposit = DB::table('investments')->sole();
+        $this->assertSame(Expense::query()->sole()->id, (int) $deposit->expense_id);
+        $this->assertEquals(20350, $deposit->amount);
     }
 
     public function test_a_wrong_row_is_named_and_nothing_is_saved(): void
@@ -104,20 +103,114 @@ class ExpenseControllerTest extends TestCase
             ->assertJsonPath('message', 'Expense has been created successfully');
         $this->postJson(route('expenses.store'), $this->payload())->assertJsonValidationErrors(['expense_category_id', 'amount']);
 
-        $this->assertDatabaseCount('expenses', 1);
+        $this->assertSame([[self::RENT, 500.0]], $this->itemsOf(Expense::query()->sole()));
     }
 
-    public function test_editing_changes_only_that_expense(): void
+    public function test_editing_replaces_the_items_of_only_that_expense(): void
     {
         $this->signInEmployeeWithPermission('update_expenses');
-        $attributes = ['title' => 'Office costs', 'date' => '2026-12-24', 'expense_category_id' => self::RENT, 'payment_method_id' => self::CASH];
-        $first = Expense::query()->create([...$attributes, 'amount' => 100]);
-        $second = Expense::query()->create([...$attributes, 'amount' => 200]);
+        $first = $this->expense([[self::RENT, 100], [self::FOOD, 50]]);
+        $second = $this->expense([[self::RENT, 200]]);
 
-        $this->patchJson(route('expenses.update', $first), $this->payload(['expense_category_id' => self::FOOD, 'amount' => 150]))->assertOk();
+        $this->patchJson(route('expenses.update', $first), $this->payload(['title' => 'New title', 'items' => [
+            ['expense_category_id' => self::FOOD, 'amount' => 150],
+            ['expense_category_id' => self::RENT, 'amount' => 30],
+        ]]))->assertOk();
 
-        $this->assertDatabaseHas('expenses', ['id' => $first->id, 'expense_category_id' => self::FOOD, 'amount' => 150]);
-        $this->assertDatabaseHas('expenses', ['id' => $second->id, 'expense_category_id' => self::RENT, 'amount' => 200]);
+        $first->refresh();
+        $this->assertSame(['New title', 180.0], [$first->title, $first->amount]);
+        $this->assertSame([[self::FOOD, 150.0], [self::RENT, 30.0]], $this->itemsOf($first));
+        $this->assertSame([[self::RENT, 200.0]], $this->itemsOf($second));
+    }
+
+    public function test_an_expense_with_several_items_cannot_be_saved_without_them(): void
+    {
+        $this->signInEmployeeWithPermission('update_expenses');
+        $expense = $this->expense([[self::RENT, 100], [self::FOOD, 50]]);
+
+        $this->patchJson(route('expenses.update', $expense), $this->payload(['expense_category_id' => self::RENT, 'amount' => 150]))
+            ->assertJsonValidationErrors('items');
+
+        $this->assertCount(2, $this->itemsOf($expense));
+    }
+
+    public function test_the_list_shows_one_row_with_every_item(): void
+    {
+        $this->signInEmployeeWithPermission('view_expenses');
+        $this->expense([[self::RENT, 100], [self::FOOD, 50]]);
+        $this->expense([[self::RENT, 200]]);
+
+        $this->getJson(route('expenses.index', ['category' => self::FOOD]))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.amount', 150)
+            ->assertJsonPath('data.0.items.*.category.name', ['Rent', 'Food'])
+            ->assertJsonPath('data.0.items.*.amount', [100, 50]);
+    }
+
+    public function test_the_report_of_one_category_counts_only_its_amounts(): void
+    {
+        $this->signInEmployeeWithPermission('view_expense_reports');
+        $this->expense([[self::RENT, 100], [self::FOOD, 50]]);
+        $this->expense([[self::FOOD, 25]]);
+
+        $this->getJson(route('expense_reports.view'))
+            ->assertOk()
+            ->assertJsonPath('data.1.items.*.category.name', ['Rent', 'Food'])
+            ->assertJsonPath('data.*.amount', [25, 150])
+            ->assertJsonPath('grand_total.amount', 175);
+
+        $this->getJson(route('expense_reports.view', ['category' => self::FOOD]))
+            ->assertOk()
+            ->assertJsonPath('data.1.items.*.category.name', ['Food'])
+            ->assertJsonPath('data.*.amount', [25, 50])
+            ->assertJsonPath('grand_total.amount', 75);
+    }
+
+    public function test_a_category_with_expenses_cannot_be_deleted(): void
+    {
+        $this->signInEmployeeWithPermission('delete_expense_categories');
+        $this->expense([[self::RENT, 100], [self::FOOD, 50]]);
+        $unused = DB::table('expense_categories')->insertGetId(['name' => 'Unused']);
+
+        $this->deleteJson(route('expense-categories.destroy', self::FOOD))->assertUnprocessable();
+        $this->deleteJson(route('expense-categories.destroy', $unused))->assertOk();
+
+        $this->assertSame([self::RENT, self::FOOD], DB::table('expense_categories')->pluck('id')->all());
+        $this->assertDatabaseCount('expense_items', 2);
+    }
+
+    public function test_the_migration_gives_every_existing_expense_its_item(): void
+    {
+        $migration = require database_path(self::ITEMS_MIGRATION);
+        $migration->down();
+        $expense = Expense::query()->create(['title' => 'Old', 'date' => '2026-01-01', 'expense_category_id' => self::FOOD, 'amount' => 75.25]);
+
+        $migration->up();
+
+        $this->assertSame([[self::FOOD, 75.25]], $this->itemsOf($expense));
+    }
+
+    /**
+     * @param  array<int, array{0: int, 1: float|int}>  $items
+     */
+    private function expense(array $items): Expense
+    {
+        $expense = Expense::query()->create([
+            'title' => 'Office costs', 'date' => '2026-12-24', 'payment_method_id' => self::CASH,
+            'expense_category_id' => $items[0][0], 'amount' => array_sum(array_column($items, 1)),
+        ]);
+        $expense->items()->createMany(array_map(fn (array $item): array => ['expense_category_id' => $item[0], 'amount' => $item[1]], $items));
+
+        return $expense;
+    }
+
+    /**
+     * @return array<int, array{0: int, 1: float}>
+     */
+    private function itemsOf(Expense $expense): array
+    {
+        return $expense->items()->get()->map(fn (ExpenseItem $item): array => [(int) $item->expense_category_id, $item->amount])->all();
     }
 
     /**
@@ -187,14 +280,23 @@ class ExpenseControllerTest extends TestCase
             Schema::create($name, function (Blueprint $table) {
                 $table->id();
                 $table->string('name');
+                $table->string('logo')->nullable();
                 $table->timestamps();
             });
         }
+
+        Schema::create('settings', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->text('value')->nullable();
+            $table->nullableMorphs('settingable');
+        });
 
         foreach (['payment_methods', 'investment_categories'] as $name) {
             Schema::create($name, function (Blueprint $table) {
                 $table->id();
                 $table->string('name');
+                $table->string('logo')->nullable();
                 $table->unsignedBigInteger('director_id')->nullable();
                 $table->unsignedBigInteger('tenant_id')->nullable();
                 $table->timestamps();
@@ -214,6 +316,8 @@ class ExpenseControllerTest extends TestCase
             $table->unsignedBigInteger('tenant_id')->nullable();
             $table->timestamps();
         });
+
+        (require database_path(self::ITEMS_MIGRATION))->up();
 
         Schema::create('attachments', function (Blueprint $table) {
             $table->id();

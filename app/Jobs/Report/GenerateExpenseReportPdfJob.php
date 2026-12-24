@@ -90,7 +90,7 @@ class GenerateExpenseReportPdfJob implements ShouldQueue
         $baseQuery = Expense::query()
             ->when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId))
             ->when($categoryIds, function ($q) use ($categoryIds) {
-                $q->whereHas('category', fn ($q) => $q->whereIn('expense_category_id', $categoryIds));
+                $q->whereHas('items', fn ($q) => $q->whereIn('expense_category_id', $categoryIds));
             })
             ->when($paymentMethodIds, fn ($q) => $q->whereIn('payment_method_id', $paymentMethodIds))
             ->when($createdByIds, fn ($q) => $q->whereIn('created_by', $createdByIds))
@@ -117,7 +117,8 @@ class GenerateExpenseReportPdfJob implements ShouldQueue
         }
 
         $transactions = $baseQuery
-            ->with(['category:id,name', 'tenant:id,name'])
+            ->withItems($categoryIds ?? [])
+            ->with('tenant:id,name')
             ->orderByDesc('id')
             ->get();
 

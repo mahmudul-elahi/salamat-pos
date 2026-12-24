@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Pos\Expense;
 
+use App\Exceptions\GeneralException;
 use App\Filters\Landlord\Common\NameFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Landlord\Expense\ExpenseCategoryRequest;
 use App\Models\Pos\Expense\ExpenseCategory;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class ExpenseCategoryController extends Controller
 {
@@ -19,8 +21,7 @@ class ExpenseCategoryController extends Controller
     {
         return ExpenseCategory::query()
             ->filters($this->filter)
-            ->withCount('expenses as total_expense_count')
-
+            ->withCount(['expenses as total_expense_count' => fn ($query) => $query->select(DB::raw('count(distinct expenses.id)'))])
             ->orderByDesc('id')
             ->paginate(request('per_page', 10));
     }
@@ -57,9 +58,16 @@ class ExpenseCategoryController extends Controller
 
     /**
      * Remove the specified resource from storage.
+     *
+     * @throws GeneralException
      */
     public function destroy(ExpenseCategory $expense_category): JsonResponse
     {
+        // Deleting it would also delete the expenses that use it
+        if ($expense_category->items()->exists()) {
+            throw new GeneralException('This category is used by expenses, so it cannot be deleted', 422);
+        }
+
         $expense_category->delete();
 
         return successResponse('Expense Category deleted successfully');

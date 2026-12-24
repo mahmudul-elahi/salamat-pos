@@ -1,6 +1,6 @@
 <script setup>
 import appI18n from '@/i18n';
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useToast } from "vue-toastification";
 import { EXPENSES } from "@/services/endpoints/landlord.js";
 import { formatDateToLocal } from "@/utils/helper.js";
@@ -12,6 +12,7 @@ const props = defineProps({ id: {} });
 const toast = useToast();
 const preloader = ref(false);
 const voucher = ref(null);
+const hasSeveralItems = computed(() => voucher.value?.items?.length > 1);
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-IN', {
     minimumFractionDigits: 2,
@@ -64,6 +65,10 @@ const printVoucher = () => {
         }
         .amount-label { margin-bottom: 15px; }
         .amount-value { border-top: 1px solid #ccc; padding-top: 15px; font-size: 18px; font-weight: bold; }
+        .items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .items-table th, .items-table td { padding: 8px 10px; border-bottom: 1px solid #dee2e6; font-size: 12px; text-align: left; }
+        .items-table .item-no { width: 40px; }
+        .items-table .item-amount { width: 150px; text-align: right; }
         .footer-container {
             clear: both; width: 100%; margin-top: 15px;
             background-color: #dee2e6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -129,7 +134,7 @@ onMounted(() => loadVoucherData());
                     <div v-else class="brand-text">{{ voucher.tenant_settings?.company_name || 'TEKZO' }}</div>
 
                     <div class="info-row"><b>{{ $t('shop') }} :</b> {{ voucher.tenant || '-' }}</div>
-                    <div class="info-row"><b>{{ $t('category') }} :</b> {{ voucher.category || '-' }}</div>
+                    <div v-if="!hasSeveralItems" class="info-row"><b>{{ $t('category') }} :</b> {{ voucher.category || '-' }}</div>
                     <div class="info-row"><b>{{ $t('created_by') }} :</b> {{ voucher.created_by || '-' }}</div>
                 </div>
                 <div class="voucher-info">
@@ -167,6 +172,23 @@ onMounted(() => loadVoucherData());
                     <div class="amount-value">৳ {{ fmt(voucher.amount) }}</div>
                 </div>
             </div>
+
+            <table v-if="hasSeveralItems" class="items-table">
+                <thead>
+                    <tr>
+                        <th class="item-no">#</th>
+                        <th>{{ $t('category') }}</th>
+                        <th class="item-amount">{{ $t('amount') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(item, index) in voucher.items" :key="index">
+                        <td class="item-no">{{ index + 1 }}</td>
+                        <td>{{ item.category || '-' }}</td>
+                        <td class="item-amount">৳ {{ fmt(item.amount) }}</td>
+                    </tr>
+                </tbody>
+            </table>
 
             <div class="footer-container clearfix">
                 <div class="footer-left">
@@ -318,6 +340,29 @@ onMounted(() => loadVoucherData());
     padding-top: 15px;
     font-size: 18px;
     font-weight: bold;
+}
+
+.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+
+    th,
+    td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #dee2e6;
+        font-size: 12px;
+        text-align: left;
+    }
+
+    .item-no {
+        width: 40px;
+    }
+
+    .item-amount {
+        width: 150px;
+        text-align: right;
+    }
 }
 
 .footer-container {

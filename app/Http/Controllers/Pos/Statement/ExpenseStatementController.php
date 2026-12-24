@@ -16,12 +16,14 @@ class ExpenseStatementController extends Controller
     public function index(Request $request)
     {
         $perPage = $request->input('per_page', 10);
+        $categoryIds = ExpenseFilter::categoryIds();
         $filter = new ExpenseFilter;
 
         $baseQuery = Expense::query()
             ->filters($filter)
             ->whereDate('expenses.date', Carbon::today())
-            ->with(['category:id,name', 'payments.paymentMethod', 'createdBy:id,name', 'tenant:id,name'])
+            ->withItems($categoryIds)
+            ->with(['payments.paymentMethod', 'createdBy:id,name', 'tenant:id,name'])
             ->withSum('payments', 'amount');
 
         $paginated = (clone $baseQuery)->paginate($perPage);
@@ -29,7 +31,7 @@ class ExpenseStatementController extends Controller
 
         $paginated = $paginated->through(function ($row, $index) use ($perPage, $currentPage) {
             $received = (float) ($row->payments_sum_amount ?? 0);
-            $due = max($row->amount - $received, 0);
+            $due = max($row->items_amount - $received, 0);
             $paymentMethod = $row->payments->first()?->paymentMethod;
 
             return [
@@ -38,19 +40,19 @@ class ExpenseStatementController extends Controller
                 'full_invoice_number' => 'EXP-'.$row->id,
                 'date' => $row->date,
                 'title' => $row->title,
-                'category' => $row->category,
+                'items' => $row->items,
                 'note' => $row->note,
                 'payment_method' => $paymentMethod ? ['name' => $paymentMethod->name, 'logo' => $paymentMethod->logo] : null,
                 'warehouse_name' => $row->tenant?->name ?? '-',
                 'created_by_name' => $row->createdBy?->name ?? '-',
-                'amount' => (float) $row->amount,
-                'grand_total' => (float) $row->amount,
+                'amount' => $row->items_amount,
+                'grand_total' => $row->items_amount,
                 'paid_amount' => $received,
                 'due_amount' => $due,
             ];
         });
 
-        $totalExpenses = (clone $baseQuery)->sum('amount');
+        $totalExpenses = Expense::totalOfItems($baseQuery, $categoryIds);
         $paidAmount = (clone $baseQuery)
             ->join('transactions', function ($join) {
                 $join->on('expenses.id', '=', 'transactions.model_id')
@@ -83,7 +85,8 @@ class ExpenseStatementController extends Controller
         $filter = new ExpenseFilter;
 
         $query = Expense::query()
-            ->with(['category', 'payments.paymentMethod'])
+            ->withItems(ExpenseFilter::categoryIds())
+            ->with('payments.paymentMethod')
             ->filters($filter);
 
         if (! $isAppAdmin && tenant()) {
@@ -97,9 +100,9 @@ class ExpenseStatementController extends Controller
                 'sl' => $index + 1,
                 'date' => Carbon::parse($expense->date)->format('d.m.y'),
                 'title' => $expense->title,
-                'category' => $expense->category->name ?? '-',
+                'category' => $expense->category_names ?: '-',
                 'payment_method' => $expense->payments->first()?->paymentMethod->name ?? '-',
-                'amount' => (float) $expense->amount,
+                'amount' => $expense->items_amount,
                 'paid_amount' => $received,
             ];
         });

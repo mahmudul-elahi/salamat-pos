@@ -13,6 +13,7 @@ import {
 import {formatDateToLocal, numberWithCurrencySymbol} from "@/utils/helper.js";
 import {useDeleteModal} from "@/composable/modal/useDeleteModal.js";
 import NoteColumn from "@/views/landlord/common/component/NoteColumn.vue";
+import ExpenseCategoriesColumn from "@/views/landlord/pos/expenses/ExpenseCategoriesColumn.vue";
 import {useToast} from "vue-toastification"; // or your toast library
 import Axios from "@/services/axios/index.js";
 
@@ -60,9 +61,9 @@ const options = ref({
         },
         {
             title: t('category'),
-            type: 'object',
-            key: 'category',
-            modifier: (category => category?.name)
+            type: 'component',
+            key: 'items',
+            componentName: h(ExpenseCategoriesColumn),
         },
         {
             title: t('note'),
