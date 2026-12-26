@@ -22,6 +22,7 @@ class Slider extends BaseModel
     #[\Override]
     protected $fillable = [
         'image',
+        'mobile_image',
         'heading',
         'button_type',
         'banner_feature',

@@ -8,7 +8,7 @@ import Axios from "@/services/axios/index.js";
 import {useI18n} from "vue-i18n";
 import {useToast} from "vue-toastification";
 import MediaModal from "@/views/landlord/pos/mediaModal/MediaModal.vue";
-import {onMounted, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 
 const props = defineProps({
     modalId: String,
@@ -83,6 +83,16 @@ const bannerFeatureOptions = [
     },
 ];
 
+// The shapes the website shows each picture in. A banner without its own size here
+// keeps the shape of its desktop picture on phones.
+const recommendedSizes = {
+    main_slider: {desktop: '1920 X 450 PX', mobile: '1080 X 720 PX'},
+    home_large_banner: {desktop: '1860 X 300 PX', mobile: '1080 X 540 PX'},
+};
+const recommendedSize = computed(() => {
+    return recommendedSizes[formData.value.status === 1 ? 'main_slider' : formData.value.banner_feature];
+});
+
 watch(
     () => formData.value.status,
     (newVal) => {
@@ -155,8 +165,30 @@ watch(
                             :error="$errors(errors, 'image')"
                             @click="mediaLibraryModal('image')"
                             :showInput="false"
-                            :recommended-size="$t('brand_image_recommended_size')"
+                            :recommended-size="recommendedSize ? $t('recommended_size_is', {size: recommendedSize.desktop}) : ''"
                             :recommended-file-size="$t('setting_file_size')"/>
+                    </div>
+                    <div class="col-md-12">
+                        <Attachment
+                            :label="`${$t('mobile_image')} (${$t('optional')})`"
+                            id="mobile_image"
+                            v-model="formData.mobile_image"
+                            :error="$errors(errors, 'mobile_image')"
+                            @click="mediaLibraryModal('mobile_image')"
+                            :showInput="false">
+                            <div class="mt-4 px-2">
+                                <p class="mb-0">
+                                    {{ recommendedSize ? $t('recommended_size_is', {size: recommendedSize.mobile}) : $t('mobile_image_same_shape') }}
+                                    <br/>
+                                    {{ $t('mobile_image_hint') }}
+                                </p>
+                                <button v-if="formData.mobile_image" type="button"
+                                        class="btn btn-link text-danger p-0 mt-1"
+                                        @click.stop="formData.mobile_image = null">
+                                    {{ $t('remove_mobile_image') }}
+                                </button>
+                            </div>
+                        </Attachment>
                     </div>
                     <div class="col-md-12">
                         <app-input type="text" id="heading"

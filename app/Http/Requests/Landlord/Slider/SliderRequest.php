@@ -26,6 +26,7 @@ class SliderRequest extends FormRequest
             'button_type' => ['nullable'],
             'banner_feature' => ['nullable'],
             'image' => ['required'],
+            'mobile_image' => ['nullable', 'string', 'max:255'],
         ];
     }
 

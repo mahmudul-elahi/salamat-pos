@@ -82,6 +82,7 @@ class SliderControllerTest extends TestCase
             $table->id();
             $table->foreignId('tenant_id')->nullable();
             $table->string('image')->nullable();
+            $table->string('mobile_image')->nullable();
             $table->string('heading')->nullable();
             $table->string('url')->nullable();
             $table->integer('status')->nullable();
@@ -210,6 +211,42 @@ class SliderControllerTest extends TestCase
 
         $this->patchJson(route('sliders.update', $slider), $this->sliderPayload(['heading' => 'New', 'numbering' => 1]))
             ->assertOk();
+    }
+
+    public function test_a_slider_can_get_its_own_picture_for_phones_and_lose_it_again(): void
+    {
+        $this->signInEmployeeWithPermission('update_sliders');
+        $slider = $this->createWebsiteSlider();
+
+        $this->patchJson(route('sliders.update', $slider), $this->sliderPayload(['mobile_image' => 'https://example.test/phone.jpg']))
+            ->assertOk();
+        $this->assertSame('https://example.test/phone.jpg', $slider->fresh()->mobile_image);
+
+        $this->patchJson(route('sliders.update', $slider), $this->sliderPayload(['mobile_image' => null]))
+            ->assertOk();
+        $this->assertNull($slider->fresh()->mobile_image);
+    }
+
+    public function test_a_new_slider_keeps_its_picture_for_phones(): void
+    {
+        $this->signInEmployeeWithPermission('create_sliders');
+
+        $this->postJson(route('sliders.store'), $this->sliderPayload(['mobile_image' => 'https://example.test/phone.jpg']))
+            ->assertOk();
+
+        $this->assertDatabaseHas('sliders', [
+            'image' => 'https://example.test/slider.jpg',
+            'mobile_image' => 'https://example.test/phone.jpg',
+        ]);
+    }
+
+    public function test_it_refuses_a_mobile_picture_address_that_does_not_fit_the_column(): void
+    {
+        $this->signInEmployeeWithPermission('create_sliders');
+
+        $this->postJson(route('sliders.store'), $this->sliderPayload(['mobile_image' => 'https://example.test/'.str_repeat('a', 255)]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('mobile_image');
     }
 
     private function signInEmployeeWithPermission(string $permissionName): void

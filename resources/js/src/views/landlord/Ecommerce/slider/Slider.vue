@@ -69,6 +69,14 @@ const options = ref({
             componentName: h(AttachmentsColumn)
         },
         {
+            title: t('mobile_image'),
+            type: 'custom-html',
+            key: 'mobile_image',
+            modifier: (value) => value
+                ? `<span class="badge-square-light bg-success">${t('added')}</span>`
+                : '-'
+        },
+        {
             title: t('status'),
             type: 'custom-html',
             key: 'is_active',
