@@ -343,10 +343,11 @@
                 <tr>
                     <th style="width: 30px;">#</th>
                     <th>Product</th>
-                    <th style="width: 70px; text-align: center;">Quantity</th>
-                    <th style="width: 90px;">MRP</th>
-                    <th style="width: 80px;">Discount</th>
-                    <th style="width: 90px;">Total</th>
+                    <th style="width: 50px; text-align: center;">Quantity</th>
+                    <th style="width: 62px;">MRP</th>
+                    <th style="width: 62px;">Discount</th>
+                    <th style="width: 62px;">Unit Price</th>
+                    <th style="width: 62px;">Total</th>
                 </tr>
             </thead>
             <tbody>
@@ -423,6 +424,7 @@
                     <td style="text-align: center;">{{ $item->quantity }}</td>
                     <td>{{ number_format($item->product_price, 2) }}</td>
                     <td>{{ number_format($item->discountValue(), 2) }}</td>
+                    <td>{{ number_format($item->product_price - $item->unitDiscount(), 2) }}</td>
                     <td style="font-weight: bold;">{{ number_format(($item->product_price * $item->quantity) - $item->discountValue(), 2) }}</td>
                 </tr>
                 @endforeach
@@ -478,6 +480,10 @@
                     <tr>
                         <td style="text-align: left; font-weight: 600;">Total Discount (-) :</td>
                         <td style="font-weight: 600;"><img src="{{ $taka }}" class="taka-icon"> {{ number_format($totalDiscount, 2) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left; font-weight: 600;">Total Sale Price (=) :</td>
+                        <td style="font-weight: 600;"><img src="{{ $taka }}" class="taka-icon"> {{ number_format($totalUnitPrice - $totalDiscount, 2) }}</td>
                     </tr>
                     <tr>
                         <td style="text-align: left; font-weight: 600;">Total Balance (=) :</td>

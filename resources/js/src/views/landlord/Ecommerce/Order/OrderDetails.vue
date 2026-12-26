@@ -72,8 +72,8 @@ const printInvoice = () => {
             background-color: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
             border-radius: 15px; padding: 20px; width: 100%;
         }
-        .summary-left { float: left; width: 65%; }
-        .summary-right { float: right; width: 30%; text-align: right; }
+        .summary-left { float: left; width: 58%; }
+        .summary-right { float: right; width: 38%; text-align: right; white-space: nowrap; }
         .summary-table { width: 100%; border-collapse: collapse; }
         .summary-table td { padding: 4px 0; font-size: 12px; }
         .s-label { width: 155px; font-weight: 600; vertical-align: top; }
@@ -185,9 +185,10 @@ onMounted(() => loadInvoiceData());
                         <th style="width: 30px;">#</th>
                         <th>{{ $t('product') }}</th>
                         <th style="width: 70px; text-align: center;">{{ $t('quantity') }}</th>
-                        <th style="width: 90px;">{{ $t('mrp') }}</th>
+                        <th style="width: 80px;">{{ $t('mrp') }}</th>
                         <th style="width: 80px;">{{ $t('discount') }}</th>
-                        <th style="width: 90px;">{{ $t('total') }}</th>
+                        <th style="width: 80px;">{{ $t('unit_price') }}</th>
+                        <th style="width: 80px;">{{ $t('total') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -195,7 +196,7 @@ onMounted(() => loadInvoiceData());
                         <td style="font-weight: bold;">{{ pad(idx + 1) }}</td>
                         <td class="clearfix">
                             <img v-if="item.product_image" :src="item.product_image" class="product-img-box">
-                            <div style="float: left; width: 80%;">
+                            <div style="float: left; width: calc(100% - 52px);">
                                 <div class="product-name">{{ item.product_name }}</div>
                                 <span v-for="attr in item.attributes" :key="attr" class="badge">{{ attr }}</span>
                                 <div v-if="item.warranty_day" class="warranty">Warranty Days: {{ item.warranty_day }}</div>
@@ -215,6 +216,7 @@ onMounted(() => loadInvoiceData());
                         <td style="text-align: center;">{{ item.quantity }}</td>
                         <td>{{ fmt(item.product_price) }}</td>
                         <td>{{ fmt(item.discount_amount) }}</td>
+                        <td>{{ fmt(item.unit_price) }}</td>
                         <td style="font-weight: bold;">{{ fmt(item.line_total) }}</td>
                     </tr>
                 </tbody>
@@ -267,6 +269,10 @@ onMounted(() => loadInvoiceData());
                         <tr>
                             <td style="text-align: left; font-weight: 600;">{{ $t('total_discount') }} (-) :</td>
                             <td style="font-weight: 600;">৳ {{ fmt(invoice.total_discount) }}</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left; font-weight: 600;">{{ $t('total_sale_price') }} (=) :</td>
+                            <td style="font-weight: 600;">৳ {{ fmt(invoice.total_unit_price - invoice.total_discount) }}</td>
                         </tr>
                         <tr>
                             <td style="text-align: left; font-weight: 600;">Total Balance (=) :</td>

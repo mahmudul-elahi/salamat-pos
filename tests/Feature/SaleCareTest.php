@@ -326,6 +326,30 @@ class SaleCareTest extends TestCase
         $this->assertEquals(168.00, round((float) $netOrderData['total_care_charge'], 2));
         $this->assertEquals(3088.00, round((float) $netOrderData['order']['grand_total'], 2));
 
+        // Two pieces: the unit price is for one piece, the discount and total are for the line
+        $twoPieceOrder = Order::query()->create([
+            'contact_id' => $contact->id,
+            'invoice_number' => 'ORD-20261226-002300',
+            'sub_total' => 5600.00,
+            'discount_total' => 0,
+            'shipping_charge' => 70.00,
+            'grand_total' => 5670.00,
+            'status' => 2,
+        ]);
+        OrderList::query()->create([
+            'order_id' => $twoPieceOrder->id,
+            'product_id' => $product->id,
+            'product_variant_id' => $variant->id,
+            'product_price' => 4000.00,
+            'discount_amount' => 1200.00,
+            'quantity' => 2,
+        ]);
+
+        $twoPieceItem = app(OrderController::class)->orderInvoiceData($twoPieceOrder)['items'][0];
+        $this->assertEquals(2400.00, $twoPieceItem['discount_amount']);
+        $this->assertEquals(2800.00, $twoPieceItem['unit_price']);
+        $this->assertEquals(5600.00, $twoPieceItem['line_total']);
+
         // Legacy MRP-priced order: MRP 4000 - Discount 1200 = 2800; 6% of 4000 = 240; +120 shipping = 3160
         $mrpOrder = Order::query()->create([
             'contact_id' => $contact->id,

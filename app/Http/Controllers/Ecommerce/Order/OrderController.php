@@ -159,6 +159,7 @@ class OrderController extends Controller
                 'quantity' => $item->quantity,
                 'product_price' => $item->product_price,
                 'discount_amount' => $item->discountValue(),
+                'unit_price' => $item->product_price - $item->unitDiscount(),
                 'line_total' => ($item->product_price * $item->quantity) - $item->discountValue(),
                 'product_care' => $item->productCare ? $item->productCare->care?->name : null,
                 'pre_owned_care' => $item->preOwnedCare ? $item->preOwnedCare->care?->name : null,
