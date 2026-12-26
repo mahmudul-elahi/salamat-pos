@@ -18,6 +18,7 @@ class Offer extends Model
         'slug',
         'description',
         'banner',
+        'mobile_banner',
         'type',
         'start_at',
         'end_at',

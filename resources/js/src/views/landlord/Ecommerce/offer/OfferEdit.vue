@@ -10,6 +10,7 @@ import { numberWithCurrencySymbol } from "@/utils/helper.js";
 
 import { format } from "date-fns";
 import Attachment from "@/views/global/input/uploader/Attachment.vue";
+import MobileImageInput from "@/views/landlord/common/component/MobileImageInput.vue";
 import MediaModal from "@/views/landlord/pos/mediaModal/MediaModal.vue";
 import Axios from "@/services/axios/index.js";
 
@@ -35,6 +36,7 @@ const formData = ref({
     start_at: null,
     end_at: null,
     banner: null,
+    mobile_banner: null,
     is_active: 1,
     priority: 0,
 });
@@ -54,8 +56,8 @@ const mediaLibraryModal = (field, index = null) => {
 };
 
 const handleMediaSelected = (url) => {
-    if (currentImageTarget.value.field === 'banner') {
-        formData.value.banner = url;
+    if (currentImageTarget.value.field) {
+        formData.value[currentImageTarget.value.field] = url;
     }
     closeMediaModalActive();
 };
@@ -204,13 +206,20 @@ const submit = async () => {
         <app-loader v-if="pageLoader" />
         <form v-else>
             <div class="row g-4">
-                <div class="col-md-8">
+                <div class="col-md-12">
                     <app-input id="title" :label="$t('title')" label-required v-model="formData.title"
                         :placeholder="$t('enter_offer_title')" :errors="$errors(errors, 'title')" />
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <Attachment :label="$t('banner')" id="banner" v-model="formData.banner"
-                        :error="$errors(errors, 'banner')" @click="mediaLibraryModal('banner')" :showInput="false" />
+                        :error="$errors(errors, 'banner')" @click="mediaLibraryModal('banner')" :showInput="false"
+                        :recommended-size="$t('recommended_size_is', { size: '1920 X 510 PX' })"
+                        :recommended-file-size="$t('setting_file_size')" />
+                </div>
+                <div class="col-md-6">
+                    <MobileImageInput id="mobile_banner" :label="$t('mobile_banner')" v-model="formData.mobile_banner"
+                        recommended-size="1080 X 540 PX" :error="$errors(errors, 'mobile_banner')"
+                        @pick="mediaLibraryModal('mobile_banner')" />
                 </div>
                 <div class="col-md-12">
                     <app-input type="editor" id="description" :label="$t('description')" v-model="formData.description"

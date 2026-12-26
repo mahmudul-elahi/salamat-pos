@@ -4,6 +4,7 @@ import {useSubmitForm} from "@/composable/submit/useSubmitForm.js";
 import {SELECTED_ECOMMERCES} from "@/services/endpoints/landlord.js";
 import {SLIDERS} from "@/services/endpoints/Ecommerce.js";
 import Attachment from "@/views/global/input/uploader/Attachment.vue";
+import MobileImageInput from "@/views/landlord/common/component/MobileImageInput.vue";
 import Axios from "@/services/axios/index.js";
 import {useI18n} from "vue-i18n";
 import {useToast} from "vue-toastification";
@@ -169,26 +170,13 @@ watch(
                             :recommended-file-size="$t('setting_file_size')"/>
                     </div>
                     <div class="col-md-12">
-                        <Attachment
-                            :label="`${$t('mobile_image')} (${$t('optional')})`"
+                        <MobileImageInput
                             id="mobile_image"
+                            :label="$t('mobile_image')"
                             v-model="formData.mobile_image"
+                            :recommended-size="recommendedSize?.mobile"
                             :error="$errors(errors, 'mobile_image')"
-                            @click="mediaLibraryModal('mobile_image')"
-                            :showInput="false">
-                            <div class="mt-4 px-2">
-                                <p class="mb-0">
-                                    {{ recommendedSize ? $t('recommended_size_is', {size: recommendedSize.mobile}) : $t('mobile_image_same_shape') }}
-                                    <br/>
-                                    {{ $t('mobile_image_hint') }}
-                                </p>
-                                <button v-if="formData.mobile_image" type="button"
-                                        class="btn btn-link text-danger p-0 mt-1"
-                                        @click.stop="formData.mobile_image = null">
-                                    {{ $t('remove_mobile_image') }}
-                                </button>
-                            </div>
-                        </Attachment>
+                            @pick="mediaLibraryModal('mobile_image')"/>
                     </div>
                     <div class="col-md-12">
                         <app-input type="text" id="heading"

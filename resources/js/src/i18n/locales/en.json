@@ -2806,5 +2806,6 @@
     "mobile_image_same_shape": "Use the same shape as the desktop image.",
     "mobile_image_hint": "Shown on phones. Without it, phones show the desktop image.",
     "remove_mobile_image": "Remove mobile image",
-    "added": "Added"
+    "added": "Added",
+    "mobile_banner": "Mobile Banner"
 }

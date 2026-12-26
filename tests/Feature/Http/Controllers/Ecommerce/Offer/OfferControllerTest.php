@@ -91,6 +91,59 @@ class OfferControllerTest extends TestCase
             ->assertJsonPath('data.*.show_on_slider', [false, true]);
     }
 
+    public function test_an_offer_can_get_its_own_banner_for_phones_and_lose_it_again(): void
+    {
+        $this->signInEmployeeWithPermission('update_offers');
+        $offer = $this->createOffer(['banner' => 'https://example.test/desktop.webp']);
+
+        $this->patchJson(route('offers.update', $offer), ['mobile_banner' => 'https://example.test/phone.webp'])->assertOk();
+        $this->assertDatabaseHas('offers', [
+            'id' => $offer->id,
+            'banner' => 'https://example.test/desktop.webp',
+            'mobile_banner' => 'https://example.test/phone.webp',
+        ]);
+
+        $this->patchJson(route('offers.update', $offer), ['mobile_banner' => null])->assertOk();
+        $this->assertNull($offer->fresh()->mobile_banner);
+    }
+
+    public function test_the_edit_form_gets_the_banner_for_phones(): void
+    {
+        $this->signInEmployeeWithPermission('view_offers');
+        $offer = $this->createOffer(['mobile_banner' => 'https://example.test/phone.webp']);
+
+        $this->getJson(route('offers.show', $offer))
+            ->assertOk()
+            ->assertJsonPath('mobile_banner', 'https://example.test/phone.webp');
+    }
+
+    public function test_a_new_offer_keeps_its_banner_for_phones(): void
+    {
+        Schema::create('products', fn (Blueprint $table) => $table->id());
+        Schema::create('product_variants', fn (Blueprint $table) => $table->id());
+        Schema::table('offer_products', function (Blueprint $table) {
+            $table->unsignedBigInteger('product_variant_id')->nullable();
+            $table->string('discount_type')->nullable();
+            $table->decimal('discount_amount', 12)->nullable();
+            $table->decimal('special_price', 12)->nullable();
+        });
+        DB::table('products')->insert(['id' => 5]);
+        DB::table('product_variants')->insert(['id' => 9]);
+        $this->signInEmployeeWithPermission('create_offers');
+
+        $this->postJson(route('offers.store'), [
+            'title' => 'Eid Deals',
+            'type' => 'flash_sale',
+            'start_at' => '2026-12-26 10:00',
+            'end_at' => '2026-12-30 10:00',
+            'is_active' => 1,
+            'mobile_banner' => 'https://example.test/phone.webp',
+            'products' => [['product_id' => 5, 'product_variant_id' => 9, 'discount_type' => 'fixed', 'discount_amount' => 100]],
+        ])->assertOk();
+
+        $this->assertDatabaseHas('offers', ['title' => 'Eid Deals', 'mobile_banner' => 'https://example.test/phone.webp']);
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      */
@@ -180,6 +233,7 @@ class OfferControllerTest extends TestCase
             $table->string('slug')->unique();
             $table->text('description')->nullable();
             $table->string('banner')->nullable();
+            $table->string('mobile_banner')->nullable();
             $table->string('type');
             $table->timestamp('start_at')->nullable();
             $table->timestamp('end_at')->nullable();
