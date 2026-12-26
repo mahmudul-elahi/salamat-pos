@@ -8,6 +8,7 @@ defineProps({
     label: { type: String, required: true },
     // Without a size the picture keeps the shape of the desktop one.
     recommendedSize: { type: String, default: "" },
+    recommendedRatio: { type: String, default: "" },
     error: { type: String, default: "" },
 });
 const image = defineModel({ type: String, default: null });
@@ -19,7 +20,7 @@ const emit = defineEmits(["pick"]);
         @click="emit('pick')">
         <div class="mobile-image-hint px-2">
             <p class="mb-0">
-                {{ recommendedSize ? $t('recommended_size_is', { size: recommendedSize }) : $t('mobile_image_same_shape') }}
+                {{ recommendedSize ? $t('recommended_size_is', { size: recommendedSize, ratio: recommendedRatio }) : $t('mobile_image_same_shape') }}
                 <br />
                 {{ $t('mobile_image_hint') }}
             </p>

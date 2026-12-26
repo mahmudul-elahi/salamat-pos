@@ -162,12 +162,12 @@ const submit = () => {
                 <div class="col-md-6">
                     <Attachment :label="$t('banner')" id="banner" v-model="formData.banner"
                         :error="$errors(errors, 'banner')" @click="mediaLibraryModal('banner')" :showInput="false"
-                        :recommended-size="$t('recommended_size_is', { size: '1920 X 510 PX' })"
+                        :recommended-size="$t('recommended_size_is', { size: '1920 X 510 PX', ratio: '3.76:1' })"
                         :recommended-file-size="$t('setting_file_size')" />
                 </div>
                 <div class="col-md-6">
                     <MobileImageInput id="mobile_banner" :label="$t('mobile_banner')" v-model="formData.mobile_banner"
-                        recommended-size="1080 X 540 PX" :error="$errors(errors, 'mobile_banner')"
+                        recommended-size="1080 X 540 PX" recommended-ratio="2:1" :error="$errors(errors, 'mobile_banner')"
                         @pick="mediaLibraryModal('mobile_banner')" />
                 </div>
                 <div class="col-md-12">

@@ -87,8 +87,14 @@ const bannerFeatureOptions = [
 // The shapes the website shows each picture in. A banner without its own size here
 // keeps the shape of its desktop picture on phones.
 const recommendedSizes = {
-    main_slider: {desktop: '1920 X 450 PX', mobile: '1080 X 720 PX'},
-    home_large_banner: {desktop: '1860 X 300 PX', mobile: '1080 X 540 PX'},
+    main_slider: {
+        desktop: {size: '1920 X 450 PX', ratio: '4.27:1'},
+        mobile: {size: '1080 X 720 PX', ratio: '3:2'},
+    },
+    home_large_banner: {
+        desktop: {size: '1860 X 300 PX', ratio: '6.2:1'},
+        mobile: {size: '1080 X 540 PX', ratio: '2:1'},
+    },
 };
 const recommendedSize = computed(() => {
     return recommendedSizes[formData.value.status === 1 ? 'main_slider' : formData.value.banner_feature];
@@ -166,7 +172,7 @@ watch(
                             :error="$errors(errors, 'image')"
                             @click="mediaLibraryModal('image')"
                             :showInput="false"
-                            :recommended-size="recommendedSize ? $t('recommended_size_is', {size: recommendedSize.desktop}) : ''"
+                            :recommended-size="recommendedSize ? $t('recommended_size_is', recommendedSize.desktop) : ''"
                             :recommended-file-size="$t('setting_file_size')"/>
                     </div>
                     <div class="col-md-12">
@@ -174,7 +180,8 @@ watch(
                             id="mobile_image"
                             :label="$t('mobile_image')"
                             v-model="formData.mobile_image"
-                            :recommended-size="recommendedSize?.mobile"
+                            :recommended-size="recommendedSize?.mobile.size"
+                            :recommended-ratio="recommendedSize?.mobile.ratio"
                             :error="$errors(errors, 'mobile_image')"
                             @pick="mediaLibraryModal('mobile_image')"/>
                     </div>

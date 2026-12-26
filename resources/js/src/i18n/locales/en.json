@@ -2802,7 +2802,7 @@
     "save_order": "Save Order",
     "no_main_sliders": "There are no main sliders yet.",
     "hidden_on_website": "Hidden on website",
-    "recommended_size_is": "Recommended size: {size}",
+    "recommended_size_is": "Recommended size: {size} (aspect ratio {ratio})",
     "mobile_image_same_shape": "Use the same shape as the desktop image.",
     "mobile_image_hint": "Shown on phones.",
     "remove_mobile_image": "Remove mobile image",

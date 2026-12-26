@@ -2787,7 +2787,7 @@
     "save_order": "ক্রম সংরক্ষণ করুন",
     "no_main_sliders": "এখনো কোনো মেইন স্লাইডার নেই।",
     "hidden_on_website": "ওয়েবসাইটে লুকানো",
-    "recommended_size_is": "প্রস্তাবিত সাইজ: {size}",
+    "recommended_size_is": "প্রস্তাবিত সাইজ: {size} (অনুপাত {ratio})",
     "mobile_image_same_shape": "ডেস্কটপ ছবির মতো একই আকৃতি ব্যবহার করুন।",
     "mobile_image_hint": "ফোনে দেখাবে।",
     "remove_mobile_image": "মোবাইলের ছবি সরান",
