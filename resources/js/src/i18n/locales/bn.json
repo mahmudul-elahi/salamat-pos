@@ -2789,7 +2789,7 @@
     "hidden_on_website": "ওয়েবসাইটে লুকানো",
     "recommended_size_is": "প্রস্তাবিত সাইজ: {size}",
     "mobile_image_same_shape": "ডেস্কটপ ছবির মতো একই আকৃতি ব্যবহার করুন।",
-    "mobile_image_hint": "ফোনে দেখাবে। না দিলে ফোনে ডেস্কটপের ছবি দেখাবে।",
+    "mobile_image_hint": "ফোনে দেখাবে।",
     "remove_mobile_image": "মোবাইলের ছবি সরান",
     "added": "যোগ করা হয়েছে",
     "mobile_banner": "মোবাইলের ব্যানার"

@@ -2804,7 +2804,7 @@
     "hidden_on_website": "Hidden on website",
     "recommended_size_is": "Recommended size: {size}",
     "mobile_image_same_shape": "Use the same shape as the desktop image.",
-    "mobile_image_hint": "Shown on phones. Without it, phones show the desktop image.",
+    "mobile_image_hint": "Shown on phones.",
     "remove_mobile_image": "Remove mobile image",
     "added": "Added",
     "mobile_banner": "Mobile Banner"

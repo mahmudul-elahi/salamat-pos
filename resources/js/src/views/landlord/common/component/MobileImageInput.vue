@@ -1,7 +1,8 @@
 <script setup>
 import Attachment from "@/views/global/input/uploader/Attachment.vue";
 
-// The optional second picture of a banner, for phones. Opens the media library on click.
+// The second picture of a banner, for phones. Opens the media library on click. It can be left
+// empty, but the form does not say so on purpose: designers would skip it.
 defineProps({
     id: { type: String, required: true },
     label: { type: String, required: true },
@@ -14,7 +15,7 @@ const emit = defineEmits(["pick"]);
 </script>
 
 <template>
-    <Attachment :id="id" :label="`${label} (${$t('optional')})`" v-model="image" :error="error" :showInput="false"
+    <Attachment :id="id" :label="label" v-model="image" :error="error" :showInput="false"
         @click="emit('pick')">
         <div class="mobile-image-hint px-2">
             <p class="mb-0">
