@@ -14,8 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Who may see what in the notification app: people see their own shops and only
- * the kinds of record their POS role already lets them view. The history group
- * is for administrators.
+ * the kinds of record their POS role already lets them view. In the history group
+ * an administrator sees every employee, and everyone else only themselves.
  */
 class FeedAccess
 {
@@ -55,14 +55,10 @@ class FeedAccess
         return $this->types[$user->id] ??= $this->resolveTypes($user);
     }
 
-    public function canSeeGroup(User $user, FeedGroupEnum $group, ?int $tenantId = null): bool
+    public function canSeeGroup(User $user, FeedGroupEnum $group): bool
     {
         if ($group === FeedGroupEnum::History) {
-            return $this->isAdmin($user);
-        }
-
-        if ($group === FeedGroupEnum::Shop && ! $this->shops($user)->contains('id', $tenantId)) {
-            return false;
+            return true;
         }
 
         return $this->shops($user)->isNotEmpty() && $this->typesIn($user, $group) !== [];
@@ -82,14 +78,18 @@ class FeedAccess
      *
      * @return Builder<FeedMessage>
      */
-    public function messages(User $user, FeedGroupEnum $group, ?int $tenantId = null): Builder
+    public function messages(User $user, FeedGroupEnum $group): Builder
     {
-        return FeedMessage::query()
-            ->where('group', $group)
+        $messages = FeedMessage::query()->where('group', $group);
+
+        if ($group === FeedGroupEnum::History) {
+            return $messages->when(! $this->isAdmin($user), fn ($query) => $query->where('actor_id', $user->id));
+        }
+
+        return $messages
             ->whereIn('type', $this->typesIn($user, $group))
-            ->when($group === FeedGroupEnum::Shop, fn ($query) => $query->where('tenant_id', $tenantId))
             ->when(
-                $group === FeedGroupEnum::Notification && ! $this->isAdmin($user),
+                $group === FeedGroupEnum::Shop || ! $this->isAdmin($user),
                 fn ($query) => $query->whereIn('tenant_id', $this->shops($user)->pluck('id'))
             );
     }

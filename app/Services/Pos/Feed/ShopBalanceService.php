@@ -6,6 +6,7 @@ namespace App\Services\Pos\Feed;
 
 use App\Models\Tenant\Tenant;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,6 +42,37 @@ class ShopBalanceService
             'withdrawals' => $this->countAndTotal('incomes', 'amount', $date, $shop->id),
             'sales' => $this->countAndTotal('sales', 'grand_total', $date, $shop->id, softDeletes: true),
             'purchases' => $this->countAndTotal('purchases', 'grand_total', $date, $shop->id, softDeletes: true),
+        ];
+    }
+
+    /**
+     * The day of several shops added up, with the balance of each.
+     *
+     * @param  Collection<int, Tenant>  $shops
+     * @return array{date: string, opening: float, in: float, out: float, balance: float, deposits: array{count: int, total: float}, shops: array<int, array{id: int, name: string, balance: float}>}
+     */
+    public function combinedSummary(Collection $shops, CarbonInterface $day): array
+    {
+        $days = $shops->values()->map(fn (Tenant $shop) => [
+            'shop' => $shop,
+            ...$this->daySummary($shop, $day),
+        ]);
+
+        return [
+            'date' => $day->toDateString(),
+            'opening' => round((float) $days->sum('opening'), 2),
+            'in' => round((float) $days->sum('in'), 2),
+            'out' => round((float) $days->sum('out'), 2),
+            'balance' => round((float) $days->sum('balance'), 2),
+            'deposits' => [
+                'count' => (int) $days->sum('deposits.count'),
+                'total' => round((float) $days->sum('deposits.total'), 2),
+            ],
+            'shops' => $days->map(fn (array $day) => [
+                'id' => $day['shop']->id,
+                'name' => $day['shop']->name,
+                'balance' => $day['balance'],
+            ])->all(),
         ];
     }
 

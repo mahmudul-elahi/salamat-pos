@@ -27,7 +27,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Mockery\MockInterface;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class FeedTest extends TestCase
@@ -48,47 +47,76 @@ class FeedTest extends TestCase
         $this->createShop('Website', isEcommerce: true);
     }
 
-    public function test_an_employee_only_sees_the_groups_of_their_own_shops(): void
+    public function test_there_is_one_shop_group_one_notification_group_and_one_history_group(): void
     {
         Sanctum::actingAs($this->createEmployee([$this->shop], 'view_daily_closings', 'view_sales'));
 
         $this->getJson(route('feed_groups.index'))
             ->assertOk()
-            ->assertJsonPath('result.*.key', ["shop-{$this->shop->id}", 'notification']);
+            ->assertJsonPath('result.*.key', ['shop', 'notification', 'history'])
+            ->assertJsonPath('result.*.title', ['Shop Group', 'Notifications Group', 'History Group']);
     }
 
-    public function test_an_administrator_sees_every_shop_and_the_history(): void
+    public function test_the_shop_group_only_holds_the_shops_a_person_works_in(): void
     {
-        Sanctum::actingAs($this->createAdmin());
+        $own = $this->postMessage(FeedTypeEnum::ClosingBalance, $this->shop);
+        $other = $this->postMessage(FeedTypeEnum::ClosingBalance, $this->otherShop);
 
-        $this->getJson(route('feed_groups.index'))
-            ->assertJsonPath('result.*.key', ["shop-{$this->shop->id}", "shop-{$this->otherShop->id}", 'notification', 'history']);
+        Sanctum::actingAs($this->createAdmin());
+        $this->getJson(route('feed_groups.messages', 'shop'))->assertJsonPath('result.messages.*.id', [$other->id, $own->id]);
+        $this->getJson(route('feed_groups.messages', ['shop', 'shop_id' => $this->shop->id]))
+            ->assertJsonPath('result.messages.*.id', [$own->id]);
+
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_daily_closings'));
+        $this->getJson(route('feed_groups.messages', 'shop'))->assertJsonPath('result.messages.*.id', [$own->id]);
+        $this->getJson(route('feed_groups.messages', ['shop', 'shop_id' => $this->otherShop->id]))
+            ->assertJsonPath('result.messages', []);
     }
 
-    public function test_an_employee_without_any_viewing_permission_sees_no_groups(): void
+    public function test_the_balance_covers_all_your_shops_or_the_one_you_pick(): void
+    {
+        $this->moneyOn(now('Asia/Dhaka')->toDateString(), 500);
+        DB::table('ledgers')->insert(['tenant_id' => $this->otherShop->id, 'date' => now('Asia/Dhaka')->toDateString(), 'credit' => 70]);
+
+        Sanctum::actingAs($this->createAdmin());
+        $this->getJson(route('feed_groups.summary', 'shop'))
+            ->assertJsonPath('result.balance', 570)
+            ->assertJsonPath('result.shops.*.balance', [500, 70]);
+        $this->getJson(route('feed_groups.summary', ['shop', 'shop_id' => $this->otherShop->id]))
+            ->assertJsonPath('result.balance', 70);
+
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_daily_closings'));
+        $this->getJson(route('feed_groups.summary', 'shop'))->assertJsonPath('result.balance', 500);
+        $this->getJson(route('feed_groups.summary', ['shop', 'shop_id' => $this->otherShop->id]))->assertForbidden();
+    }
+
+    public function test_the_history_shows_everyone_to_an_administrator_and_only_yourself_to_others(): void
+    {
+        $employee = $this->createEmployee([$this->shop], 'view_sales');
+        $colleague = $this->createEmployee([$this->shop], 'view_sales');
+        $admin = $this->createAdmin();
+        $own = $this->postMessage(FeedTypeEnum::Activity, $this->shop, ['actor_id' => $employee->id]);
+        $theirs = $this->postMessage(FeedTypeEnum::Activity, $this->shop, ['actor_id' => $colleague->id]);
+
+        Sanctum::actingAs($employee);
+        $this->getJson(route('feed_groups.messages', 'history'))->assertJsonPath('result.messages.*.id', [$own->id]);
+        $this->getJson(route('feed_groups.messages', ['history', 'actor_id' => $colleague->id]))->assertJsonPath('result.messages', []);
+        $this->getJson(route('feed_employees.index'))->assertJsonPath('result.*.id', [$employee->id]);
+        $this->assertFalse(resolve(FeedAccess::class)->canSeeMessage($employee, $theirs));
+
+        Sanctum::actingAs($admin);
+        $this->getJson(route('feed_groups.messages', 'history'))->assertJsonPath('result.messages.*.id', [$theirs->id, $own->id]);
+        $this->getJson(route('feed_employees.index'))->assertJsonPath('result.*.id', [$colleague->id, $employee->id]);
+    }
+
+    public function test_an_employee_without_any_viewing_permission_only_has_their_own_history(): void
     {
         Sanctum::actingAs($this->createEmployee([$this->shop]));
 
-        $this->getJson(route('feed_groups.index'))->assertJsonPath('result', []);
+        $this->getJson(route('feed_groups.index'))->assertJsonPath('result.*.key', ['history']);
         $this->getJson(route('feed_groups.messages', 'notification'))->assertForbidden();
-    }
-
-    #[DataProvider('closedGroups')]
-    public function test_an_employee_cannot_open_a_group_that_is_not_theirs(string $group): void
-    {
-        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_daily_closings', 'view_sales'));
-
-        $this->getJson(route('feed_groups.messages', $group))->assertForbidden();
-        $this->postJson(route('feed_groups.read', $group), ['last_read_id' => 1])->assertForbidden();
-        $this->getJson(route('feed_groups.summary', $group))->assertForbidden();
-    }
-
-    /**
-     * @return array<string, array{string}>
-     */
-    public static function closedGroups(): array
-    {
-        return ['another shop' => ['shop-2'], 'the website' => ['shop-3'], 'the history' => ['history']];
+        $this->postJson(route('feed_groups.read', 'shop'), ['last_read_id' => 1])->assertForbidden();
+        $this->getJson(route('feed_groups.summary', 'shop'))->assertForbidden();
     }
 
     public function test_it_requires_a_login_and_an_existing_group(): void
@@ -97,7 +125,7 @@ class FeedTest extends TestCase
 
         Sanctum::actingAs($this->createAdmin());
         $this->getJson(route('feed_groups.messages', 'nonsense'))->assertNotFound();
-        $this->getJson(route('feed_groups.messages', 'shop'))->assertNotFound();
+        $this->getJson(route('feed_groups.summary', 'history'))->assertNotFound();
     }
 
     public function test_notifications_leave_out_other_shops_and_what_the_role_may_not_view(): void
@@ -120,10 +148,9 @@ class FeedTest extends TestCase
         $this->postMessage(FeedTypeEnum::ClosingBalance, $this->shop);
         $deposit = $this->postMessage(FeedTypeEnum::DepositStatus, $this->shop);
         Sanctum::actingAs($this->createEmployee([$this->shop], 'view_investments'));
-        $group = "shop-{$this->shop->id}";
 
-        $this->getJson(route('feed_groups.messages', $group))->assertJsonPath('result.messages.*.id', [$deposit->id]);
-        $this->getJson(route('feed_groups.summary', $group))->assertForbidden();
+        $this->getJson(route('feed_groups.messages', 'shop'))->assertJsonPath('result.messages.*.id', [$deposit->id]);
+        $this->getJson(route('feed_groups.summary', 'shop'))->assertForbidden();
     }
 
     public function test_messages_come_in_pages_newest_first(): void
@@ -227,7 +254,7 @@ class FeedTest extends TestCase
         }
 
         $status = FeedMessage::query()->where('type', FeedTypeEnum::DepositStatus)->latest('id')->first();
-        $this->assertSame("shop-{$this->shop->id}", $status->groupKey());
+        $this->assertSame('shop', $status->groupKey());
         $this->assertEquals(['count' => 2, 'total' => 1500], $status->data['deposits']);
         $this->assertSame(2, FeedMessage::query()->where('type', FeedTypeEnum::Deposit)->count());
     }

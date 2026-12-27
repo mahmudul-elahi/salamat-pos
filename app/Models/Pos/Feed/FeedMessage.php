@@ -60,9 +60,9 @@ class FeedMessage extends BaseModel
         return $this->belongsTo(Tenant::class);
     }
 
-    /** The group as the app addresses it, e.g. "shop-5" or "history" */
+    /** The group as the app addresses it, e.g. "shop" or "history" */
     public function groupKey(): string
     {
-        return $this->group === FeedGroupEnum::Shop ? 'shop-'.$this->tenant_id : $this->group->value;
+        return $this->group->value;
     }
 }
