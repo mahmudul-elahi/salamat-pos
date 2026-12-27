@@ -8,6 +8,7 @@ use App\Enums\FeedTypeEnum;
 use App\Events\Feed\FeedMessagePosted;
 use App\Jobs\Feed\SendFeedPushJob;
 use App\Models\Ecommerce\Slider\Slider;
+use App\Models\Permission\Permission;
 use App\Models\Pos\Contact\Contact;
 use App\Models\Pos\Feed\FeedDevice;
 use App\Models\Pos\Feed\FeedMessage;
@@ -116,6 +117,39 @@ class FeedTest extends TestCase
         Sanctum::actingAs($admin);
         $this->getJson(route('feed_groups.messages', 'history'))->assertJsonPath('result.messages.*.id', [$theirs->id, $own->id]);
         $this->getJson(route('feed_employees.index'))->assertJsonPath('result.*.id', [$colleague->id, $employee->id]);
+    }
+
+    public function test_only_roles_with_the_permission_can_use_the_app(): void
+    {
+        $employee = $this->createEmployee([$this->shop], 'view_sales', 'view_employee_activity');
+        Sanctum::actingAs($employee);
+        $this->getJson(route('feed_settings.index'))->assertOk();
+
+        $employee->roles()->first()->permissions()->detach(Permission::query()->firstWhere('name', FeedAccess::APP_PERMISSION));
+
+        foreach (['feed_settings.index', 'feed_groups.index', 'feed_employees.index'] as $route) {
+            $this->getJson(route($route))->assertForbidden()->assertJsonPath('result.reason', 'app_access');
+        }
+        $this->postJson(route('feed_devices.store'), ['token' => 'phone', 'platform' => 'android'])->assertForbidden();
+        $this->assertDatabaseCount('feed_devices', 0);
+    }
+
+    public function test_an_administrator_always_can_and_someone_inactive_never_can(): void
+    {
+        $access = resolve(FeedAccess::class);
+        $admin = $this->createAdmin();
+        $formerEmployee = $this->createEmployee([$this->shop], 'view_sales');
+        $formerEmployee->forceFill(['status' => 'inactive'])->saveQuietly();
+
+        $this->assertTrue($access->canUseApp($admin));
+        $this->assertFalse($access->canUseApp($formerEmployee));
+    }
+
+    public function test_a_group_that_is_not_yours_does_not_end_the_login(): void
+    {
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+
+        $this->getJson(route('feed_groups.messages', 'shop'))->assertForbidden()->assertJsonMissingPath('result.reason');
     }
 
     public function test_a_role_can_be_allowed_to_see_the_activity_of_every_employee(): void
@@ -413,6 +447,9 @@ class FeedTest extends TestCase
         $this->subscribe("private-feed.shop.{$this->shop->id}")->assertOk();
         $this->subscribe("private-feed.shop.{$this->otherShop->id}")->assertForbidden();
         $this->subscribe('private-feed.history')->assertForbidden();
+
+        $employee->roles()->first()->permissions()->detach(Permission::query()->firstWhere('name', FeedAccess::APP_PERMISSION));
+        $this->subscribe("private-feed.shop.{$this->shop->id}")->assertForbidden();
     }
 
     public function test_push_goes_only_to_people_who_may_see_the_message_and_want_it(): void

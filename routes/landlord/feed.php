@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Pos\Feed\FeedGroupController;
 use App\Http\Controllers\Pos\Feed\FeedSettingController;
+use App\Http\Middleware\EnsureCanUseNotificationApp;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 
-// The notification app. What each person may see is decided by FeedAccess, from
+// The notification app. Who may use it at all is a permission of the role. What each person may see is decided by FeedAccess, from
 // the shops they work in and the permissions of their role.
-Route::group(['prefix' => 'feed'], function (Router $router) {
+Route::group(['prefix' => 'feed', 'middleware' => EnsureCanUseNotificationApp::class], function (Router $router) {
 
     $router->get('groups', [FeedGroupController::class, 'index'])->name('feed_groups.index');
     $router->get('groups/{group}/messages', [FeedGroupController::class, 'messages'])->name('feed_groups.messages');

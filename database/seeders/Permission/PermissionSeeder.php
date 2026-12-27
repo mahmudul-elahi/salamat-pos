@@ -3021,6 +3021,11 @@ class PermissionSeeder extends Seeder
 
             // ===== Notification app =====
             [
+                'name' => 'use_notification_app',
+                'label' => 'Can log in to the Salamat app',
+                'group_name' => 'users',
+            ],
+            [
                 'name' => 'view_employee_activity',
                 'label' => 'Can view the activity of every employee',
                 'group_name' => 'users',

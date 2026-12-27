@@ -19,8 +19,13 @@ use Illuminate\Support\Collection;
  */
 class FeedAccess
 {
+    public const string APP_PERMISSION = 'use_notification_app';
+
     /** @var array<int, bool> */
     private array $admins = [];
+
+    /** @var array<int, Collection<int, string>> */
+    private array $permissions = [];
 
     /** @var array<int, Collection<int, Tenant>> */
     private array $shops = [];
@@ -31,6 +36,13 @@ class FeedAccess
     public function isAdmin(User $user): bool
     {
         return $this->admins[$user->id] ??= $user->isAppAdmin();
+    }
+
+    /** Administrators always may, others need the permission in their role */
+    public function canUseApp(User $user): bool
+    {
+        return $user->getAttribute('status') === 'active'
+            && ($this->isAdmin($user) || $this->permissions($user)->contains(self::APP_PERMISSION));
     }
 
     /**
@@ -118,14 +130,20 @@ class FeedAccess
         $types = collect(FeedTypeEnum::cases());
 
         if (! $this->isAdmin($user)) {
-            $permissions = $user->roles()->with('permissions:id,name')->get()
-                ->pluck('permissions')->flatten()->pluck('name');
-
             $types = $types->filter(
-                fn (FeedTypeEnum $type) => $permissions->contains($type->permission())
+                fn (FeedTypeEnum $type) => $this->permissions($user)->contains($type->permission())
             );
         }
 
         return $types->map(fn (FeedTypeEnum $type) => $type->value)->values()->all();
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private function permissions(User $user): Collection
+    {
+        return $this->permissions[$user->id] ??= $user->roles()->with('permissions:id,name')->get()
+            ->pluck('permissions')->flatten()->pluck('name');
     }
 }

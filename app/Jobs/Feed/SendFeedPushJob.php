@@ -34,7 +34,7 @@ class SendFeedPushJob implements ShouldQueue
                 $setting = $settings->get($device->user_id);
 
                 return $user
-                    && $user->getAttribute('status') === 'active'
+                    && $access->canUseApp($user)
                     && $user->id !== $this->message->actor_id
                     && ($setting->push_enabled ?? true)
                     && ! in_array($this->message->type->value, $setting->muted_types ?? [], true)

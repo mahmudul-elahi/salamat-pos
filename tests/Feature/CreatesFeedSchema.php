@@ -8,6 +8,7 @@ use App\Models\Permission\Permission;
 use App\Models\Role\Role;
 use App\Models\Tenant\Tenant;
 use App\Models\User;
+use App\Services\Pos\Feed\FeedAccess;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
@@ -182,13 +183,17 @@ trait CreatesFeedSchema
         return Tenant::query()->create(['name' => $name, 'is_ecommerce' => $isEcommerce, 'status' => 'active']);
     }
 
-    /** @param  array<int, Tenant>  $shops */
+    /**
+     * Someone whose role may use the app.
+     *
+     * @param  array<int, Tenant>  $shops
+     */
     protected function createEmployee(array $shops, string ...$permissions): User
     {
         $user = $this->createUser();
         $role = Role::query()->create(['name' => 'Sales']);
 
-        foreach ($permissions as $permission) {
+        foreach ([FeedAccess::APP_PERMISSION, ...$permissions] as $permission) {
             $role->permissions()->attach(Permission::query()->firstOrCreate(['name' => $permission]));
         }
 
