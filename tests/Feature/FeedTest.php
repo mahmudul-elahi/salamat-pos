@@ -1,0 +1,379 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Enums\FeedTypeEnum;
+use App\Events\Feed\FeedMessagePosted;
+use App\Jobs\Feed\SendFeedPushJob;
+use App\Models\Pos\Feed\FeedDevice;
+use App\Models\Pos\Feed\FeedMessage;
+use App\Models\Pos\Feed\FeedSetting;
+use App\Models\Pos\Investment\Investment;
+use App\Models\Pos\Ledger\Ledger;
+use App\Models\Pos\Purchase\Purchase;
+use App\Models\Pos\Sale\Sale;
+use App\Models\Pos\Transaction\Transaction;
+use App\Models\Tenant\Tenant;
+use App\Models\User;
+use App\Services\Pos\Feed\FcmClient;
+use App\Services\Pos\Feed\FeedAccess;
+use App\Services\Pos\Feed\FeedPublisher;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\Sanctum;
+use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class FeedTest extends TestCase
+{
+    use CreatesFeedSchema;
+
+    private Tenant $shop;
+
+    private Tenant $otherShop;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->createFeedSchema();
+        $this->shop = $this->createShop('A-Block');
+        $this->otherShop = $this->createShop('JFP');
+        $this->createShop('Website', isEcommerce: true);
+    }
+
+    public function test_an_employee_only_sees_the_groups_of_their_own_shops(): void
+    {
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_daily_closings', 'view_sales'));
+
+        $this->getJson(route('feed_groups.index'))
+            ->assertOk()
+            ->assertJsonPath('result.*.key', ["shop-{$this->shop->id}", 'notification']);
+    }
+
+    public function test_an_administrator_sees_every_shop_and_the_history(): void
+    {
+        Sanctum::actingAs($this->createAdmin());
+
+        $this->getJson(route('feed_groups.index'))
+            ->assertJsonPath('result.*.key', ["shop-{$this->shop->id}", "shop-{$this->otherShop->id}", 'notification', 'history']);
+    }
+
+    public function test_an_employee_without_any_viewing_permission_sees_no_groups(): void
+    {
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+
+        $this->getJson(route('feed_groups.index'))->assertJsonPath('result', []);
+        $this->getJson(route('feed_groups.messages', 'notification'))->assertForbidden();
+    }
+
+    #[DataProvider('closedGroups')]
+    public function test_an_employee_cannot_open_a_group_that_is_not_theirs(string $group): void
+    {
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_daily_closings', 'view_sales'));
+
+        $this->getJson(route('feed_groups.messages', $group))->assertForbidden();
+        $this->postJson(route('feed_groups.read', $group), ['last_read_id' => 1])->assertForbidden();
+        $this->getJson(route('feed_groups.summary', $group))->assertForbidden();
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function closedGroups(): array
+    {
+        return ['another shop' => ['shop-2'], 'the website' => ['shop-3'], 'the history' => ['history']];
+    }
+
+    public function test_it_requires_a_login_and_an_existing_group(): void
+    {
+        $this->getJson(route('feed_groups.index'))->assertUnauthorized();
+
+        Sanctum::actingAs($this->createAdmin());
+        $this->getJson(route('feed_groups.messages', 'nonsense'))->assertNotFound();
+        $this->getJson(route('feed_groups.messages', 'shop'))->assertNotFound();
+    }
+
+    public function test_notifications_leave_out_other_shops_and_what_the_role_may_not_view(): void
+    {
+        $visible = $this->postMessage(FeedTypeEnum::Sale, $this->shop);
+        $this->postMessage(FeedTypeEnum::Sale, $this->otherShop);
+        $this->postMessage(FeedTypeEnum::Purchase, $this->shop);
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_sales'));
+
+        $this->getJson(route('feed_groups.messages', 'notification'))
+            ->assertJsonPath('result.messages.*.id', [$visible->id]);
+        $this->getJson(route('feed_groups.messages', ['notification', 'shop_id' => $this->otherShop->id]))
+            ->assertJsonPath('result.messages', []);
+        $this->getJson(route('feed_groups.messages', ['notification', 'type' => 'purchase']))
+            ->assertJsonPath('result.messages', []);
+    }
+
+    public function test_an_employee_who_may_only_view_deposits_does_not_get_the_balance(): void
+    {
+        $this->postMessage(FeedTypeEnum::ClosingBalance, $this->shop);
+        $deposit = $this->postMessage(FeedTypeEnum::DepositStatus, $this->shop);
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_investments'));
+        $group = "shop-{$this->shop->id}";
+
+        $this->getJson(route('feed_groups.messages', $group))->assertJsonPath('result.messages.*.id', [$deposit->id]);
+        $this->getJson(route('feed_groups.summary', $group))->assertForbidden();
+    }
+
+    public function test_messages_come_in_pages_newest_first(): void
+    {
+        $ids = collect(range(1, 3))->map(fn () => $this->postMessage(FeedTypeEnum::Sale, $this->shop)->id);
+        Sanctum::actingAs($this->createAdmin());
+
+        $this->getJson(route('feed_groups.messages', ['notification', 'per_page' => 2]))
+            ->assertJsonPath('result.messages.*.id', [$ids[2], $ids[1]])
+            ->assertJsonPath('result.has_more', true);
+        $this->getJson(route('feed_groups.messages', ['notification', 'per_page' => 2, 'before' => $ids[1]]))
+            ->assertJsonPath('result.messages.*.id', [$ids[0]])
+            ->assertJsonPath('result.has_more', false);
+    }
+
+    public function test_unread_leaves_out_what_is_read_muted_or_your_own(): void
+    {
+        $employee = $this->createEmployee([$this->shop], 'view_sales', 'view_purchases');
+        $read = $this->postMessage(FeedTypeEnum::Sale, $this->shop);
+        $this->postMessage(FeedTypeEnum::Sale, $this->shop);
+        $this->postMessage(FeedTypeEnum::Sale, $this->shop, ['actor_id' => $employee->id]);
+        $this->postMessage(FeedTypeEnum::Purchase, $this->shop);
+        Sanctum::actingAs($employee);
+
+        $this->putJson(route('feed_settings.update'), ['muted_types' => ['purchase'], 'push_enabled' => true])->assertOk();
+        $this->postJson(route('feed_groups.read', 'notification'), ['last_read_id' => $read->id])->assertOk();
+        // An older phone that is behind must not bring messages back.
+        $this->postJson(route('feed_groups.read', 'notification'), ['last_read_id' => 0])->assertOk();
+
+        $this->getJson(route('feed_groups.index'))->assertJsonPath('result.0.unread', 1);
+    }
+
+    public function test_a_new_sale_is_announced_with_its_final_figures_and_written_to_the_history(): void
+    {
+        Event::fake([FeedMessagePosted::class]);
+        $employee = $this->createEmployee([$this->shop]);
+        Sanctum::actingAs($employee);
+        DB::table('products')->insert(['id' => 1, 'product_name' => 'Realme C100i']);
+
+        DB::transaction(function (): void {
+            $sale = $this->createSale(['grand_total' => 0]);
+            DB::table('sale_items')->insert(['sale_id' => $sale->id, 'product_id' => 1, 'quantity' => 2]);
+            $sale->update(['grand_total' => 17999, 'status' => 'paid']);
+        });
+
+        $announcement = FeedMessage::query()->firstWhere('type', FeedTypeEnum::Sale);
+        $this->assertSame(17999.0, $announcement->amount);
+        $this->assertSame($this->shop->id, $announcement->tenant_id);
+        $this->assertSame($employee->id, $announcement->actor_id);
+        $this->assertSame('paid', $announcement->data['status']);
+        $this->assertSame([['name' => 'Realme C100i', 'quantity' => 2]], $announcement->data['items']);
+        $this->assertSame(['Created sale PS-000001'], FeedMessage::query()->where('type', FeedTypeEnum::Activity)->pluck('title')->all());
+        Event::assertDispatchedTimes(FeedMessagePosted::class, 2);
+    }
+
+    public function test_a_sale_that_is_rolled_back_is_not_announced(): void
+    {
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+
+        rescue(fn () => DB::transaction(function (): void {
+            $this->createSale();
+            throw new \RuntimeException('Out of stock');
+        }), report: false);
+
+        $this->assertDatabaseCount('feed_messages', 0);
+    }
+
+    public function test_a_broken_feed_does_not_stop_a_sale(): void
+    {
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+        Schema::drop('feed_messages');
+
+        DB::transaction(fn () => $this->createSale());
+
+        $this->assertDatabaseCount('sales', 1);
+    }
+
+    public function test_a_payment_in_both_the_ledger_and_the_transactions_is_announced_once(): void
+    {
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+
+        DB::transaction(function (): void {
+            $ledger = Ledger::query()->create(['tenant_id' => $this->shop->id, 'date' => today(), 'credit' => 500, 'debit' => 0]);
+            $ledger->transactions()->attach($this->createTransaction(Sale::class)->id);
+        });
+        $this->createTransaction(Purchase::class);
+
+        $payments = FeedMessage::query()->where('type', FeedTypeEnum::Payment)->orderBy('id')->get();
+        $this->assertSame(['Payment received', 'Payment sent'], $payments->pluck('title')->all());
+        $this->assertSame(['in', 'out'], $payments->pluck('direction')->all());
+        $this->assertSame(2, FeedMessage::query()->where('type', FeedTypeEnum::Activity)->count());
+    }
+
+    public function test_a_deposit_reaches_the_shop_group_with_the_total_of_the_day(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-27 12:00:00', 'Asia/Dhaka'));
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+
+        foreach ([1000, 500] as $amount) {
+            Investment::query()->create(['tenant_id' => $this->shop->id, 'title' => 'Cash', 'date' => '2026-12-27', 'amount' => $amount]);
+        }
+
+        $status = FeedMessage::query()->where('type', FeedTypeEnum::DepositStatus)->latest('id')->first();
+        $this->assertSame("shop-{$this->shop->id}", $status->groupKey());
+        $this->assertEquals(['count' => 2, 'total' => 1500], $status->data['deposits']);
+        $this->assertSame(2, FeedMessage::query()->where('type', FeedTypeEnum::Deposit)->count());
+    }
+
+    public function test_an_update_records_what_changed_but_never_a_password(): void
+    {
+        $employee = $this->createEmployee([$this->shop]);
+        Sanctum::actingAs($employee);
+
+        User::query()->find($employee->id)->update(['name' => 'Sazzad', 'password' => 'new-secret-password']);
+        User::query()->find($employee->id)->update(['password' => 'another-secret-password']);
+
+        $activity = FeedMessage::query()->where('type', FeedTypeEnum::Activity)->get();
+        $this->assertCount(1, $activity);
+        $this->assertSame([['field' => 'Name', 'from' => $employee->name, 'to' => 'Sazzad']], $activity[0]->data['changes']);
+    }
+
+    public function test_changes_without_a_logged_in_employee_are_not_activity(): void
+    {
+        $this->createSale();
+
+        $this->assertDatabaseMissing('feed_messages', ['type' => 'activity']);
+    }
+
+    public function test_closing_balances_are_posted_once_per_shop_and_time(): void
+    {
+        // 00:00 on the 28th in Dhaka: the day that just ended is the 27th.
+        $this->travelTo(Carbon::parse('2026-12-28 00:00:00', 'Asia/Dhaka'));
+        $this->moneyOn('2026-12-26', 1000);
+        $this->moneyOn('2026-12-27', 500);
+        $this->moneyOn('2026-12-28', 9999);
+        DB::table('expenses')->insert(['tenant_id' => $this->shop->id, 'date' => '2026-12-27', 'amount' => 200]);
+        DB::table('cash_transfers')->insert([
+            ['from_tenant_id' => $this->shop->id, 'to_tenant_id' => $this->otherShop->id, 'amount' => 50, 'transfer_date' => '2026-12-27', 'status' => 'approved'],
+            ['from_tenant_id' => $this->shop->id, 'to_tenant_id' => $this->otherShop->id, 'amount' => 70, 'transfer_date' => '2026-12-27', 'status' => 'draft'],
+        ]);
+
+        $this->artisan('feed:post-closing-balances', ['slot' => '00:00'])->assertSuccessful();
+        $this->artisan('feed:post-closing-balances', ['slot' => '00:00'])->assertSuccessful();
+
+        $posts = FeedMessage::query()->orderBy('tenant_id')->get();
+        $this->assertSame([$this->shop->id, $this->otherShop->id], $posts->pluck('tenant_id')->all());
+        $this->assertSame([1250.0, 50.0], $posts->pluck('amount')->all());
+        $this->assertSame('2026-12-27', $posts[0]->data['date']);
+        $this->assertEquals([1000, 500, 250], [$posts[0]->data['opening'], $posts[0]->data['in'], $posts[0]->data['out']]);
+    }
+
+    public function test_the_closing_command_refuses_an_unknown_time(): void
+    {
+        $this->artisan('feed:post-closing-balances', ['slot' => '09:30'])->assertFailed();
+
+        $this->assertDatabaseCount('feed_messages', 0);
+    }
+
+    public function test_live_updates_are_limited_to_your_own_shops(): void
+    {
+        $access = resolve(FeedAccess::class);
+        $employee = $this->createEmployee([$this->shop], 'view_sales');
+
+        $this->assertTrue($access->shops($employee)->contains('id', $this->shop->id));
+        $this->assertFalse($access->shops($employee)->contains('id', $this->otherShop->id));
+
+        config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.key' => 'key', 'broadcasting.connections.reverb.secret' => 'secret', 'broadcasting.connections.reverb.app_id' => 'id']);
+        require base_path('routes/channels.php');
+        Sanctum::actingAs($employee);
+
+        $this->subscribe("private-feed.shop.{$this->shop->id}")->assertOk();
+        $this->subscribe("private-feed.shop.{$this->otherShop->id}")->assertForbidden();
+        $this->subscribe('private-feed.history')->assertForbidden();
+    }
+
+    public function test_push_goes_only_to_people_who_may_see_the_message_and_want_it(): void
+    {
+        $wants = $this->createDeviceFor($this->createEmployee([$this->shop], 'view_sales'), 'wants');
+        $this->createDeviceFor($this->createEmployee([$this->otherShop], 'view_sales'), 'other-shop');
+        $this->createDeviceFor($this->createEmployee([$this->shop]), 'no-permission');
+        $this->createDeviceFor($muted = $this->createEmployee([$this->shop], 'view_sales'), 'muted');
+        $this->createDeviceFor($off = $this->createEmployee([$this->shop], 'view_sales'), 'off');
+        $this->createDeviceFor($actor = $this->createEmployee([$this->shop], 'view_sales'), 'actor');
+        FeedSetting::query()->create(['user_id' => $muted->id, 'muted_types' => ['sale']]);
+        FeedSetting::query()->create(['user_id' => $off->id, 'push_enabled' => false]);
+        $message = $this->postMessage(FeedTypeEnum::Sale, $this->shop, ['actor_id' => $actor->id]);
+
+        // The phone answers that the app is gone, so it is forgotten.
+        $fcm = $this->mock(FcmClient::class, fn (MockInterface $mock) => $mock
+            ->shouldReceive('send')->once()->withArgs(fn (string $token) => $token === 'wants')->andReturnFalse());
+
+        (new SendFeedPushJob($message))->handle($fcm, resolve(FeedAccess::class));
+
+        $this->assertModelMissing($wants);
+        $this->assertDatabaseCount('feed_devices', 5);
+    }
+
+    public function test_settings_refuse_an_unknown_type_and_never_reveal_the_live_secret(): void
+    {
+        config(['broadcasting.connections.reverb.secret' => 'do-not-show']);
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_sales'));
+
+        $this->putJson(route('feed_settings.update'), ['muted_types' => ['everything'], 'push_enabled' => true])
+            ->assertJsonValidationErrorFor('muted_types.0');
+        $this->assertStringNotContainsString('do-not-show', $this->getJson(route('feed_settings.index'))->assertOk()->getContent());
+    }
+
+    /** @param  array<string, mixed>  $attributes */
+    private function postMessage(FeedTypeEnum $type, Tenant $shop, array $attributes = []): FeedMessage
+    {
+        return resolve(FeedPublisher::class)->publish($type, ['tenant_id' => $shop->id, 'title' => $type->value, ...$attributes]);
+    }
+
+    /** @param  array<string, mixed>  $attributes */
+    private function createSale(array $attributes = []): Sale
+    {
+        return Sale::query()->create([
+            'tenant_id' => $this->shop->id,
+            'date' => today(),
+            'full_invoice_number' => 'PS-000001',
+            'grand_total' => 100,
+            ...$attributes,
+        ]);
+    }
+
+    private function createTransaction(string $modelType): Transaction
+    {
+        return Transaction::query()->create([
+            'tenant_id' => $this->shop->id,
+            'date' => today(),
+            'model_type' => $modelType,
+            'model_id' => 1,
+            'amount' => 500,
+        ]);
+    }
+
+    private function moneyOn(string $date, float $amount): void
+    {
+        DB::table('ledgers')->insert(['tenant_id' => $this->shop->id, 'date' => $date, 'credit' => $amount]);
+    }
+
+    private function createDeviceFor(User $user, string $token): FeedDevice
+    {
+        return FeedDevice::query()->create([
+            'user_id' => $user->id, 'token' => $token, 'token_hash' => hash('sha256', $token), 'platform' => 'android',
+        ]);
+    }
+
+    private function subscribe(string $channel): TestResponse
+    {
+        return $this->postJson('/api/admin/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => $channel]);
+    }
+}

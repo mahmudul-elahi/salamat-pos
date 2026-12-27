@@ -7,6 +7,7 @@ use App\Models\Pos\Purchase\Purchase;
 use App\Models\Pos\PurchaseReturn\PurchaseReturn;
 use App\Models\Pos\Sale\Sale;
 use App\Models\Pos\SaleReturn\SaleReturn;
+use App\Services\Pos\Feed\ShopBalanceService;
 use App\Services\Setting\SettingService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -513,74 +514,7 @@ class DailyClosingController extends Controller
 
     private function calculateOpeningBalance($today, $warehouse)
     {
-
-        // Ledger: credit column = debit side, debit column = credit side (same swap as getTodayDataQuery)
-        $ledgers = DB::table('ledgers as l')
-            ->whereDate('l.date', '<', $today)
-            ->when($warehouse, fn ($q) => $q->where('l.tenant_id', $warehouse))
-            ->select(
-                DB::raw('COALESCE(SUM(IFNULL(l.credit, 0)), 0) as debit'),
-                DB::raw('COALESCE(SUM(IFNULL(l.debit, 0)), 0) as credit')
-            );
-
-        $expenses = DB::table('expenses')
-            ->whereDate('date', '<', $today)
-            ->when($warehouse, fn ($q) => $q->where('tenant_id', $warehouse))
-            ->select(DB::raw('0 as debit'), DB::raw('COALESCE(SUM(amount), 0) as credit'));
-
-        $withdraws = DB::table('incomes')
-            ->whereDate('date', '<', $today)
-            ->when($warehouse, fn ($q) => $q->where('tenant_id', $warehouse))
-            ->select(DB::raw('0 as debit'), DB::raw('COALESCE(SUM(amount), 0) as credit'));
-
-        $investments = DB::table('investments')
-            ->whereDate('date', '<', $today)
-            ->when($warehouse, fn ($q) => $q->where('tenant_id', $warehouse))
-            ->select(DB::raw('COALESCE(SUM(amount), 0) as debit'), DB::raw('0 as credit'));
-
-        // Cash Transfer OUT — money leaves this warehouse (credit side)
-        $cashTransferOut = DB::table('cash_transfers as ct')
-            ->whereNull('ct.deleted_at')
-            ->where('ct.status', 'approved')
-            ->whereDate('ct.transfer_date', '<', $today)
-            ->when(
-                $warehouse,
-                fn ($q) => $q->where('ct.from_tenant_id', $warehouse),
-                fn ($q) => $q->whereRaw('0=1')
-            )
-            ->select(
-                DB::raw('0 as debit'),
-                DB::raw('COALESCE(SUM(ct.amount), 0) as credit')
-            );
-
-        // Cash Transfer IN — money arrives at this warehouse (debit side)
-        $cashTransferIn = DB::table('cash_transfers as ct')
-            ->whereNull('ct.deleted_at')
-            ->where('ct.status', 'approved')
-            ->whereDate('ct.transfer_date', '<', $today)
-            ->when(
-                $warehouse,
-                fn ($q) => $q->where('ct.to_tenant_id', $warehouse),
-                fn ($q) => $q->whereRaw('0=1')
-            )
-            ->select(
-                DB::raw('COALESCE(SUM(ct.amount), 0) as debit'),
-                DB::raw('0 as credit')
-            );
-
-        $merged = $ledgers
-            ->unionAll($expenses)
-            ->unionAll($withdraws)
-            ->unionAll($investments)
-            ->unionAll($cashTransferOut)
-            ->unionAll($cashTransferIn);
-
-        $totals = DB::query()
-            ->fromSub($merged, 'ob')
-            ->selectRaw('SUM(debit) as d, SUM(credit) as c')
-            ->first();
-
-        return ($totals->d ?? 0) - ($totals->c ?? 0);
+        return resolve(ShopBalanceService::class)->openingBalance($today, $warehouse);
     }
 
     public function downloadPdf(Request $request)

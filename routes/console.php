@@ -24,3 +24,11 @@ Schedule::command('coupons:expire')
 // Schedule::job(new AssignEmployeeLeavesJob, 'hrm-leave-assign')
 //     ->monthlyOn(1, '00:05')
 //     ->withoutOverlapping();
+
+// The balance of every shop, posted to its group in the notification app.
+foreach (config('feed.closing_times') as $closingTime) {
+    Schedule::command("feed:post-closing-balances {$closingTime}")
+        ->dailyAt($closingTime)
+        ->timezone(config('feed.timezone'))
+        ->withoutOverlapping();
+}
