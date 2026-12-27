@@ -105,6 +105,41 @@ class ProductNameSearchTest extends TestCase
         ];
     }
 
+    /**
+     * @param  list<string>  $expected
+     */
+    #[DataProvider('joinedWords')]
+    public function test_joined_words_are_found_when_the_name_has_something_between_them(string $search, array $expected): void
+    {
+        foreach (['Haier ES30H-CK3(BD) 30 Litre Geyser', 'Haier 50 Litre Water Heater Geyser - ES50H-CK3(BD)', 'Haier 30 Litre Microwave'] as $name) {
+            DB::table('products')->insert(['product_name' => $name]);
+        }
+        request()->merge(['search' => $search]);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
+
+        $this->assertSame($expected, $names);
+    }
+
+    /**
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function joinedWords(): array
+    {
+        $geyser = 'Haier ES30H-CK3(BD) 30 Litre Geyser';
+        $bigGeyser = 'Haier 50 Litre Water Heater Geyser - ES50H-CK3(BD)';
+        $microwave = 'Haier 30 Litre Microwave';
+
+        return [
+            'a letter missing' => ['Haie30LitreGeyser', [$geyser]],
+            'without capitals' => ['haier30litregeyser', [$geyser]],
+            'with dashes' => ['haier-30-litre-geyser', [$geyser]],
+            'next to other words' => ['Haier50Litre Geyser', [$bigGeyser]],
+            'closest first when one part is unknown' => ['Hayer50LitreGeyser', [$bigGeyser, $geyser, $microwave]],
+            'a single letter or digit is not a part' => ['X9', []],
+        ];
+    }
+
     public function test_the_status_filter_only_narrows_the_search(): void
     {
         DB::table('products')->insert([

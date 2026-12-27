@@ -15,8 +15,8 @@ trait ProductNameSearchTrait
 
     /**
      * Find products whose name contains every searched word, however it is spaced:
-     * "PureLoop" finds "Pure Loop". When no product does, fall back to products
-     * containing some of the words. The closest match comes first.
+     * "PureLoop" finds "Pure Loop". When no product does, look for the parts of joined
+     * words, then for products containing some of the words. The closest match comes first.
      *
      * This only applies to product lists. Reports built on other models keep the
      * strict match, so their figures never include unrelated products.
@@ -39,20 +39,25 @@ trait ProductNameSearchTrait
             return;
         }
 
-        $matchesEveryWord = function (Builder $query) use ($words): void {
-            foreach ($words as $word) {
-                $query->whereRaw(...$this->nameHasWord($word));
+        // "Haier30LitreGeyser" is not in "Haier ES30H 30 Litre Geyser" in one piece, but its parts are.
+        $parts = $this->wordParts($words);
+
+        foreach ([$words, $parts] as $terms) {
+            $matchesEveryTerm = function (Builder $query) use ($terms): void {
+                foreach ($terms as $term) {
+                    $query->whereRaw(...$this->nameHasWord($term));
+                }
+            };
+
+            if (Product::query()->where($matchesEveryTerm)->exists()) {
+                $this->builder->where($matchesEveryTerm);
+                $this->orderByClosestName($terms);
+
+                return;
             }
-        };
-
-        if (Product::query()->where($matchesEveryWord)->exists()) {
-            $this->builder->where($matchesEveryWord);
-            $this->orderByClosestName($words);
-
-            return;
         }
 
-        $this->searchClosestProducts($words);
+        $this->searchClosestProducts(count($words) === 1 ? $parts : $words);
     }
 
     /**
@@ -116,6 +121,37 @@ trait ProductNameSearchTrait
         }
 
         return ['('.implode(' OR ', $conditions).')', $bindings];
+    }
+
+    /**
+     * "Haier30LitreGeyser" → ["Haier", "30", "Litre", "Geyser"]
+     *
+     * @param  non-empty-list<string>  $words
+     * @return non-empty-list<string>
+     */
+    private function wordParts(array $words): array
+    {
+        $parts = [];
+
+        foreach ($words as $word) {
+            $split = preg_split('/(?<=\p{L})(?=\p{N})|(?<=\p{N})(?=\p{L})|(?<=\p{Ll})(?=\p{Lu})|\s+/u', $this->spaced($word), flags: PREG_SPLIT_NO_EMPTY) ?: [$word];
+            $wordParts = [array_shift($split)];
+
+            foreach ($split as $part) {
+                $last = array_key_last($wordParts);
+
+                // A single letter or digit is in almost every name, so it stays with its neighbour: "GT3Pro" → "GT3", "Pro".
+                if (mb_strlen($part) === 1 || mb_strlen($wordParts[$last]) === 1) {
+                    $wordParts[$last] .= $part;
+                } else {
+                    $wordParts[] = $part;
+                }
+            }
+
+            array_push($parts, ...$wordParts);
+        }
+
+        return array_values(array_unique($parts));
     }
 
     /**
