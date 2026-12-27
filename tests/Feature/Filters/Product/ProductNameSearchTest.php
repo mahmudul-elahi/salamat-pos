@@ -72,6 +72,39 @@ class ProductNameSearchTest extends TestCase
         ];
     }
 
+    /**
+     * @param  list<string>  $expected
+     */
+    #[DataProvider('spacings')]
+    public function test_spacing_does_not_matter_and_the_closest_name_comes_first(string $search, array $expected): void
+    {
+        DB::table('products')->delete();
+        foreach (['Black Shark Pure Loop', 'Black Shark GT 3', 'Black Shark S3', 'Black Shark S3 Classic', 'Black Shark Buds 3', 'Black Shark OpenAir'] as $name) {
+            DB::table('products')->insert(['product_name' => $name]);
+        }
+        request()->merge(['search' => $search]);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
+
+        $this->assertSame($expected, $names);
+    }
+
+    /**
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function spacings(): array
+    {
+        return [
+            'written as one word' => ['Black Shark PureLoop', ['Black Shark Pure Loop']],
+            'everything as one word' => ['blacksharkpureloop', ['Black Shark Pure Loop']],
+            'with a dash' => ['pure-loop', ['Black Shark Pure Loop']],
+            'with a space the name does not have' => ['open air', ['Black Shark OpenAir']],
+            'a short word' => ['gt3', ['Black Shark GT 3']],
+            'the exact name before longer ones, and not "Buds 3"' => ['Black Shark S3', ['Black Shark S3', 'Black Shark S3 Classic']],
+            'closest first when one word is unknown' => ['PureLoop Black Shark Strap', ['Black Shark Pure Loop', 'Black Shark OpenAir', 'Black Shark Buds 3', 'Black Shark S3 Classic', 'Black Shark S3', 'Black Shark GT 3']],
+        ];
+    }
+
     public function test_the_status_filter_only_narrows_the_search(): void
     {
         DB::table('products')->insert([
