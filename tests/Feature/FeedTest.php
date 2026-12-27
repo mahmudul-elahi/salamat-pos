@@ -180,6 +180,23 @@ class FeedTest extends TestCase
         $this->getJson(route('feed_groups.messages', ['history', 'search' => 'masuma']))->assertJsonPath('result.messages', []);
     }
 
+    public function test_people_come_with_their_photo_from_the_pos(): void
+    {
+        $withPhoto = $this->createAdmin();
+        DB::table('media')->insert([
+            'model_type' => $withPhoto->getMorphClass(), 'model_id' => $withPhoto->id, 'collection_name' => 'profile_picture',
+            'name' => 'me', 'file_name' => 'me.jpg', 'mime_type' => 'image/jpeg', 'disk' => 'public', 'size' => 1,
+            'manipulations' => '[]', 'custom_properties' => '[]', 'generated_conversions' => '[]', 'responsive_images' => '[]',
+        ]);
+        $this->postMessage(FeedTypeEnum::Activity, $this->shop, ['actor_id' => $withPhoto->id]);
+        $this->postMessage(FeedTypeEnum::Activity, $this->shop, ['actor_id' => $this->createEmployee([$this->shop])->id]);
+
+        Sanctum::actingAs($withPhoto);
+        $photo = $this->getJson(route('feed_settings.index'))->assertOk()->json('result.user.photo');
+        $this->assertStringEndsWith('/me.jpg', $photo);
+        $this->getJson(route('feed_groups.messages', 'history'))->assertJsonPath('result.messages.*.actor.photo', [null, $photo]);
+    }
+
     public function test_a_role_can_be_allowed_to_see_the_activity_of_every_employee(): void
     {
         $manager = $this->createEmployee([$this->shop], 'view_employee_activity');

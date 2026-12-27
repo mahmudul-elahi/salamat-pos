@@ -35,7 +35,7 @@ class FeedGroupController extends Controller
             ->filter(fn (FeedGroupEnum $group) => $this->access->canSeeGroup($user, $group))
             ->map(function (FeedGroupEnum $group) use ($user, $reads, $muted): array {
                 $messages = $this->access->messages($user, $group);
-                $last = $messages->clone()->with(['actor:id,name', 'tenant:id,name'])->latest('id')->first();
+                $last = $messages->clone()->with(['actor:id,name', 'actor.media', 'tenant:id,name'])->latest('id')->first();
 
                 return [
                     'key' => $group->value,
@@ -65,7 +65,7 @@ class FeedGroupController extends Controller
         $perPage = $request->integer('per_page', 30);
 
         $messages = $this->access->messages($request->user(), $kind)
-            ->with(['actor:id,name', 'tenant:id,name'])
+            ->with(['actor:id,name', 'actor.media', 'tenant:id,name'])
             ->when($request->filled('before'), fn ($query) => $query->where('id', '<', $request->integer('before')))
             ->when($request->filled('after'), fn ($query) => $query->where('id', '>', $request->integer('after')))
             ->when($request->filled('type'), fn ($query) => $query->where('type', $request->input('type')))

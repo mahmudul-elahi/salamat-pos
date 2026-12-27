@@ -70,6 +70,7 @@ class FeedSettingController extends Controller
         return [
             'user' => [
                 ...$user->only(['id', 'name', 'email', 'phone']),
+                'photo' => $user->profile_picture,
                 'role' => $user->roles()->value('name'),
                 'is_admin' => $this->access->isAdmin($user),
             ],

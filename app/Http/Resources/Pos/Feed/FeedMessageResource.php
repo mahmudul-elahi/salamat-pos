@@ -27,7 +27,7 @@ class FeedMessageResource extends JsonResource
             'amount' => $this->amount,
             'direction' => $this->direction,
             'shop' => $this->tenant?->only(['id', 'name']),
-            'actor' => $this->actor?->only(['id', 'name']),
+            'actor' => $this->actor ? [...$this->actor->only(['id', 'name']), 'photo' => $this->actor->profile_picture] : null,
             'data' => $this->data ?? (object) [],
             'created_at' => $this->created_at?->toIso8601String(),
         ];
