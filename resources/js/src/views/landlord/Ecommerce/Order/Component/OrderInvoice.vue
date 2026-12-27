@@ -207,8 +207,6 @@ const pad = (n) => String(n).padStart(2, '0');
     background: #fff;
     line-height: 1.4;
     padding: 20px 15mm;
-    margin: 20px auto;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
     box-sizing: border-box;
 }
 

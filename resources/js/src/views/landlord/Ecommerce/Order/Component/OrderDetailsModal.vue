@@ -30,8 +30,8 @@ onMounted(loadInvoiceData);
 </script>
 
 <template>
-    <app-modal :modal-id="modalId" :title="$t('order_details')" modal-size="extra-large" :show-footer="false"
-        @close="emit('close')">
+    <app-modal :modal-id="modalId" :title="$t('order_details')" modal-size="large" :show-footer="false"
+        body-classes="p-0" footer-classes="d-none" @close="emit('close')">
         <template #body>
             <div v-if="loading" class="d-flex justify-content-center py-5">
                 <app-loader />
@@ -39,9 +39,21 @@ onMounted(loadInvoiceData);
 
             <p v-else-if="errorMessage" class="text-danger text-center fw-semibold py-4 mb-0">{{ errorMessage }}</p>
 
-            <div v-else class="overflow-auto">
-                <order-invoice :invoice="invoice" />
+            <div v-else class="invoice-scroll">
+                <order-invoice :invoice="invoice" class="invoice-sheet" />
             </div>
         </template>
     </app-modal>
 </template>
+
+<style scoped lang="scss">
+.invoice-scroll {
+    overflow: auto;
+    border-radius: 0 0 6px 6px;
+}
+
+/* The sheet is a little narrower than the modal; stretch it to the edges. */
+.invoice-sheet {
+    min-width: 100%;
+}
+</style>

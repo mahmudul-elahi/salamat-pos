@@ -114,6 +114,13 @@ onMounted(() => loadInvoiceData());
             <app-loader></app-loader>
         </div>
 
-        <order-invoice v-else-if="invoice" :invoice="invoice" />
+        <order-invoice v-else-if="invoice" :invoice="invoice" class="invoice-sheet" />
     </div>
 </template>
+
+<style scoped lang="scss">
+.invoice-sheet {
+    margin: 20px auto;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+}
+</style>
