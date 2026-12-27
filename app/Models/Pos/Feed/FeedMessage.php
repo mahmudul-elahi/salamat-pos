@@ -9,6 +9,7 @@ use App\Enums\FeedTypeEnum;
 use App\Models\Common\BaseModel;
 use App\Models\Tenant\Tenant;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -64,5 +65,26 @@ class FeedMessage extends BaseModel
     public function groupKey(): string
     {
         return $this->group->value;
+    }
+
+    /**
+     * Messages where every word is in the text, the employee's name or the shop's name.
+     *
+     * @param  Builder<FeedMessage>  $query
+     */
+    public function scopeSearch(Builder $query, string $search): void
+    {
+        foreach (preg_split('/\s+/u', $search, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            $like = '%'.addcslashes($word, '%_\\').'%';
+            // Looked up first, so a long history is not joined with two more tables.
+            $actors = User::withTrashed()->where('name', 'like', $like)->pluck('id');
+            $shops = Tenant::query()->where('name', 'like', $like)->pluck('id');
+
+            $query->where(fn (Builder $match) => $match
+                ->where('title', 'like', $like)
+                ->orWhere('body', 'like', $like)
+                ->orWhereIn('actor_id', $actors)
+                ->orWhereIn('tenant_id', $shops));
+        }
     }
 }

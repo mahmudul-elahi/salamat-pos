@@ -110,7 +110,9 @@ class FeedRecorder
     /** A change that is only known by the table it was made in */
     public function recordWrite(User $actor, string $action, string $table): void
     {
-        $label = Str::of($table)->replace('_', ' ')->singular()->toString();
+        $link = config('feed.link_tables')[$table] ?? null;
+        $action = $link ? 'updated' : $action;
+        $label = $link ?? Str::of($table)->replace('_', ' ')->singular()->toString();
 
         $this->publisher->publish(FeedTypeEnum::Activity, [
             'tenant_id' => tenant()?->id,

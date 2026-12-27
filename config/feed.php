@@ -241,6 +241,13 @@ return [
     |
     */
 
+    // Links between two records. Saving them is a change of the first one.
+    'link_tables' => [
+        'permission_role' => 'the permissions of a role',
+        'role_user' => 'the role of a user',
+        'tenant_user' => 'the shops of a user',
+    ],
+
     'ignored_tables' => [
         'cache', 'cache_locks', 'failed_jobs', 'feed_*', 'job_batches', 'jobs', 'notifications',
         'password_reset_tokens', 'personal_access_tokens', 'sessions',

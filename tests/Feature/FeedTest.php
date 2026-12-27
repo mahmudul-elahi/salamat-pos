@@ -152,6 +152,34 @@ class FeedTest extends TestCase
         $this->getJson(route('feed_groups.messages', 'shop'))->assertForbidden()->assertJsonMissingPath('result.reason');
     }
 
+    public function test_searching_finds_the_employee_the_record_and_the_shop(): void
+    {
+        $masuma = $this->createEmployee([$this->shop]);
+        $masuma->forceFill(['name' => 'Masuma Rahman'])->saveQuietly();
+        $fidel = $this->createEmployee([$this->shop]);
+        $fidel->forceFill(['name' => 'Fidel'])->saveQuietly();
+        $price = $this->postMessage(FeedTypeEnum::Activity, $this->shop, ['actor_id' => $masuma->id, 'title' => 'Updated price of Realme C100i']);
+        $offer = $this->postMessage(FeedTypeEnum::Activity, $this->otherShop, ['actor_id' => $fidel->id, 'title' => 'Created offer 50% off']);
+
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_employee_activity'));
+        $expected = [
+            'masuma' => [$price->id],
+            'masuma realme' => [$price->id],
+            'fidel realme' => [],
+            'JFP' => [$offer->id],
+            'price  updated' => [$price->id],
+        ];
+        foreach ($expected as $search => $ids) {
+            $this->getJson(route('feed_groups.messages', ['history', 'search' => $search]))
+                ->assertJsonPath('result.messages.*.id', $ids);
+        }
+        $this->getJson(route('feed_groups.messages', ['history', 'search' => str_repeat('a', 101)]))->assertUnprocessable();
+
+        // Searching never shows more than the person may see.
+        Sanctum::actingAs($fidel);
+        $this->getJson(route('feed_groups.messages', ['history', 'search' => 'masuma']))->assertJsonPath('result.messages', []);
+    }
+
     public function test_a_role_can_be_allowed_to_see_the_activity_of_every_employee(): void
     {
         $manager = $this->createEmployee([$this->shop], 'view_employee_activity');
@@ -214,6 +242,7 @@ class FeedTest extends TestCase
             'a bulk update' => ['PUT', 'api/admin/pos/people', $bulkUpdate, 200, ['Updated contact']],
             'a bulk delete' => ['POST', 'api/admin/pos/people', fn () => Contact::query()->whereKey([1, 2])->delete(), 200, ['Deleted contact']],
             'a record with its own line' => ['PUT', 'api/admin/pos/people/1', fn () => Contact::query()->find(1)->update(['name' => 'Rafi Khan']), 200, ['Updated contact Rafi Khan']],
+            'the permissions of a role' => ['PUT', 'api/admin/landlord/roles/1', fn () => DB::table('permission_role')->where('role_id', 1)->delete(), 200, ['Updated the permissions of a role']],
             'a save that failed' => ['PUT', 'api/admin/pos/people', $bulkUpdate, 400, []],
             'only looking' => ['GET', 'api/admin/pos/people', $bulkUpdate, 200, []],
             'nothing saved' => ['POST', 'api/admin/pos/people', fn () => DB::table('contacts')->get(), 200, []],

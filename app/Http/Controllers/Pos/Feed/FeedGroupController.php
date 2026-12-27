@@ -71,6 +71,7 @@ class FeedGroupController extends Controller
             ->when($request->filled('type'), fn ($query) => $query->where('type', $request->input('type')))
             ->when($request->filled('shop_id'), fn ($query) => $query->where('tenant_id', $request->integer('shop_id')))
             ->when($request->filled('actor_id'), fn ($query) => $query->where('actor_id', $request->integer('actor_id')))
+            ->when($request->filled('search'), fn ($query) => $query->search($request->string('search')->toString()))
             ->latest('id')
             ->limit($perPage + 1)
             ->get();

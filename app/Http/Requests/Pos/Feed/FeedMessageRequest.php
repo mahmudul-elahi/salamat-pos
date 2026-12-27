@@ -26,6 +26,7 @@ class FeedMessageRequest extends FormRequest
             'type' => ['nullable', Rule::enum(FeedTypeEnum::class)],
             'shop_id' => ['nullable', 'integer'],
             'actor_id' => ['nullable', 'integer'],
+            'search' => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'between:1,100'],
         ];
     }
