@@ -26,9 +26,10 @@ enum FeedTypeEnum: string
 
     /**
      * The POS permission a person needs to see this kind of message, so the app
-     * never shows more than the POS does. Null means administrators only.
+     * never shows more than the POS does. Without the one for activity, people only
+     * see their own.
      */
-    public function permission(): ?string
+    public function permission(): string
     {
         return match ($this) {
             self::ClosingBalance => 'view_daily_closings',
@@ -37,7 +38,7 @@ enum FeedTypeEnum: string
             self::Purchase => 'view_purchases',
             self::Payment => 'view_payments',
             self::Withdraw => 'view_incomes',
-            self::Activity => null,
+            self::Activity => 'view_employee_activity',
         };
     }
 }

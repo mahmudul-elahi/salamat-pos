@@ -7,11 +7,14 @@ namespace Tests\Feature;
 use App\Enums\FeedTypeEnum;
 use App\Events\Feed\FeedMessagePosted;
 use App\Jobs\Feed\SendFeedPushJob;
+use App\Models\Ecommerce\Slider\Slider;
+use App\Models\Pos\Contact\Contact;
 use App\Models\Pos\Feed\FeedDevice;
 use App\Models\Pos\Feed\FeedMessage;
 use App\Models\Pos\Feed\FeedSetting;
 use App\Models\Pos\Investment\Investment;
 use App\Models\Pos\Ledger\Ledger;
+use App\Models\Pos\Product\VariantPrice;
 use App\Models\Pos\Purchase\Purchase;
 use App\Models\Pos\Sale\Sale;
 use App\Models\Pos\Transaction\Transaction;
@@ -20,6 +23,11 @@ use App\Models\User;
 use App\Services\Pos\Feed\FcmClient;
 use App\Services\Pos\Feed\FeedAccess;
 use App\Services\Pos\Feed\FeedPublisher;
+use App\Services\Pos\Feed\FeedRecorder;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -27,6 +35,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class FeedTest extends TestCase
@@ -107,6 +116,77 @@ class FeedTest extends TestCase
         Sanctum::actingAs($admin);
         $this->getJson(route('feed_groups.messages', 'history'))->assertJsonPath('result.messages.*.id', [$theirs->id, $own->id]);
         $this->getJson(route('feed_employees.index'))->assertJsonPath('result.*.id', [$colleague->id, $employee->id]);
+    }
+
+    public function test_a_role_can_be_allowed_to_see_the_activity_of_every_employee(): void
+    {
+        $manager = $this->createEmployee([$this->shop], 'view_employee_activity');
+        $colleague = $this->createEmployee([$this->otherShop]);
+        $activity = $this->postMessage(FeedTypeEnum::Activity, $this->otherShop, ['actor_id' => $colleague->id]);
+
+        Sanctum::actingAs($manager);
+        $this->getJson(route('feed_groups.messages', 'history'))->assertJsonPath('result.messages.*.id', [$activity->id]);
+        $this->getJson(route('feed_employees.index'))->assertJsonPath('result.*.id', [$colleague->id]);
+        $this->getJson(route('feed_groups.index'))->assertJsonPath('result.*.key', ['history']);
+    }
+
+    public function test_a_price_change_is_recorded_under_the_name_of_the_product(): void
+    {
+        Schema::create('product_variants', fn (Blueprint $table) => [$table->id(), $table->foreignId('product_id')]);
+        Schema::create('variant_prices', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('product_variant_id');
+            $table->decimal('retail_price', 15, 2);
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        DB::table('products')->insert(['id' => 1, 'product_name' => 'Realme C100i']);
+        DB::table('product_variants')->insert(['id' => 5, 'product_id' => 1]);
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+
+        $price = VariantPrice::query()->create(['product_variant_id' => 5, 'retail_price' => 100]);
+        VariantPrice::query()->find($price->id)->update(['retail_price' => 120]);
+
+        $activity = FeedMessage::query()->where('type', FeedTypeEnum::Activity)->sole();
+        $this->assertSame('Updated price of Realme C100i', $activity->title);
+        $this->assertEquals([['field' => 'Retail price', 'from' => '100', 'to' => '120']], $activity->data['changes']);
+    }
+
+    /** @param  array<int, string>  $expected */
+    #[DataProvider('savedRequests')]
+    public function test_every_successful_save_leaves_one_line_in_the_history(string $method, string $uri, \Closure $save, int $status, array $expected): void
+    {
+        DB::table('contacts')->insert([['name' => 'Rafi'], ['name' => 'Sadia']]);
+        $handled = new RequestHandled(Request::create($uri, $method), new Response(status: $status));
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+        app()->forgetScopedInstances();
+
+        $save();
+        event($handled);
+        // The next request starts from nothing.
+        event($handled);
+
+        $this->assertSame($expected, FeedMessage::query()->where('type', FeedTypeEnum::Activity)->pluck('title')->all());
+    }
+
+    /**
+     * @return array<string, array{string, string, \Closure, int, array<int, string>}>
+     */
+    public static function savedRequests(): array
+    {
+        $bulkUpdate = fn () => DB::table('contacts')->update(['name' => 'Same']);
+
+        return [
+            'a bulk update' => ['PUT', 'api/admin/pos/people', $bulkUpdate, 200, ['Updated contact']],
+            'a bulk delete' => ['POST', 'api/admin/pos/people', fn () => Contact::query()->whereKey([1, 2])->delete(), 200, ['Deleted contact']],
+            'a record with its own line' => ['PUT', 'api/admin/pos/people/1', fn () => Contact::query()->find(1)->update(['name' => 'Rafi Khan']), 200, ['Updated contact Rafi Khan']],
+            'a save that failed' => ['PUT', 'api/admin/pos/people', $bulkUpdate, 400, []],
+            'only looking' => ['GET', 'api/admin/pos/people', $bulkUpdate, 200, []],
+            'nothing saved' => ['POST', 'api/admin/pos/people', fn () => DB::table('contacts')->get(), 200, []],
+            'reading the app' => ['POST', 'api/admin/feed/groups/shop/read', $bulkUpdate, 200, []],
+            'opening a chat' => ['POST', 'api/admin/landlord/chat-conversations/7/read', $bulkUpdate, 200, []],
+            'a visitor of the website' => ['POST', 'api/ecommerce/orders', $bulkUpdate, 200, []],
+        ];
     }
 
     public function test_an_employee_without_any_viewing_permission_only_has_their_own_history(): void
@@ -270,6 +350,15 @@ class FeedTest extends TestCase
         $activity = FeedMessage::query()->where('type', FeedTypeEnum::Activity)->get();
         $this->assertCount(1, $activity);
         $this->assertSame([['field' => 'Name', 'from' => $employee->name, 'to' => 'Sazzad']], $activity[0]->data['changes']);
+    }
+
+    public function test_a_switch_is_recorded_as_yes_or_no(): void
+    {
+        $slider = (new Slider)->newFromBuilder(['id' => 1, 'heading' => 'Eid', 'is_active' => 1]);
+        $slider->is_active = false;
+        $slider->syncChanges();
+
+        $this->assertSame([['field' => 'Is active', 'from' => 'Yes', 'to' => 'No']], resolve(FeedRecorder::class)->changesOf($slider));
     }
 
     public function test_changes_without_a_logged_in_employee_are_not_activity(): void

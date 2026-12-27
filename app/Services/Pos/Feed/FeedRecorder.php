@@ -32,6 +32,7 @@ class FeedRecorder
     public function __construct(
         private readonly FeedPublisher $publisher,
         private readonly ShopBalanceService $balances,
+        private readonly FeedRequestLog $requestLog,
     ) {}
 
     /** Post a new sale, purchase, payment, deposit or withdrawal */
@@ -79,17 +80,22 @@ class FeedRecorder
     {
         $audited = config('feed.audited')[$record::class] ?? null;
 
-        if (! $audited) {
+        if (! $audited || ! in_array($action, $audited['only'] ?? [$action], true)) {
             return;
         }
+
+        $this->requestLog->activityRecorded();
 
         // The ledger entry of the same payment already tells this.
         if ($action === 'created' && $record instanceof Transaction && $this->hasLedgerEntry($record)) {
             return;
         }
 
-        $name = $record->getAttribute($audited['name']);
-        $name = $audited['name'] === 'id' ? '#'.$name : $name;
+        $name = match ($audited['name']) {
+            'id' => '#'.$record->getKey(),
+            'product' => $this->productName($record),
+            default => $record->getAttribute($audited['name']) ?: '#'.$record->getKey(),
+        };
 
         $this->publisher->publish(FeedTypeEnum::Activity, [
             'tenant_id' => $record->getAttribute('tenant_id') ?? tenant()?->id,
@@ -98,6 +104,19 @@ class FeedRecorder
             'subject_type' => $record::class,
             'subject_id' => $record->getKey(),
             'data' => ['action' => $action, 'label' => $audited['label'], 'changes' => $changes],
+        ]);
+    }
+
+    /** A change that is only known by the table it was made in */
+    public function recordWrite(User $actor, string $action, string $table): void
+    {
+        $label = Str::of($table)->replace('_', ' ')->singular()->toString();
+
+        $this->publisher->publish(FeedTypeEnum::Activity, [
+            'tenant_id' => tenant()?->id,
+            'actor_id' => $actor->id,
+            'title' => ucfirst($action).' '.$label,
+            'data' => ['action' => $action, 'label' => $label, 'changes' => []],
         ]);
     }
 
@@ -134,8 +153,8 @@ class FeedRecorder
         return $changed->take(self::MAX_CHANGES)
             ->map(fn ($value, string $field) => [
                 'field' => Str::of($field)->beforeLast('_id')->headline()->lower()->ucfirst()->toString(),
-                'from' => $this->readable($previous[$field] ?? null),
-                'to' => $this->readable($value),
+                'from' => $this->readable($previous[$field] ?? null, $record->hasCast($field, ['bool', 'boolean'])),
+                'to' => $this->readable($value, $record->hasCast($field, ['bool', 'boolean'])),
             ])
             ->values()
             ->all();
@@ -236,15 +255,27 @@ class FeedRecorder
         ];
     }
 
+    private function productName(Model $record): string
+    {
+        $productId = $record->getAttribute('product_id')
+            ?? DB::table('product_variants')->where('id', $record->getAttribute('product_variant_id'))->value('product_id');
+
+        return DB::table('products')->where('id', $productId)->value('product_name') ?? '#'.$record->getKey();
+    }
+
     private function methodName(mixed $paymentMethodId): ?string
     {
         return DB::table('payment_methods')->where('id', $paymentMethodId)->value('name');
     }
 
-    private function readable(mixed $value): ?string
+    private function readable(mixed $value, bool $isYesOrNo = false): ?string
     {
         if ($value === null || $value === '') {
             return null;
+        }
+
+        if ($isYesOrNo || is_bool($value)) {
+            return $value ? 'Yes' : 'No';
         }
 
         $value = is_scalar($value) ? (string) $value : json_encode($value);

@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 /**
  * Who may see what in the notification app: people see their own shops and only
  * the kinds of record their POS role already lets them view. In the history group
- * an administrator sees every employee, and everyone else only themselves.
+ * people see themselves, or every employee if their role allows it.
  */
 class FeedAccess
 {
@@ -64,6 +64,11 @@ class FeedAccess
         return $this->shops($user)->isNotEmpty() && $this->typesIn($user, $group) !== [];
     }
 
+    public function canSeeEveryEmployee(User $user): bool
+    {
+        return in_array(FeedTypeEnum::Activity->value, $this->types($user), true);
+    }
+
     public function canSeeMessage(User $user, FeedMessage $message): bool
     {
         if (! in_array($message->type->value, $this->types($user), true)) {
@@ -83,7 +88,7 @@ class FeedAccess
         $messages = FeedMessage::query()->where('group', $group);
 
         if ($group === FeedGroupEnum::History) {
-            return $messages->when(! $this->isAdmin($user), fn ($query) => $query->where('actor_id', $user->id));
+            return $messages->when(! $this->canSeeEveryEmployee($user), fn ($query) => $query->where('actor_id', $user->id));
         }
 
         return $messages
@@ -117,7 +122,7 @@ class FeedAccess
                 ->pluck('permissions')->flatten()->pluck('name');
 
             $types = $types->filter(
-                fn (FeedTypeEnum $type) => $type->permission() && $permissions->contains($type->permission())
+                fn (FeedTypeEnum $type) => $permissions->contains($type->permission())
             );
         }
 

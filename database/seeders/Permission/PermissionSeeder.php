@@ -3019,6 +3019,13 @@ class PermissionSeeder extends Seeder
                 'group_name' => 'chat',
             ],
 
+            // ===== Notification app =====
+            [
+                'name' => 'view_employee_activity',
+                'label' => 'Can view the activity of every employee',
+                'group_name' => 'users',
+            ],
+
         ];
 
         // $role = Role::query()->first();
