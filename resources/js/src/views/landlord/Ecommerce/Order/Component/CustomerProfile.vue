@@ -1,11 +1,19 @@
 <script setup>
 import { computed } from "vue"
 import Avatar from "@/views/global/avatar/Avatar.vue";
+import usePermission from "@/composable/permission/usePermission.js";
+import OrderViewButton from "@/views/landlord/Ecommerce/Order/Component/OrderViewButton.vue";
 
 const props = defineProps({
     tableId: {},
-    rowData: {}
+    rowData: {},
+    showViewButton: {
+        type: Boolean,
+        default: false,
+    },
 })
+
+const { canAccess } = usePermission();
 
 const profilePicture = computed(() => {
     if (props.rowData.profile_picture) {
@@ -24,8 +32,9 @@ const profilePicture = computed(() => {
                     {{ rowData?.customer?.name }}
                 </router-link>
             </div>
-            <div class="mx-2 text-muted">
+            <div class="mx-2 text-muted d-flex align-items-center gap-2">
                 {{ rowData?.customer?.phone }}
+                <order-view-button v-if="showViewButton && canAccess('view_order_details')" :order-id="rowData.id" />
             </div>
             <div class="mx-2 text-muted">
                 {{ rowData?.created_at }}

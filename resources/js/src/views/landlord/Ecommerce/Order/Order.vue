@@ -69,7 +69,7 @@ const options = ref({
             title: t('customer'),
             type: 'component',
             key: 'id',
-            componentName: h(CustomerProfile),
+            componentName: h(CustomerProfile, { showViewButton: true }),
         },
         {
             title: t('order_number'),
