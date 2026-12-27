@@ -100,6 +100,58 @@ class FeedTest extends TestCase
         $this->getJson(route('feed_groups.summary', ['shop', 'shop_id' => $this->otherShop->id]))->assertForbidden();
     }
 
+    public function test_the_overview_adds_up_the_day_of_all_your_shops(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-27 12:00', 'Asia/Dhaka'));
+        $this->createSale(['date' => '2026-12-27', 'grand_total' => 300, 'status' => 'paid']);
+        $this->createSale(['date' => '2026-12-27', 'grand_total' => 50, 'status' => 'due', 'tenant_id' => $this->otherShop->id]);
+        $this->createSale(['date' => '2026-12-27', 'grand_total' => 999])->delete();
+        $this->createSale(['date' => '2026-12-26', 'grand_total' => 70]);
+        $this->createSale(['date' => '2026-11-30', 'grand_total' => 5000]);
+        DB::table('expenses')->insert(['tenant_id' => $this->shop->id, 'date' => '2026-12-27', 'amount' => 20]);
+        $this->moneyOn('2026-12-26', 500);
+
+        Sanctum::actingAs($this->createAdmin());
+        $this->getJson(route('feed_overview'))
+            ->assertOk()
+            ->assertJsonPath('result.date', '2026-12-27')
+            ->assertJsonPath('result.total.sales', ['count' => 2, 'total' => 350, 'unpaid' => 1])
+            ->assertJsonPath('result.total.expenses', ['count' => 1, 'total' => 20])
+            ->assertJsonPath('result.total.balance', 480)
+            ->assertJsonPath('result.shops.*.sales.total', [300, 50])
+            ->assertJsonPath('result.days.*.total', [0, 0, 0, 0, 0, 70, 350])
+            ->assertJsonPath('result.month', ['count' => 3, 'total' => 420]);
+        $this->getJson(route('feed_overview', ['date' => '2026-12-26']))
+            ->assertJsonPath('result.total.sales.total', 70)
+            ->assertJsonPath('result.total.balance', 500)
+            ->assertJsonPath('result.days.6.date', '2026-12-27');
+        $this->getJson(route('feed_overview', ['date' => '2026-12-28']))->assertJsonValidationErrorFor('date');
+    }
+
+    public function test_the_overview_leaves_out_other_shops_and_figures_the_role_may_not_view(): void
+    {
+        $this->createSale(['grand_total' => 300, 'date' => now('Asia/Dhaka')->toDateString()]);
+        $this->createSale(['grand_total' => 50, 'date' => now('Asia/Dhaka')->toDateString(), 'tenant_id' => $this->otherShop->id]);
+
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_sales'));
+        $overview = $this->getJson(route('feed_overview'))->assertOk()->json('result');
+        $this->assertSame(['sales'], array_keys($overview['total']));
+        $this->assertSame(['id', 'name', 'sales'], array_keys($overview['shops'][0]));
+        $this->assertCount(1, $overview['shops']);
+        $this->assertEquals(300, $overview['total']['sales']['total']);
+
+        Sanctum::actingAs($this->createEmployee([$this->shop], 'view_daily_closings'));
+        $this->getJson(route('feed_overview'))->assertOk()
+            ->assertJsonMissingPath('result.total.sales')
+            ->assertJsonPath('result.days', [])
+            ->assertJsonPath('result.month', null);
+
+        Sanctum::actingAs($this->createEmployee([$this->shop]));
+        $this->getJson(route('feed_overview'))->assertForbidden();
+        Sanctum::actingAs($this->createEmployee([], 'view_sales'));
+        $this->getJson(route('feed_overview'))->assertForbidden();
+    }
+
     public function test_the_history_shows_everyone_to_an_administrator_and_only_yourself_to_others(): void
     {
         $employee = $this->createEmployee([$this->shop], 'view_sales');

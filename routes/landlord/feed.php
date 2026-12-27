@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Pos\Feed\FeedGroupController;
+use App\Http\Controllers\Pos\Feed\FeedOverviewController;
 use App\Http\Controllers\Pos\Feed\FeedSettingController;
 use App\Http\Middleware\EnsureCanUseNotificationApp;
 use Illuminate\Routing\Router;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 // the shops they work in and the permissions of their role.
 Route::group(['prefix' => 'feed', 'middleware' => EnsureCanUseNotificationApp::class], function (Router $router) {
 
+    $router->get('overview', FeedOverviewController::class)->name('feed_overview');
     $router->get('groups', [FeedGroupController::class, 'index'])->name('feed_groups.index');
     $router->get('groups/{group}/messages', [FeedGroupController::class, 'messages'])->name('feed_groups.messages');
     $router->get('groups/{group}/summary', [FeedGroupController::class, 'summary'])->name('feed_groups.summary');
