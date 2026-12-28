@@ -1,6 +1,7 @@
 <script setup>
 import { Trash } from '@iconoir/vue';
 import { numberWithCurrencySymbol } from '@/utils/helper.js';
+import SellingPriceInput from '@/views/landlord/Ecommerce/offer/Component/SellingPriceInput.vue';
 import { hasInvalidSellingPrice } from '@/views/landlord/Ecommerce/offer/offerProductPrice.js';
 
 defineProps({
@@ -34,7 +35,7 @@ const emit = defineEmits(['remove']);
                     <td><span class="price-text">{{ numberWithCurrencySymbol(product.base_price) }}</span></td>
                     <td>
                         <div class="selling-price-input">
-                            <app-input type="number" :id="`selling_price_${index}`" v-model="product.selling_price" />
+                            <selling-price-input :id="`selling_price_${index}`" v-model="product.selling_price" />
                             <small v-if="hasInvalidSellingPrice(product)" class="text-danger">
                                 {{ $t('enter_a_selling_price_lower_than_the_base_price') }}
                             </small>
