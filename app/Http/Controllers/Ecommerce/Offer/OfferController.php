@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Ecommerce\Offer;
 use App\Exceptions\GeneralException;
 use App\Http\Controllers\Controller;
 use App\Models\Ecommerce\Offer\Offer;
+use App\Services\Pos\Product\VariantSellingPriceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -85,7 +86,7 @@ class OfferController extends Controller
         }
     }
 
-    public function show($id)
+    public function show($id, VariantSellingPriceService $variantSellingPriceService)
     {
         $offer = Offer::query()
             ->with([
@@ -95,7 +96,9 @@ class OfferController extends Controller
             ])
             ->findOrFail($id);
 
-        $products = $offer->products->map(function ($item) {
+        $pricesWithoutOffer = $variantSellingPriceService->withoutOffers($offer->products->pluck('productVariant')->filter());
+
+        $products = $offer->products->map(function ($item) use ($pricesWithoutOffer) {
             $product = $item->product;
             $variant = $item?->productVariant;
             $price = $variant?->price;
@@ -117,6 +120,7 @@ class OfferController extends Controller
                 'sku' => $variant?->sku,
                 'stock' => $variant?->stock,
                 'max_retail_price' => $price?->max_retail_price ?? 0,
+                'price_without_offer' => $pricesWithoutOffer[$item->product_variant_id] ?? 0,
                 'attribute_values' => $attributeValues,
                 'variant_label' => $variantLabel,
                 'product' => [

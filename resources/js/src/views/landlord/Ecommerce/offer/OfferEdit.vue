@@ -1,14 +1,16 @@
 <script setup>
+import appI18n from '@/i18n';
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Trash } from '@iconoir/vue';
+import { useToast } from 'vue-toastification';
 import { OFFERS } from '@/services/endpoints/Ecommerce.js';
-import { numberWithCurrencySymbol } from "@/utils/helper.js";
 
 import { format } from "date-fns";
 import Attachment from "@/views/global/input/uploader/Attachment.vue";
 import MobileImageInput from "@/views/landlord/common/component/MobileImageInput.vue";
 import OfferProductPicker from "@/views/landlord/Ecommerce/offer/Component/OfferProductPicker.vue";
+import OfferProductTable from "@/views/landlord/Ecommerce/offer/Component/OfferProductTable.vue";
+import { discountOf, hasInvalidSellingPrice, withSellingPrice } from "@/views/landlord/Ecommerce/offer/offerProductPrice.js";
 import MediaModal from "@/views/landlord/pos/mediaModal/MediaModal.vue";
 import Axios from "@/services/axios/index.js";
 
@@ -46,6 +48,7 @@ const deletedProductIds = ref([]);
 
 const route = useRoute();
 const router = useRouter();
+const toast = useToast();
 
 const mediaLibraryModal = (field, index = null) => {
     currentImageTarget.value = { field, index };
@@ -68,7 +71,7 @@ const closeMediaModalActive = () => {
 };
 
 const addProductRows = (rows) => {
-    formData.value.products.push(...rows);
+    formData.value.products.push(...rows.map(withSellingPrice));
 };
 
 const removeProductRow = (index) => {
@@ -87,13 +90,14 @@ onMounted(async () => {
         const { data } = await Axios.get(`${OFFERS}/${route.params.id}`);
         Object.assign(formData.value, data);
 
-        formData.value.products = (data.products ?? []).map((row) => ({
+        formData.value.products = (data.products ?? []).map((row) => withSellingPrice({
             id: row.id,
             product_id: Number(row.product_id),
             product_name: row.product?.product_name,
             product_variant_id: row.product_variant_id,
             variant_label: row.variant_label,
             base_price: row.max_retail_price ?? 0,
+            price_without_offer: row.price_without_offer,
             discount_type: row.discount_type ?? 'fixed',
             discount_amount: row.discount_amount ?? 0,
             special_price: row.special_price ?? null,
@@ -105,6 +109,11 @@ onMounted(async () => {
 });
 
 const submit = async () => {
+    if (formData.value.products.some(hasInvalidSellingPrice)) {
+        toast.error(appI18n.global.t('enter_a_selling_price_lower_than_the_base_price'));
+        return;
+    }
+
     try {
         preloader.value = true;
         errors.value = {};
@@ -121,8 +130,7 @@ const submit = async () => {
                 ...(row.id ? { id: row.id } : {}),
                 product_id: Number(row.product_id),
                 product_variant_id: Number(row.product_variant_id),
-                discount_type: row.discount_type,
-                discount_amount: row.discount_amount ?? 0,
+                ...discountOf(row),
                 special_price: row.special_price ?? null,
             })),
             deleted_product_ids: deletedProductIds.value,
@@ -194,54 +202,7 @@ const submit = async () => {
                         </div>
 
                         <div class="col-md-12 mt-4" v-if="(formData.products ?? []).length">
-                            <div class="offer-products-table-wrap">
-                                <table class="offer-products-table">
-                                    <thead>
-                                        <tr>
-                                            <th>{{ $t('product_name') }}</th>
-                                            <th>{{ $t('sku') }}</th>
-                                            <th>{{ $t('base_price') }}</th>
-                                            <th>{{ $t('discount_type') }}</th>
-                                            <th>{{ $t('discount_amount') }}</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(product, index) in formData.products"
-                                            :key="`${product.product_id}_${product.product_variant_id}`">
-                                            <td>
-                                                <div class="product-cell">
-                                                    <div class="product-name">{{ product.product_name }}</div>
-                                                    <div class="variant-label">{{ product.variant_label }}</div>
-                                                </div>
-                                            </td>
-                                            <td><span class="sku-badge">{{ product.sku }}</span></td>
-                                            <td><span class="price-text">{{ numberWithCurrencySymbol(product.base_price) }}</span></td>
-                                            <td>
-                                                <div class="discount-type-toggle">
-                                                    <button type="button" :class="{ active: product.discount_type === 'fixed' }"
-                                                        @click="product.discount_type = 'fixed'">
-                                                        {{ $t('fixed') }}
-                                                    </button>
-                                                    <button type="button" :class="{ active: product.discount_type === 'percentage' }"
-                                                        @click="product.discount_type = 'percentage'">
-                                                        {{ $t('percent') }}
-                                                    </button>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <app-input type="number" :id="`discount_amount_${index}`" class="discount-amount-input"
-                                                    v-model="product.discount_amount" />
-                                            </td>
-                                            <td class="text-end">
-                                                <button type="button" class="row-delete-btn" @click="removeProductRow(index)">
-                                                    <Trash width="16" height="16" />
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                            <offer-product-table :products="formData.products" @remove="removeProductRow" />
                         </div>
 
                         <div class="mt-3">
@@ -262,131 +223,4 @@ const submit = async () => {
     </div>
 </template>
 
-<style scoped lang="scss">
-.offer-products-table-wrap {
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
-}
-
-.offer-products-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0;
-
-    thead th {
-        background: var(--dashboard-bg);
-        color: var(--table-th-font-color);
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .04em;
-        padding: 14px 18px;
-        border-bottom: 1px solid var(--border-color);
-        text-align: left;
-        white-space: nowrap;
-    }
-
-    tbody tr {
-        transition: background-color .15s ease;
-
-        &:hover {
-            background: var(--base-color);
-        }
-
-        &:not(:last-child) td {
-            border-bottom: 1px solid var(--border-color);
-        }
-    }
-
-    tbody td {
-        padding: 14px 18px;
-        vertical-align: middle;
-        font-size: 13.5px;
-        color: var(--font-color);
-    }
-}
-
-.product-cell {
-    .product-name {
-        font-weight: 600;
-        color: var(--black);
-    }
-
-    .variant-label {
-        font-size: 12px;
-        color: #9ca3af;
-        margin-top: 2px;
-    }
-}
-
-.sku-badge {
-    display: inline-block;
-    background: var(--dashboard-bg);
-    color: var(--font-color);
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 6px;
-    letter-spacing: .02em;
-    white-space: nowrap;
-}
-
-.price-text {
-    font-weight: 600;
-    color: var(--black);
-    white-space: nowrap;
-}
-
-.discount-type-toggle {
-    display: inline-flex;
-    background: var(--dashboard-bg);
-    border-radius: 9px;
-    padding: 3px;
-    gap: 2px;
-    width: fit-content;
-
-    button {
-        border: none;
-        background: transparent;
-        padding: 6px 14px;
-        font-size: 12.5px;
-        font-weight: 600;
-        border-radius: 7px;
-        color: var(--table-th-font-color);
-        cursor: pointer;
-        transition: all .15s ease;
-        white-space: nowrap;
-
-        &.active {
-            background: var(--white);
-            color: var(--primary);
-            box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
-        }
-    }
-}
-
-.discount-amount-input {
-    max-width: 120px;
-}
-
-.row-delete-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    border: none;
-    background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all .15s ease;
-
-    &:hover {
-        background: rgba(239, 68, 68, 0.2);
-        color: #dc2626;
-    }
-}
-</style>
+<style scoped lang="scss"></style>

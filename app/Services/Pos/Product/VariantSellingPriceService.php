@@ -34,6 +34,21 @@ class VariantSellingPriceService
     }
 
     /**
+     * What the variants sell for when no offer discounts them.
+     *
+     * @param  Collection<int, ProductVariant>  $variants  with their `price` relation loaded
+     * @return array<int, float> price keyed by variant id
+     */
+    public function withoutOffers(Collection $variants): array
+    {
+        return $variants->mapWithKeys(function (ProductVariant $variant): array {
+            $regularPrice = (float) $variant->price?->max_retail_price;
+
+            return [$variant->id => max(0, round($regularPrice - $this->priceDiscount($variant, $regularPrice), 2))];
+        })->all();
+    }
+
+    /**
      * @param  Collection<int, int>  $variantIds
      * @return Collection<int, \stdClass> active offer lines (discount_type, discount_amount) keyed by variant id
      */

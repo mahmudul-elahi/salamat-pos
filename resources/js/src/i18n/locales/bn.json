@@ -2795,5 +2795,6 @@
     "mobile_banner": "মোবাইলের ব্যানার",
     "choose_variants": "ভ্যারিয়েন্ট নির্বাচন করুন",
     "already_added": "আগেই যোগ করা হয়েছে",
-    "failed_to_load_the_variants": "ভ্যারিয়েন্ট লোড করা যায়নি। আবার চেষ্টা করুন।"
+    "failed_to_load_the_variants": "ভ্যারিয়েন্ট লোড করা যায়নি। আবার চেষ্টা করুন।",
+    "enter_a_selling_price_lower_than_the_base_price": "মূল দামের চেয়ে কম বিক্রয় মূল্য দিন।"
 }

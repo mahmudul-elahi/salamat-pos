@@ -214,8 +214,9 @@ class SelectedController extends Controller
             ->get();
 
         $sellingPrices = $variantSellingPriceService->forVariants($variants);
+        $pricesWithoutOffer = $variantSellingPriceService->withoutOffers($variants);
 
-        return $variants->map(function ($variant) use ($sellingPrices) {
+        return $variants->map(function ($variant) use ($sellingPrices, $pricesWithoutOffer) {
             $joinedAttributes = $variant->attributeValues
                 ->sortBy(fn ($attrValue) => $attrValue->attribute->name)->map(fn ($attrValue) => $attrValue->value)->join(' / ');
 
@@ -224,6 +225,7 @@ class SelectedController extends Controller
                 'product_id' => $variant->product_id,
                 'max_retail_price' => $variant->price?->max_retail_price ?? null,
                 'selling_price' => $variant->price ? $sellingPrices[$variant->id] : null,
+                'price_without_offer' => $pricesWithoutOffer[$variant->id],
                 'product_name' => $variant->product?->product_name ?? null,
                 'warranty_day' => $variant->product?->warranty_day ?? null,
                 'sku' => $variant->sku,

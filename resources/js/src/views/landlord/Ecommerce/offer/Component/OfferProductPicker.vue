@@ -36,6 +36,7 @@ const addVariants = (variants) => {
         product_variant_id: variant.id,
         variant_label: variant.attributes,
         base_price: variant.max_retail_price ?? 0,
+        price_without_offer: variant.price_without_offer,
         discount_type: 'fixed',
         discount_amount: 0,
         special_price: null,

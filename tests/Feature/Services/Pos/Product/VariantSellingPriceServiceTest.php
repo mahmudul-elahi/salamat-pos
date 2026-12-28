@@ -92,6 +92,16 @@ class VariantSellingPriceServiceTest extends TestCase
         $this->assertSame(3999.0, $this->sellingPrice());
     }
 
+    public function test_the_price_without_offers_keeps_only_the_variants_own_discount(): void
+    {
+        $this->setVariantPrice(['discount_fixed' => 700]);
+        $this->addOffer(['start_at' => '2026-11-01 00:00:00', 'end_at' => '2026-11-30 00:00:00'], 'fixed', 1500);
+
+        $variants = ProductVariant::query()->with('price')->get();
+
+        $this->assertSame([self::VARIANT_ID => 3299.0], app(VariantSellingPriceService::class)->withoutOffers($variants));
+    }
+
     /**
      * @param  array<string, mixed>  $discount
      */
