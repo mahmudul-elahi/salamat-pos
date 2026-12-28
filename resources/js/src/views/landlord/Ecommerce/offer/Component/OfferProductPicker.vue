@@ -51,15 +51,15 @@ const addVariants = (variants) => {
 </script>
 
 <template>
-    <div class="d-flex gap-3">
-        <div class="flex-grow-1 picker-select">
+    <div class="product-picker">
+        <div>
             <app-input :key="pickerKey" type="advance-search-select" id="add_product" :label="$t('products')"
                 list-value-field="name" :loading-length="10" v-model="productId" :fetch-url="SELECTED_PRODUCT"
                 :choose-label="$t('select_products')" :errors="errors" />
         </div>
-        <div class="flex-shrink-0">
+        <div>
             <label class="mb-2 invisible" aria-hidden="true">_</label>
-            <button type="button" class="btn btn-primary picker-button px-4" @click="openVariantModal">
+            <button type="button" class="btn btn-primary picker-button w-100" @click="openVariantModal">
                 {{ $t('add') }}
             </button>
         </div>
@@ -70,8 +70,21 @@ const addVariants = (variants) => {
 </template>
 
 <style scoped lang="scss">
-.picker-select {
-    min-width: 0;
+/* On wide screens the select ends in line with the two date fields above it. */
+.product-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 100px;
+    gap: 1rem;
+
+    @media (min-width: 768px) {
+        gap: 1.5rem;
+        grid-template-columns: calc(50% - .75rem) 160px;
+    }
+
+    /* The select's own minimum width would push it over the button on phones. */
+    :deep(.multi-select-control) {
+        min-width: 0;
+    }
 }
 
 /* Same height as the select beside it, also when an error shows under it. */
