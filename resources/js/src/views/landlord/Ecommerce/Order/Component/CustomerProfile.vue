@@ -9,7 +9,7 @@ const props = defineProps({
     rowData: {},
     showViewButton: {
         type: Boolean,
-        default: false,
+        default: true,
     },
 })
 
