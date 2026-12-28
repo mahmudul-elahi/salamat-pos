@@ -20,10 +20,29 @@ const variantsLoading = ref(false);
 
 const lineTotal = computed(() => {
     const qty = Number(props.row.quantity) || 0;
-    const price = Number(props.row.product_price) || 0;
-    const discount = Number(props.row.discount_amount) || 0;
-    return Math.max((price - discount) * qty, 0);
+    return Math.max((Number(props.row.sale_price) || 0) * qty, 0);
 });
+
+const discountAmount = computed(() => Math.max(
+    0,
+    (Number(props.row.product_price) || 0) - (Number(props.row.sale_price) || 0)
+));
+
+const clampSalePrice = () => {
+    props.row.sale_price = Math.max(
+        0,
+        Math.min(Number(props.row.sale_price) || 0, Number(props.row.product_price) || 0)
+    );
+};
+
+const selectVariant = (variant) => {
+    props.row.product_variant_id = variant.id;
+    props.row.product_price = Number(variant.max_retail_price) || 0;
+    props.row.sale_price = Number(variant.discount_percent) > 0
+        ? Number(variant.max_retail_price || 0) * (1 - Number(variant.discount_percent) / 100)
+        : Number(variant.sale_price)
+            || Math.max(0, Number(variant.max_retail_price || 0) - Number(variant.discount_fixed || 0));
+};
 
 const fetchVariants = async (productId) => {
     variants.value = [];
@@ -74,7 +93,7 @@ const variantLabel = (variant) => {
                     <div class="variant-option" :class="{
                         'variant-option--active': row.product_variant_id === variant.id,
                         'variant-option--disabled': variant.stock <= 0,
-                    }" @click="variant.stock > 0 && (row.product_variant_id = variant.id)">
+                    }" @click="variant.stock > 0 && selectVariant(variant)">
                         <div>
                             <div class="fw-semibold">{{ variantLabel(variant) }}</div>
                             <small :class="variant.stock > 0 ? 'text-success' : 'text-danger'">
@@ -89,17 +108,21 @@ const variantLabel = (variant) => {
         </div>
 
         <div class="row g-3 mt-1">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <app-input type="number" :id="`new_item_qty_${index}`" :label="$t('quantity')" label-required
                     v-model="row.quantity" min="1" />
             </div>
-            <div class="col-md-4">
-                <app-input type="number" :id="`new_item_price_${index}`" :label="$t('unit_price')" label-required
-                    v-model="row.product_price" min="0" step="0.01" />
+            <div class="col-md-3">
+                <app-input type="number" :id="`new_item_price_${index}`" :label="$t('mrp')" label-required
+                    v-model="row.product_price" min="0" step="0.01" @input="clampSalePrice" />
             </div>
-            <div class="col-md-4">
-                <app-input type="number" :id="`new_item_discount_${index}`" :label="$t('discount_per_unit')"
-                    v-model="row.discount_amount" min="0" step="0.01" />
+            <div class="col-md-3">
+                <app-input type="number" :id="`new_item_sale_price_${index}`" :label="$t('sale_price')" label-required
+                    v-model="row.sale_price" :max="row.product_price" min="0" step="0.01" @input="clampSalePrice" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">{{ $t('discount_per_unit') }}</label>
+                <div class="form-control bg-light">{{ discountAmount.toFixed(2) }}</div>
             </div>
         </div>
 

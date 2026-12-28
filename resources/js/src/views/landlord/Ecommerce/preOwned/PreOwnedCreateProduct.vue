@@ -46,29 +46,15 @@ const blockNegativePaste = (e) => {
     }
 };
 
-const changeDiscountAmount = (event) => {
-    let value = Number(event.target.value) || 0;
-
-    if (formData.value.discount_type === 'fixed') {
-        // Clamp fixed discount between 1 and subtotal
-        const price = Number(formData.value.price) || 0;
-        if (value < 1) value = 1;
-        if (value > price) value = price;
-    }
-
-    if (formData.value.discount_type === 'percent') {
-        // Clamp percent discount between 1% and 100%
-        if (value < 1) value = 1;
-        if (value > 100) value = 100;
-    }
-
-    formData.value.discount_amount = value;
-    event.target.value = value;
+const syncSellingPrice = () => {
+    const price = Number(formData.value.price) || 0;
+    const sellingPrice = formData.value.sale_price === null || formData.value.sale_price === ''
+        ? price
+        : Math.max(0, Math.min(Number(formData.value.sale_price) || 0, price));
+    formData.value.sale_price = sellingPrice;
+    formData.value.discount_type = 'fixed';
+    formData.value.discount_amount = Math.max(0, price - sellingPrice);
 };
-
-const changeDiscountType = (event) => {
-    formData.value.discount_amount = 0;
-}
 
 const mediaLibraryModal = (type = null) => {
     currentImageType.value = type ?? 'attachments';
@@ -185,6 +171,7 @@ const formData = ref({
     product_variant_id: null,
     description: null,
     price: null,
+    sale_price: null,
     booking_amount: null,
     purchase_point: null,
     serial_number: null,
@@ -197,6 +184,8 @@ const formData = ref({
 const submit = () => {
     Axios.post(PRE_OWANED_PRODUCTS, {
         ...formData.value,
+        discount_type: 'fixed',
+        discount_amount: Math.max(0, (Number(formData.value.price) || 0) - (Number(formData.value.sale_price) || 0)),
         variant_attributes: productVariants.value.map(variant => ({
             attribute_id: variant.attribute_id,
             attribute_value_id: variant.attribute_value_id,
@@ -267,29 +256,20 @@ onMounted(fetchAttributes);
 
                     <!-- PRICE -->
                     <div class="col-md-3">
-                        <app-input type="number" id="special_price" :label="$t('price')" label-required
-                            :errors="$errors(errors, 'price')" :placeholder="$t('enter_price')" v-model="formData.price" />
+                        <app-input type="number" id="special_price" :label="$t('mrp')" label-required
+                            :errors="$errors(errors, 'price')" :placeholder="$t('enter_price')" v-model="formData.price"
+                            @input="syncSellingPrice" />
                     </div>
 
                     <div class="col-md-3">
-
-                        <app-input type="select" id="discount_type" :label="$t('discount_type')"
-                            v-model="formData.discount_type" :options="[
-                                { id: 'fixed', value: 'Fixed' },
-                                { id: 'percent', value: 'Percent' }
-                            ]" :choose-label="$t('choose_a_discount_type')" :errors="$errors(errors, 'discount_type')"
-                            @selectInput="changeDiscountType" />
-
+                        <app-input type="number" id="special_sale_price" :label="$t('sale_price')" label-required
+                            :errors="$errors(errors, 'price')" :placeholder="$t('sale_price')"
+                            v-model="formData.sale_price" :max="formData.price" @input="syncSellingPrice" />
                     </div>
 
                     <div class="col-md-3">
-                        <app-input type="number" id="discount_amount" :label="$t('discount_amount')"
-                            :label-required="formData.discount_type === 'percent' || formData.discount_type === 'fixed'"
-                            v-model.number="formData.discount_amount" :placeholder="$t('discount_amount')"
-                            :disabled="!(formData.discount_type === 'percent' || formData.discount_type === 'fixed')"
-                            min="1" :max="formData.discount_type === 'percent' ? 100 : formData.price"
-                            @keydown="blockInvalidKeys" @paste="blockNegativePaste"
-                            :errors="$errors(errors, 'discount_amount')" @input="changeDiscountAmount" />
+                        <label class="form-label">{{ $t('discount') }}</label>
+                        <div class="form-control bg-light">{{ Math.max(0, (Number(formData.price) || 0) - (Number(formData.sale_price) || 0)) }}</div>
                     </div>
 
                     <!-- BATTERY -->

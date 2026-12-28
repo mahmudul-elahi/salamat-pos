@@ -141,8 +141,7 @@ const updateVariantStockList = () => {
             gtin: '',
             mpn: '',
             max_retail_price: '',
-            discount_percent: '',
-            discount_fixed: '',
+            sale_price: '',
             stock: false,
             selected: false,
         };
@@ -154,6 +153,20 @@ const removeVariant = (index) => {
     if (productVariants.value.length > 1) {
         productVariants.value.splice(index, 1);
         updateVariantStockList();
+    }
+};
+
+const variantDiscount = (variant) => Math.max(
+    0,
+    (Number(variant.max_retail_price) || 0) - (Number(variant.sale_price) || 0)
+);
+
+const syncVariantSalePrice = (variant) => {
+    const maxRetailPrice = Number(variant.max_retail_price) || 0;
+    if (variant.sale_price === '' || variant.sale_price === null) {
+        variant.sale_price = maxRetailPrice;
+    } else {
+        variant.sale_price = Math.max(0, Math.min(Number(variant.sale_price) || 0, maxRetailPrice));
     }
 };
 
@@ -360,8 +373,8 @@ const submit = async () => {
                 gtin: v.gtin ?? '',
                 mpn: v.mpn ?? '',
                 max_retail_price: v.max_retail_price ?? '',
-                discount_percent: v.discount_percent ?? '',
-                discount_fixed: v.discount_fixed ?? '',
+                discount_percent: '',
+                discount_fixed: variantDiscount(v),
                 stock: v.stock ? 1 : 0,
                 selected: v.selected ? 1 : 0,
                 id: v.id ?? '',
@@ -462,7 +475,18 @@ const fetchEditProduct = async () => {
                     JSON.stringify([...v.attribute_values].sort()) === JSON.stringify([...combo.attribute_values].sort())
                 );
 
-                return match ? { ...combo, ...match, stock: !!match.stock, selected: !!match.id } : combo;
+                return match ? {
+                    ...combo,
+                    ...match,
+                    sale_price: Number(match.discount_percent) > 0
+                        ? Number(match.max_retail_price || 0) * (1 - Number(match.discount_percent) / 100)
+                        : match.sale_price ?? Math.max(
+                            0,
+                            Number(match.max_retail_price || 0) - Number(match.discount_fixed || 0)
+                        ),
+                    stock: !!match.stock,
+                    selected: !!match.id,
+                } : combo;
             });
         }
         const colorAttr = data.attributes.find(attr => attr.name?.toLowerCase() === "color");
@@ -856,8 +880,8 @@ onMounted(() => {
                                             <div>{{ $t('variant_title') }}</div>
                                             <div>{{ $t('sku') }}</div>
                                             <div>{{ $t('max_retail_price') }}</div>
-                                            <div>{{ $t('discount_2') }}</div>
-                                            <div>{{ $t('discount_fixed') }}</div>
+                                            <div>{{ $t('sale_price') }}</div>
+                                            <div>{{ $t('discount') }}</div>
                                             <div>{{ $t('in_stock') }}</div>
                                         </div>
 
@@ -906,23 +930,22 @@ onMounted(() => {
                                                 <span class="vs-label d-lg-none">{{ $t('max_retail_price') }}</span>
                                                 <app-input type="number" :id="`variant_max_retail_price_${index}`"
                                                     v-model="item.max_retail_price"
+                                                    @input="syncVariantSalePrice(item)"
                                                     :errors="getVariantError('max_retail_price', item)" />
                                             </div>
 
-                                            <!-- Discount % -->
+                                            <!-- Sale price -->
                                             <div class="vs-cell">
-                                                <span class="vs-label d-lg-none">{{ $t('discount_percent') }}</span>
-                                                <app-input type="number" :id="`variant_discount_percent_${index}`"
-                                                    v-model="item.discount_percent"
-                                                    :errors="getVariantError('discount_percent', item)" />
+                                                <span class="vs-label d-lg-none">{{ $t('sale_price') }}</span>
+                                                <app-input type="number" :id="`variant_sale_price_${index}`"
+                                                    v-model="item.sale_price" :max="item.max_retail_price"
+                                                    min="0" @input="syncVariantSalePrice(item)" />
                                             </div>
 
-                                            <!-- Discount Fixed -->
+                                            <!-- Calculated discount -->
                                             <div class="vs-cell">
-                                                <span class="vs-label d-lg-none">{{ $t('discount_fixed') }}</span>
-                                                <app-input type="number" :id="`variant_discount_fixed_${index}`"
-                                                    v-model="item.discount_fixed"
-                                                    :errors="getVariantError('discount_fixed', item)" />
+                                                <span class="vs-label d-lg-none">{{ $t('discount') }}</span>
+                                                <span>{{ variantDiscount(item) }}</span>
                                             </div>
 
                                             <!-- Stock -->

@@ -69,7 +69,7 @@ const blankRow = () => ({
     product_variant_id: null,
     quantity: 1,
     product_price: 0,
-    discount_amount: 0,
+    sale_price: 0,
 });
 
 const newRows = ref([]);
@@ -79,8 +79,8 @@ const removeRow = (index) => newRows.value.splice(index, 1);
 const newRowsTotal = computed(() => newRows.value.reduce((sum, row) => {
     const qty = Number(row.quantity) || 0;
     const price = Number(row.product_price) || 0;
-    const discount = Number(row.discount_amount) || 0;
-    return sum + Math.max((price - discount) * qty, 0);
+    const salePrice = Number(row.sale_price) || 0;
+    return sum + Math.max(salePrice * qty, 0);
 }, 0));
 
 const selectedItemId = ref(items.value.length === 1 ? items.value[0].id : null);
@@ -99,12 +99,14 @@ const errors = ref({});
 // the backend recomputes and persists the authoritative final_price.
 const quantity = ref(1);
 const unitPrice = ref(0);
-const discountAmount = ref(0);
+const salePrice = ref(0);
+const discountAmount = computed(() => Math.max(0, Number(unitPrice.value || 0) - Number(salePrice.value || 0)));
+const clampSalePrice = () => {
+    salePrice.value = Math.max(0, Math.min(Number(salePrice.value) || 0, Number(unitPrice.value) || 0));
+};
 const lineTotal = computed(() => {
     const qty = Number(quantity.value) || 0;
-    const price = Number(unitPrice.value) || 0;
-    const discount = Number(discountAmount.value) || 0;
-    return Math.max((price - discount) * qty, 0);
+    return Math.max((Number(salePrice.value) || 0) * qty, 0);
 });
 
 // Prevents the productId watcher below from wiping out the variant we just
@@ -166,7 +168,7 @@ const applyItemDefaults = (item) => {
 
     quantity.value = item?.quantity ?? 1;
     unitPrice.value = item?.product_price ?? 0;
-    discountAmount.value = item?.discount_amount ?? 0;
+    salePrice.value = Math.max(0, Number(item?.product_price || 0) - Number(item?.discount_amount || 0));
 
     selectedGiftVariantId.value = item?.gift_product_variant?.product_variant_id ?? null;
     if (canEditGift && item?.gift_product_variant_id) {
@@ -242,8 +244,8 @@ const submit = async () => {
                 errors.value.item = `Product ${line}: please enter a valid unit price.`;
                 return;
             }
-            if (Number(row.discount_amount || 0) > Number(row.product_price)) {
-                errors.value.item = `Product ${line}: discount cannot be greater than the unit price.`;
+            if (Number(row.sale_price || 0) > Number(row.product_price)) {
+                errors.value.item = `Product ${line}: sale price cannot be greater than the unit price.`;
                 return;
             }
         }
@@ -256,7 +258,7 @@ const submit = async () => {
                     product_variant_id: row.product_variant_id,
                     quantity: Number(row.quantity),
                     product_price: Number(row.product_price),
-                    discount_amount: Number(row.discount_amount || 0),
+                    discount_amount: Math.max(0, Number(row.product_price || 0) - Number(row.sale_price || 0)),
                 })),
             });
 
@@ -295,8 +297,8 @@ const submit = async () => {
         errors.value.price = "Please enter a valid unit price.";
         return;
     }
-    if (Number(discountAmount.value || 0) > Number(unitPrice.value)) {
-        errors.value.discount = "Discount cannot be greater than the unit price.";
+    if (Number(salePrice.value || 0) < 0 || Number(salePrice.value || 0) > Number(unitPrice.value)) {
+        errors.value.discount = "Sale price must be between zero and the unit price.";
         return;
     }
 
@@ -308,7 +310,7 @@ const submit = async () => {
             product_variant_id: selectedVariantId.value,
             quantity: Number(quantity.value),
             product_price: Number(unitPrice.value),
-            discount_amount: Number(discountAmount.value || 0),
+            discount_amount: discountAmount.value,
         });
 
         if (hasGift.value) {
@@ -437,16 +439,17 @@ const submit = async () => {
                         <small v-if="errors.quantity" class="text-danger d-block mt-1">{{ errors.quantity }}</small>
                     </div>
                     <div class="col-md-4">
-                        <app-input type="number" id="update_order_price" :label="$t('unit_price')" label-required
-                            v-model="unitPrice" min="0" step="0.01" />
+                        <app-input type="number" id="update_order_price" :label="$t('mrp')" label-required
+                            v-model="unitPrice" min="0" step="0.01" @input="clampSalePrice" />
                         <small v-if="errors.price" class="text-danger d-block mt-1">{{ errors.price }}</small>
                     </div>
                     <div class="col-md-4">
-                        <app-input type="number" id="update_order_discount" :label="$t('discount_per_unit')"
-                            v-model="discountAmount" min="0" step="0.01" />
+                        <app-input type="number" id="update_order_sale_price" :label="$t('sale_price')" label-required
+                            v-model="salePrice" :max="unitPrice" min="0" step="0.01" @input="clampSalePrice" />
                         <small v-if="errors.discount" class="text-danger d-block mt-1">{{ errors.discount }}</small>
                     </div>
                 </div>
+                <p class="text-muted mb-2">{{ $t('discount') }}: <strong>{{ discountAmount.toFixed(2) }}</strong></p>
                 <p class="text-muted mb-4">{{ $t('line_total_after_discount') }}: <strong>{{ lineTotal.toFixed(2) }}</strong></p>
 
                 <div v-if="hasGift" class="mt-4 pt-3 gift-section">

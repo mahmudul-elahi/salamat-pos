@@ -86,8 +86,11 @@ const addProduct = (product) => {
             ...product,
             unit_price: product.unit_price,
             quantity: product.quantity,
-            discount_type: product.discount_type || '',
-            discount_amount: product.discount_amount || '',
+            sale_price: product.discount_type === 'percent'
+                ? Number(product.unit_price || 0) * (1 - Number(product.discount_amount || 0) / 100)
+                : Math.max(0, Number(product.unit_price || 0) - (Number(product.discount_amount || 0) / (Number(product.quantity) || 1))),
+            discount_type: 'fixed',
+            discount_amount: product.discount_amount || 0,
             note: product.note || '',
             total: calculateProductTotal(product),
         });
@@ -120,42 +123,13 @@ const blockNegativePaste = (e) => {
         e.preventDefault();
     }
 };
-const changeDiscountType = (event, product) => {
-    product.discount_type = event.target.name;
-    product.discount_amount = '';
-}
-// Discount with validation
-
-const validateDiscountAmount = (product) => {
-    let value = Number(product.discount_amount) || 0;
-    const unitPrice = Number(product.unit_price) || 0;
-
-    if (product.discount_type === 'fixed') {
-        // Min 0, max unit price
-        if (value < 0) value = 0;
-        if (value > unitPrice) value = unitPrice;
-    }
-
-    if (product.discount_type === 'percent') {
-        // Min 0, max 100
-        if (value < 0) value = 0;
-        if (value > 100) value = 100;
-    }
-
-    product.discount_amount = value;
+const syncSalePrice = (product) => {
+    product.sale_price = Math.max(0, Math.min(Number(product.sale_price) || 0, Number(product.unit_price) || 0));
 };
 
 // Function to calculate total per product considering discount
 const calculateProductTotal = (product) => {
-    let total = product.unit_price * product.quantity;
-
-    if (product.discount_type === 'fixed') {
-        total -= Number(product.discount_amount || 0);
-    } else if (product.discount_type === 'percent') {
-        total -= (total * Number(product.discount_amount || 0) / 100);
-    }
-
-    return total < 0 ? 0 : total;
+    return Math.max(0, Number(product.sale_price || 0) * Number(product.quantity || 0));
 };
 
 // Subtotal for all products
@@ -167,15 +141,7 @@ const subtotal = computed(() => {
 
 // Function to calculate discount amount for a single product
 const calculateDiscount = (product) => {
-    const totalPrice = Number(product.unit_price) * Number(product.quantity);
-
-    if (product.discount_type === 'fixed') {
-        return Math.min(Number(product.discount_amount || 0), totalPrice);
-    } else if (product.discount_type === 'percent') {
-        return totalPrice * (Number(product.discount_amount || 0) / 100);
-    } else {
-        return 0; // none
-    }
+    return Math.max(0, (Number(product.unit_price || 0) - Number(product.sale_price || 0)) * Number(product.quantity || 0));
 };
 
 // Total discount for all products
@@ -256,8 +222,8 @@ const submit = async () => {
                 serial_number: product.serial_number,
                 quantity: product.quantity,
                 unit_price: product.unit_price,
-                discount_type: product.discount_type || '',
-                discount_amount: product.discount_amount || '',
+                discount_type: 'fixed',
+                discount_amount: calculateDiscount(product),
                 note: product.note || '',
             }
         })
@@ -314,7 +280,10 @@ const fetchSaleReturnData = async () => {
             quantity: item.quantity,
             unit_price: item.price,
             purchase_price: item.purchase_price,
-            discount_type: item.discount_type,
+            sale_price: item.discount_type === 'percent'
+                ? Number(item.price || 0) * (1 - Number(item.discount_amount || 0) / 100)
+                : Math.max(0, Number(item.price || 0) - (Number(item.discount_amount || 0) / (Number(item.quantity) || 1))),
+            discount_type: 'fixed',
             discount_amount: item.discount_amount,
             note: item.note || '',
             status: item.status || '',
@@ -397,7 +366,7 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                         <th>{{ $t('serial_imei_no') }}</th>
                                         <th>{{ $t('unit_price') }}</th>
                                         <th>{{ $t('quantity') }}</th>
-                                        <th>{{ $t('discount') }}</th>
+                                        <th>{{ $t('sale_price') }}</th>
                                         <th>{{ $t('total_price') }}</th>
                                         <th>{{ $t('action') }}</th>
                                     </tr>
@@ -431,33 +400,13 @@ const getItemsError = (field, index) => errors.value[`items.${index}.${field}`]?
                                         </td>
                                         <td>
 
-                                            <div class="d-flex">
-                                                <div class="form-check">
-                                                    <label class="form-check-label mx-2" :for="`${index}_fixed`">
-                                                        {{ $t("fixed") }}
-                                                    </label>
-                                                    <input :id="`${index}_fixed`" class="form-check-input"
-                                                        type="checkbox" :checked="product.discount_type === 'fixed'"
-                                                        @click="changeDiscountType($event, product)" name="fixed">
-                                                </div>
-
-                                                <div class="form-check">
-                                                    <label class="form-check-label mx-2" :for="`${index}_percent`">{{
-                                                        $t("percent") }}</label>
-                                                    <input :id="`${index}_percent`" class="form-check-input"
-                                                        type="checkbox" :checked="product.discount_type === 'percent'"
-                                                        @click="changeDiscountType($event, product)" name="percent">
-                                                </div>
-
-                                            </div>
-
-
                                             <app-input type="number" class="w-70" :id="`discount_${index}`"
-                                                v-model="product.discount_amount" :placeholder="$t('amount')"
+                                                v-model="product.sale_price" :placeholder="$t('sale_price')"
+                                                :max="product.unit_price"
                                                 @keydown="blockInvalidKeys" @paste="blockNegativePaste"
-                                                @input="validateDiscountAmount(product)"
-                                                :readonly="!product.discount_type" min="1"
+                                                @input="syncSalePrice(product)" min="0"
                                                 :errors="getItemsError('discount_amount', index)" />
+                                            <span class="text-muted small">{{ $t('discount') }}: {{ calculateDiscount(product) }}</span>
 
 
                                         </td>

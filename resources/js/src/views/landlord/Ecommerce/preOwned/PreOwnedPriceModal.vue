@@ -20,15 +20,11 @@ const emit = defineEmits(['close']);
 const { t } = useI18n();
 const toast = useToast();
 
-const discountTypeOptions = [
-    { id: 'percent', name: t('percent') },
-    { id: 'fixed', name: t('fixed') },
-];
-
 const item = ref({
     price: props.preOwned.price,
-    discount_type: props.preOwned.discount_type ?? null,
-    discount_amount: props.preOwned.discount_amount ?? null,
+    sale_price: props.preOwned.discount_type === 'percent'
+        ? Number(props.preOwned.price || 0) * (1 - Number(props.preOwned.discount_amount || 0) / 100)
+        : Math.max(0, Number(props.preOwned.price || 0) - Number(props.preOwned.discount_amount || 0)),
     box: !!props.preOwned.box,
 });
 
@@ -42,27 +38,17 @@ const original = ref(JSON.parse(JSON.stringify(item.value)));
 
 const isDirty = computed(() =>
     String(item.value.price) !== String(original.value.price) ||
-    (item.value.discount_type ?? '') !== (original.value.discount_type ?? '') ||
-    String(item.value.discount_amount ?? '') !== String(original.value.discount_amount ?? '') ||
+    String(item.value.sale_price ?? '') !== String(original.value.sale_price ?? '') ||
     item.value.box !== original.value.box
 );
 
-// Fixed discount can't exceed the price; percent discount can't exceed 100%
-// — matches the backend's own max:100 / lte:price validation.
-const clampAmount = (value) => {
-    let discountAmount = Number(value.discount_amount || 0);
-    let discountType = value.discount_type;
-    let price = Number(value.price || 0);
+const discountAmount = computed(() => Math.max(
+    0,
+    (Number(item.value.price) || 0) - (Number(item.value.sale_price) || 0)
+));
 
-    if (Number.isNaN(discountAmount)) return value;
-
-    if (discountType === 'percent') {
-        discountAmount = Math.min(discountAmount, 100);
-    } else if (discountType === 'fixed') {
-        return price > discountAmount ? price : discountAmount;
-    }
-    return 0;
-
+const clampSellingPrice = () => {
+    item.value.sale_price = Math.max(0, Math.min(Number(item.value.sale_price) || 0, Number(item.value.price) || 0));
 };
 
 const buttonLoader = ref(false);
@@ -72,8 +58,8 @@ const save = async () => {
         buttonLoader.value = true;
         const { data } = await Axios.patch(`${PRE_OWANED_PRODUCTS}/${props.preOwned.id}/price`, {
             price: item.value.price,
-            discount_type: item.value.discount_type || null,
-            discount_amount: item.value.discount_type ? item.value.discount_amount : null,
+            discount_type: 'fixed',
+            discount_amount: discountAmount.value,
             box: item.value.box,
         });
         original.value = JSON.parse(JSON.stringify(item.value));
@@ -97,9 +83,9 @@ const save = async () => {
                 <!-- Table Header (desktop only) -->
                 <div class="variant-header d-none d-md-grid">
                     <div>{{ t('product') }}</div>
-                    <div>{{ t('discount_type') }}</div>
-                    <div>{{ t('discount_amount') }}</div>
-                    <div>{{ t('price') }}</div>
+                    <div>{{ t('mrp') }}</div>
+                    <div>{{ t('sale_price') }}</div>
+                    <div>{{ t('discount') }}</div>
                     <div>{{ t('box') }}</div>
                     <div class="text-end">{{ t('action') }}</div>
                 </div>
@@ -117,25 +103,23 @@ const save = async () => {
                         <span v-if="isDirty" class="dirty-badge">{{ t('modified') }}</span>
                     </div>
 
-                    <!-- Discount Type -->
+                    <!-- Original price -->
                     <div class="variant-field">
-                        <span class="field-label d-md-none">{{ t('discount_type') }}</span>
-                        <app-input type="select" id="pre_owned_discount_type" list-key-field="id"
-                            list-value-field="name" v-model="item.discount_type" :options="discountTypeOptions"
-                            :choose-label="t('none')" />
+                        <span class="field-label d-md-none">{{ t('mrp') }}</span>
+                        <app-input type="number" id="pre_owned_price" v-model="item.price" @input="clampSellingPrice" />
                     </div>
 
-                    <!-- Discount Amount -->
+                    <!-- Sale Price -->
                     <div class="variant-field">
-                        <span class="field-label d-md-none">{{ t('discount_amount') }}</span>
-                        <app-input type="number" id="pre_owned_discount_amount" v-model="item.discount_amount"
-                            :disabled="!item.discount_type" @input="clampAmount(item)" />
+                        <span class="field-label d-md-none">{{ t('sale_price') }}</span>
+                        <app-input type="number" id="pre_owned_sale_price" v-model="item.sale_price"
+                            :max="item.price" @input="clampSellingPrice" />
                     </div>
 
-                    <!-- Price -->
+                    <!-- Calculated Discount -->
                     <div class="variant-field">
-                        <span class="field-label d-md-none">{{ t('price') }}</span>
-                        <app-input type="number" id="pre_owned_price" v-model="item.price" />
+                        <span class="field-label d-md-none">{{ t('discount') }}</span>
+                        <span>{{ discountAmount }}</span>
                     </div>
 
                     <!-- Box toggle -->

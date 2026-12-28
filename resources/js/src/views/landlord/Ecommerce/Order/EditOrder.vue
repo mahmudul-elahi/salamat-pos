@@ -61,10 +61,10 @@ const blockNegativePaste = (e) => {
         e.preventDefault();
     }
 };
-const changeDiscountType = (event, product) => {
-    product.discount_type = event.target.name;
-    product.discount_amount = '';
-}
+const syncSalePrice = (product) => {
+    const mrp = Number(product.purchase_price) || 0;
+    product.sale_price = Math.max(0, Math.min(Number(product.sale_price) || 0, mrp));
+};
 
 const payments = ref([
     { payment_method_id: null, amount: 0 }
@@ -87,34 +87,10 @@ const totalReceivedAmount = computed(() => {
     return payments.value.reduce((sum, p) => sum + Number(p.amount || 0), 0);
 });
 
-const validateDiscountAmount = (product) => {
-    let value = Number(product.discount_value) || 0;
-
-    if (product.discount_type === 'fixed') {
-        product.discount_value = Math.min(value, product.price);
-    }
-
-    if (product.discount_type === 'percent') {
-        product.discount_value = Math.min(value, 100);
-    }
-};
 // Function to calculate total per product considering discount
 const calculateProductTotal = (product) => {
-    const price = Number(product.purchase_price) || 0;
-
     const qty = Number(product.quantity) || 1;
-    let total = price * qty;
-
-    if (product.discount_type === 'fixed') {
-        total -= Number(product.discount_value || 0);
-    }
-
-    if (product.discount_type === 'percent') {
-        total -= total * (Number(product.discount_value || 0) / 100);
-    }
-
-    total = Math.max(total, 0);
-    return Math.round(total * 100) / 100;
+    return Math.round((Number(product.sale_price || 0) * qty) * 100) / 100;
 };
 
 
@@ -127,15 +103,7 @@ const subtotal = computed(() =>
 const calculateDiscount = (product) => {
     const price = Number(product.purchase_price) || 0;
     const qty = Number(product.quantity) || 1;
-    let discount = 0;
-
-    if (product.discount_type === 'fixed') {
-        discount = Number(product.discount_value || 0) * qty;
-    } else if (product.discount_type === 'percent') {
-        discount = price * (Number(product.discount_value || 0) / 100) * qty;
-    }
-
-    return discount;
+    return Math.max(0, price - Number(product.sale_price || 0)) * qty;
 };
 
 // Total discount for all products
@@ -224,10 +192,9 @@ const fetchOrderData = async () => {
             product_variant_id: item.product_variant_id,
             name: item.product?.product_name,
             sku: item.variant?.sku || item.product?.sku,
-            price: Number(item.product_price),
             quantity: Number(item.quantity),
             purchase_price: Number(item.product_price),
-            price: Number(item.final_price),
+            sale_price: Math.max(0, Number(item.product_price || 0) - Number(item.discount_amount || 0)),
             discount_type: item.discount_type,
             discount_value: Number(item.discount_value),
             discount_amount: Number(item.discount_amount),
@@ -265,16 +232,7 @@ const submit = async () => {
     errors.value = {};
     const calculateDiscountAmount = (product) => {
         const price = Number(product.purchase_price) || 0;
-        const qty = Number(product.quantity) || 1;
-        let discount = 0;
-
-        if (product.discount_type === 'fixed') {
-            discount = Number(product.discount_value || 0) * qty;
-        } else if (product.discount_type === 'percent') {
-            discount = price * (Number(product.discount_value || 0) / 100) * qty;
-        }
-
-        return Math.round(discount * 100) / 100; // rounding to 2 decimals
+        return Math.round(Math.max(0, price - Number(product.sale_price || 0)) * 100) / 100;
     };
 
     // Build plain object first
@@ -301,9 +259,9 @@ const submit = async () => {
                 variant_id: product.product_variant_id,
                 // serial_number: product.serial_number,
                 quantity: product.quantity,
-                unit_price: product.price,
-                discount_type: product.discount_type || '',
-                discount_value: product.discount_value || 0,
+                unit_price: product.purchase_price,
+                discount_type: 'fixed',
+                discount_value: Math.max(0, Number(product.purchase_price || 0) - Number(product.sale_price || 0)),
                 discount_amount: calculateDiscountAmount(product),
                 note: product.note,
             }
@@ -449,7 +407,7 @@ const isCustomerCloseModal = () => {
                                         <th>{{ $t('product_name') }}</th>
                                         <th>{{ $t('sku') }}</th>
                                         <th>{{ $t('p_price') }}</th>
-                                        <th>{{ $t('mrp') }}</th>
+                                        <th>{{ $t('sale_price') }}</th>
                                         <th>{{ $t('quantity') }}</th>
                                         <th>{{ $t('discount') }}</th>
                                         <th>{{ $t('total_price') }}</th>
@@ -474,13 +432,15 @@ const isCustomerCloseModal = () => {
                                         <td>
                                             <app-input type="number"
                                                 class="w-70"
-                                                :id="`mrp_${index}`"
-                                                v-model="product.price"
-                                                :placeholder="$t('mrp')"
+                                                :id="`sale_price_${index}`"
+                                                v-model="product.sale_price"
+                                                :placeholder="$t('sale_price')"
+                                                :max="product.purchase_price"
+                                                @input="syncSalePrice(product)"
                                                 @keydown="blockInvalidKeys"
                                                 @paste="blockNegativePaste"
                                                 min="1"
-                                                :errors="getItemsError('price', index)" />
+                                                :errors="getItemsError('discount_amount', index)" />
 
                                         </td>
                                         <td>
@@ -488,44 +448,7 @@ const isCustomerCloseModal = () => {
                                         </td>
                                         <td>
 
-                                            <div class="d-flex">
-                                                <div class="form-check">
-                                                    <label class="form-check-label mx-2" :for="`${index}_fixed`">
-                                                        {{ $t("fixed") }}
-                                                    </label>
-                                                    <input :id="`${index}_fixed`"
-                                                        class="form-check-input"
-                                                        type="checkbox"
-                                                        :checked="product.discount_type === 'fixed'"
-                                                        @click="changeDiscountType($event, product)"
-                                                        name="fixed">
-                                                </div>
-
-                                                <div class="form-check">
-                                                    <label class="form-check-label mx-2"
-                                                        :for="`${index}_percent`">{{ $t("percent") }}</label>
-                                                    <input :id="`${index}_percent`"
-                                                        class="form-check-input"
-                                                        type="checkbox"
-                                                        :checked="product.discount_type === 'percent'"
-                                                        @click="changeDiscountType($event, product)"
-                                                        name="percent">
-                                                </div>
-
-                                            </div>
-
-
-                                            <app-input type="number"
-                                                class="w-70"
-                                                :id="`discount_${index}`"
-                                                v-model="product.discount_value"
-                                                :placeholder="$t('amount')"
-                                                @keydown="blockInvalidKeys"
-                                                @paste="blockNegativePaste"
-                                                @input="validateDiscountAmount(product)"
-                                                :readonly="!product.discount_type"
-                                                min="1"
-                                                :errors="getItemsError('discount_value', index)" />
+                                            <span>{{ Math.max(0, Number(product.purchase_price || 0) - Number(product.sale_price || 0)) }}</span>
 
 
                                         </td>
