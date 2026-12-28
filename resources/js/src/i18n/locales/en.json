@@ -2807,5 +2807,8 @@
     "mobile_image_hint": "Shown on phones.",
     "remove_mobile_image": "Remove mobile image",
     "added": "Added",
-    "mobile_banner": "Mobile Banner"
+    "mobile_banner": "Mobile Banner",
+    "choose_variants": "Choose Variants",
+    "already_added": "Already added",
+    "failed_to_load_the_variants": "Failed to load the variants. Please try again."
 }

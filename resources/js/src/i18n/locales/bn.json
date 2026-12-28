@@ -2792,5 +2792,8 @@
     "mobile_image_hint": "ফোনে দেখাবে।",
     "remove_mobile_image": "মোবাইলের ছবি সরান",
     "added": "যোগ করা হয়েছে",
-    "mobile_banner": "মোবাইলের ব্যানার"
+    "mobile_banner": "মোবাইলের ব্যানার",
+    "choose_variants": "ভ্যারিয়েন্ট নির্বাচন করুন",
+    "already_added": "আগেই যোগ করা হয়েছে",
+    "failed_to_load_the_variants": "ভ্যারিয়েন্ট লোড করা যায়নি। আবার চেষ্টা করুন।"
 }

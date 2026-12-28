@@ -168,96 +168,100 @@ onMounted(() => {
 <template>
     <div class="content-wrapper">
         <app-breadcrumb :page-title="$t('general_setting')" />
-    <div class="form-center-loader d-flex justify-content-center" v-if="pageLoader">
-        <app-loader />
-    </div>
-    <form v-else>
-        <div class="mb-4">
-            <app-input type="text" id="companyName" :label="$t('company_name')" label-required
-                :placeholder="$t('company_name')" v-model="formData.company_name"
-                :errors="$errors(errors, 'company_name')" />
+        <div class="form-center-loader d-flex justify-content-center" v-if="pageLoader">
+            <app-loader />
         </div>
+        <div v-else class="card">
+            <div class="card-body">
+                <form>
+                    <div class="mb-4">
+                        <app-input type="text" id="companyName" :label="$t('company_name')" label-required
+                            :placeholder="$t('company_name')" v-model="formData.company_name"
+                            :errors="$errors(errors, 'company_name')" />
+                    </div>
 
-        <div class="mb-4">
-            <app-input type="text" id="address" :label="$t('address')" :placeholder="$t('address')"
-                v-model="formData.company_address" :errors="$errors(errors, 'company_address')" />
-        </div>
-        <div class="mb-4">
-            <app-input type="tel" id="phone_number" :label="$t('phone_number')" :placeholder="$t('phone_number')"
-                v-model="formData.company_phone" :errors="$errors(errors, 'company_phone')" />
-        </div>
-        <div class="mb-4">
-            <app-input type="email" id="email_address" :label="$t('email_address')" :placeholder="$t('email_address')"
-                v-model="formData.company_email" :errors="$errors(errors, 'company_email')" />
-        </div>
-        <div class="mb-4">
-            <app-input type="text" id="company_website" :label="$t('website')" :placeholder="$t('website')"
-                v-model="formData.company_website" :errors="$errors(errors, 'company_website')" />
-        </div>
+                    <div class="mb-4">
+                        <app-input type="text" id="address" :label="$t('address')" :placeholder="$t('address')"
+                            v-model="formData.company_address" :errors="$errors(errors, 'company_address')" />
+                    </div>
+                    <div class="mb-4">
+                        <app-input type="tel" id="phone_number" :label="$t('phone_number')" :placeholder="$t('phone_number')"
+                            v-model="formData.company_phone" :errors="$errors(errors, 'company_phone')" />
+                    </div>
+                    <div class="mb-4">
+                        <app-input type="email" id="email_address" :label="$t('email_address')" :placeholder="$t('email_address')"
+                            v-model="formData.company_email" :errors="$errors(errors, 'company_email')" />
+                    </div>
+                    <div class="mb-4">
+                        <app-input type="text" id="company_website" :label="$t('website')" :placeholder="$t('website')"
+                            v-model="formData.company_website" :errors="$errors(errors, 'company_website')" />
+                    </div>
 
-        <div class="mb-4">
-            <app-input type="text" id="currency_symbol" :label="$t('currency_and_symbol')" label-required
-                v-model="formData.currency_symbol" :placeholder="$t('currency_and_symbol')"
-                :errors="$errors(errors, 'currency_symbol')" />
-            <app-note class="mt-2" :message="$t('pdf_will_not_support_all_currency_symbols')" />
-        </div>
+                    <div class="mb-4">
+                        <app-input type="text" id="currency_symbol" :label="$t('currency_and_symbol')" label-required
+                            v-model="formData.currency_symbol" :placeholder="$t('currency_and_symbol')"
+                            :errors="$errors(errors, 'currency_symbol')" />
+                        <app-note class="mt-2" :message="$t('pdf_will_not_support_all_currency_symbols')" />
+                    </div>
 
-        <div class="mb-4">
-            <app-input type="select" id="date_format" :label="$t('date_format')" label-required list-value-field="name"
-                v-model="formData.date_format" :options="dateFormatList" :selected-disable="false"
-                :choose-label="$t('choose_a_date_format')" :errors="$errors(errors, 'date_format')" />
-        </div>
+                    <div class="mb-4">
+                        <app-input type="select" id="date_format" :label="$t('date_format')" label-required list-value-field="name"
+                            v-model="formData.date_format" :options="dateFormatList" :selected-disable="false"
+                            :choose-label="$t('choose_a_date_format')" :errors="$errors(errors, 'date_format')" />
+                    </div>
 
-        <div class="mb-4">
-            <input-label label-id="decimal_separator" :label="$t('decimal_separator')" :required="true" />
-            <div>
-                <app-input type="radio" id="decimal_separator" radio-checkbox-name="decimal_separator"
-                    @changeRadio="changeValue('decimal_separator')" list-value-field="name"
-                    v-model="formData.decimal_separator" :options="decimalSeparatorList" />
+                    <div class="mb-4">
+                        <input-label label-id="decimal_separator" :label="$t('decimal_separator')" :required="true" />
+                        <div>
+                            <app-input type="radio" id="decimal_separator" radio-checkbox-name="decimal_separator"
+                                @changeRadio="changeValue('decimal_separator')" list-value-field="name"
+                                v-model="formData.decimal_separator" :options="decimalSeparatorList" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <input-label label-id="thousand_separator" :label="$t('thousand_separator')" :required="true" />
+                        <div>
+                            <app-input type="radio" id="thousand_separator" radio-checkbox-name="thousand_separator"
+                                @changeRadio="changeValue('thousand_separator')" list-value-field="name"
+                                v-model="formData.thousand_separator" :options="thousandSeparatorList" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <input-label label-id="currency_position" :label="$t('currency_position')" :required="true" />
+                        <div>
+                            <app-input type="radio" id="currency_position" radio-checkbox-name="currency_position"
+                                list-value-field="name" v-model="formData.currency_position" :options="currencyPositionList" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <Attachment :label="$t('change_logo')" label-required v-model="formData.company_logo"
+                            @changeFile="changeCompanyLogo($event)" :error="$errors(errors, 'company_logo')"
+                            :recommended-size="$t('logo_recommended_size')" :recommended-file-size="$t('setting_file_size')" />
+                    </div>
+
+
+                    <div class="mb-4">
+                        <Attachment :label="$t('change_icon')" label-required v-model="formData.company_icon"
+                            @changeFile="changeCompanyIcon($event)" :error="$errors(errors, 'company_icon')"
+                            :recommended-size="$t('icon_recommended_size')" :recommended-file-size="$t('setting_file_size')" />
+                    </div>
+                    <div class="mb-4">
+                        <Attachment :label="$t('change_banner')" label-required v-model="formData.company_banner"
+                            @changeFile="changeCompanyBanner($event)" :error="$errors(errors, 'company_banner')"
+                            :recommended-size="$t('banner_recommended_size')" :recommended-file-size="$t('setting_file_size')" />
+                    </div>
+
+                    <button type="button" class="btn btn-primary shadow mt-3" :disabled="preloader" @click.prevent="submit">
+                        <app-button-loader v-if="preloader" />
+                        <Download />
+                        {{ $t('update') }}
+                    </button>
+                </form>
             </div>
         </div>
-
-        <div class="mb-4">
-            <input-label label-id="thousand_separator" :label="$t('thousand_separator')" :required="true" />
-            <div>
-                <app-input type="radio" id="thousand_separator" radio-checkbox-name="thousand_separator"
-                    @changeRadio="changeValue('thousand_separator')" list-value-field="name"
-                    v-model="formData.thousand_separator" :options="thousandSeparatorList" />
-            </div>
-        </div>
-
-        <div class="mb-4">
-            <input-label label-id="currency_position" :label="$t('currency_position')" :required="true" />
-            <div>
-                <app-input type="radio" id="currency_position" radio-checkbox-name="currency_position"
-                    list-value-field="name" v-model="formData.currency_position" :options="currencyPositionList" />
-            </div>
-        </div>
-
-        <div class="mb-4">
-            <Attachment :label="$t('change_logo')" label-required v-model="formData.company_logo"
-                @changeFile="changeCompanyLogo($event)" :error="$errors(errors, 'company_logo')"
-                :recommended-size="$t('logo_recommended_size')" :recommended-file-size="$t('setting_file_size')" />
-        </div>
-
-
-        <div class="mb-4">
-            <Attachment :label="$t('change_icon')" label-required v-model="formData.company_icon"
-                @changeFile="changeCompanyIcon($event)" :error="$errors(errors, 'company_icon')"
-                :recommended-size="$t('icon_recommended_size')" :recommended-file-size="$t('setting_file_size')" />
-        </div>
-        <div class="mb-4">
-            <Attachment :label="$t('change_banner')" label-required v-model="formData.company_banner"
-                @changeFile="changeCompanyBanner($event)" :error="$errors(errors, 'company_banner')"
-                :recommended-size="$t('banner_recommended_size')" :recommended-file-size="$t('setting_file_size')" />
-        </div>
-
-        <button type="button" class="btn btn-primary shadow mt-3" :disabled="preloader" @click.prevent="submit">
-            <app-button-loader v-if="preloader" />
-            <Download />
-            {{ $t('update') }}
-        </button>
-    </form>
     </div>
 </template>
 

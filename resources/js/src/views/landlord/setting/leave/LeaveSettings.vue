@@ -131,7 +131,7 @@ onMounted(fetchSettings);
 
             <!-- Footer: Save + Assign Leaves -->
             <div class="ls-footer">
-                <button type="submit" class="btn ls-save-btn d-flex align-items-center gap-2" :disabled="preloader">
+                <button type="submit" class="btn btn-primary align-self-end d-flex align-items-center gap-2" :disabled="preloader">
                     <app-button-loader v-if="preloader" />
                     <CheckCircle v-else />
                     {{ $t('save_settings') }}
@@ -262,34 +262,5 @@ onMounted(fetchSettings);
     margin: 0;
     line-height: 1.5;
     max-width: 540px;
-}
-
-/* ── Save button ──────────────────────────────── */
-.ls-save-btn {
-    background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, color-mix(in srgb, var(--primary-color, #4f46e5) 75%, #7c3aed) 100%);
-    color: #fff;
-    border: none;
-    padding: 10px 24px;
-    font-weight: 600;
-    font-size: 14px;
-    border-radius: 10px;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
-    transition: box-shadow 0.2s ease, transform 0.15s ease, opacity 0.15s ease;
-
-    &:hover:not(:disabled) {
-        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
-        transform: translateY(-1px);
-        color: #fff;
-    }
-
-    &:active:not(:disabled) {
-        transform: translateY(0);
-        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
-    }
-
-    &:disabled {
-        opacity: 0.65;
-        cursor: not-allowed;
-    }
 }
 </style>
