@@ -4,6 +4,7 @@ namespace App\Filters\Pos\Sale;
 
 use App\Exceptions\GeneralException;
 use App\Filters\Pos\Shop\ShopFilter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 class SaleFilter extends ShopFilter
@@ -17,10 +18,31 @@ class SaleFilter extends ShopFilter
                     ->orWhere($table.'.invoice_number', 'like', "%{$search}%")
                     ->orWhereHas('items', function ($itemQuery) use ($search) {
                         $itemQuery->where('serial_number', 'like', "%{$search}%");
-                    });
+                    })
+                    ->orWhereHas('contact', fn ($contactQuery) => $this->matchCustomer($contactQuery, $search));
             });
         });
 
+    }
+
+    /**
+     * Matches a customer by name or phone. Phones are stored both as 017... and
+     * +88017..., so the country code is dropped from what was typed. Fewer than
+     * five digits is left to the invoice number, or a search for invoice 3818
+     * would also list every phone containing 3818.
+     */
+    private function matchCustomer(Builder $contactQuery, string $search): void
+    {
+        $name = preg_replace('/\s+/u', '%', trim($search));
+        $phone = preg_replace('/^(\+?88)(?=01)/', '', preg_replace('/[\s-]+/', '', $search));
+
+        $contactQuery->where(function ($query) use ($name, $phone) {
+            $query->where('name', 'like', "%{$name}%");
+
+            if (preg_match('/^\+?\d{5,}$/', $phone)) {
+                $query->orWhere('phone', 'like', "%{$phone}%");
+            }
+        });
     }
 
     public function status($status = null): void
