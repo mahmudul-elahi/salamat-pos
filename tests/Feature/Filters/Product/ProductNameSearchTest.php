@@ -140,6 +140,44 @@ class ProductNameSearchTest extends TestCase
         ];
     }
 
+    public function test_a_product_whose_whole_name_was_typed_comes_before_names_with_more_of_the_words(): void
+    {
+        foreach (['Soundcore AeroFit 2', 'WiWU O502 Openbuds ANC Open-Ear Wireless Earbuds', 'UGREEN ClipBuds Pro Open-ear Wireless Earbuds'] as $name) {
+            DB::table('products')->insert(['product_name' => $name]);
+        }
+        request()->merge(['search' => 'Anker Soundcore AeroFit 2 Open-Ear Wireless Earbuds']);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name');
+
+        $this->assertSame('Soundcore AeroFit 2', $names->first());
+        $this->assertContains('WiWU O502 Openbuds ANC Open-Ear Wireless Earbuds', $names);
+    }
+
+    public function test_a_name_that_only_starts_like_a_typed_word_is_not_a_whole_name(): void
+    {
+        foreach (['Xiaomi Redmi 20000mAh Fast Charging Power Bank', 'Redmi 15'] as $name) {
+            DB::table('products')->insert(['product_name' => $name]);
+        }
+        request()->merge(['search' => 'Redmi 15W Fast Charge Power Bank 20000mAh']);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name');
+
+        $this->assertSame('Xiaomi Redmi 20000mAh Fast Charging Power Bank', $names->first());
+    }
+
+    public function test_a_word_few_products_have_counts_for_more_than_common_words(): void
+    {
+        DB::table('products')->insert(['product_name' => 'Soundcore AeroFit Pro']);
+        foreach (range(1, 20) as $number) {
+            DB::table('products')->insert(['product_name' => "WiWU T{$number} Wireless Earbuds"]);
+        }
+        request()->merge(['search' => 'AeroFit Sports Wireless Earbuds']);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name');
+
+        $this->assertSame('Soundcore AeroFit Pro', $names->first());
+    }
+
     public function test_the_status_filter_only_narrows_the_search(): void
     {
         DB::table('products')->insert([

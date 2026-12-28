@@ -78,11 +78,16 @@ trait ProductNameSearchTrait
     }
 
     /**
+     * A product whose whole name was typed comes first: "Redmi Buds 6 Active TWS Earbuds"
+     * means "Redmi Buds 6 Active". After that, the rarer a word is, the more it says about
+     * which product is meant: "AeroFit" counts for more than "Wireless".
+     *
      * @param  non-empty-list<string>  $words
      */
     private function searchClosestProducts(array $words): void
     {
         $matches = array_map($this->nameHasWord(...), $words);
+        $weights = $this->wordWeights($matches);
         // Words like "in" or "4" are part of most names, so they only affect the order.
         $distinctiveWords = array_filter($words, fn (string $word): bool => mb_strlen($word) >= 3) ?: $words;
 
@@ -93,9 +98,35 @@ trait ProductNameSearchTrait
                 }
             })
             ->orderByRaw(
-                implode(' + ', array_map(fn (array $match): string => "(CASE WHEN {$match[0]} THEN 1 ELSE 0 END)", $matches)).' DESC',
+                "CASE WHEN INSTR(LOWER(?), LOWER({$this->spacedName()})) > 0 THEN 0 ELSE 1 END",
+                [" {$this->spaced(implode(' ', $words))} "],
+            )
+            ->orderByRaw(
+                implode(' + ', array_map(fn (array $match, string $weight): string => "(CASE WHEN {$match[0]} THEN {$weight} ELSE 0 END)", $matches, $weights)).' DESC',
                 array_merge(...array_column($matches, 1)),
             );
+    }
+
+    /**
+     * How much each word counts, from the share of products that have it.
+     *
+     * @param  non-empty-list<array{string, list<string>}>  $matches
+     * @return non-empty-list<string>
+     */
+    private function wordWeights(array $matches): array
+    {
+        $counts = Product::query()
+            ->toBase()
+            ->selectRaw(
+                'COUNT(*) AS total, '.implode(', ', array_map(fn (array $match, int $index): string => "SUM(CASE WHEN {$match[0]} THEN 1 ELSE 0 END) AS word_{$index}", $matches, array_keys($matches))),
+                array_merge(...array_column($matches, 1)),
+            )
+            ->first();
+
+        return array_map(
+            fn (int $index): string => sprintf('%.4F', log(1 + $counts->total / max(1, (int) $counts->{"word_{$index}"}))),
+            array_keys($matches),
+        );
     }
 
     /**
