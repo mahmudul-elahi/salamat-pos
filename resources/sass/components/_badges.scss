@@ -83,9 +83,16 @@
 
     // Without this the badge falls back to Bootstrap's solid dark bg-secondary,
     // which leaves the label unreadable against it in light mode.
-    &.bg-secondary {
+    &.bg-secondary,
+    &.bg-light {
         color: var(--badge-secondary-color);
         background: var(--badge-secondary-bg) !important;
+    }
+
+    // Orders on hold
+    &.bg-dark {
+        color: var(--badge-dark-color);
+        background: var(--badge-dark-bg) !important;
     }
 
     // Extra palette offered in the result colour dropdown. Bootstrap ships no
