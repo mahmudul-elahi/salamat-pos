@@ -4,6 +4,37 @@
 @use "../base/variables" as vars;
 .datatable-wrapper {
     .filters-wrapper {
+        // Filter and Columns buttons
+        .list-tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: none;
+
+            &:hover {
+                border-color: color-mix(in srgb, var(--primary) 40%, var(--border-color));
+            }
+
+            // Tinted while its panel is open
+            &[aria-expanded="true"] {
+                color: var(--primary);
+                border-color: color-mix(in srgb, var(--primary) 40%, var(--border-color));
+                background-color: color-mix(in srgb, var(--primary) 8%, var(--white));
+            }
+
+            .tool-count {
+                min-width: 20px;
+                padding: 0 6px;
+                font-size: 12px;
+                font-weight: 600;
+                line-height: 20px;
+                text-align: center;
+                color: var(--btn-white);
+                background-color: var(--primary);
+                border-radius: 10px;
+            }
+        }
+
         .filters {
             display: flex;
             flex-wrap: wrap;
@@ -75,8 +106,34 @@
                     }
                 }
             }
-            .custom-filter-btn {
-                padding: 10px 20px;
+            // Each filter opens a menu, so it gets an arrow until a value is chosen.
+            .filter .btn[data-bs-toggle="dropdown"] {
+                display: inline-flex;
+                align-items: center;
+                min-height: 38px;
+                padding: 6px 14px;
+                box-shadow: none;
+
+                &:not(.bg-brand, .bg-primary) {
+                    &:hover,
+                    &[aria-expanded="true"] {
+                        color: var(--primary);
+                        border-color: color-mix(in srgb, var(--primary) 40%, var(--border-color));
+                    }
+
+                    &::after {
+                        content: "";
+                        width: 16px;
+                        height: 16px;
+                        margin-left: 8px;
+                        background: var(--select-arrow) center / 14px no-repeat;
+                        transition: transform 0.2s ease;
+                    }
+
+                    &[aria-expanded="true"]::after {
+                        transform: rotate(180deg);
+                    }
+                }
             }
         }
         .res-wrapper {

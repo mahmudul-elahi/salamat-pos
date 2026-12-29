@@ -116,6 +116,8 @@ const showAllColumns = () => {
     hiddenColumnKeys.value = [];
     persistHiddenColumnKeys();
 };
+const visibleColumnCount = computed(() => toggleableColumns.value.filter(isColumnVisible).length);
+const hasHiddenColumns = computed(() => visibleColumnCount.value < toggleableColumns.value.length);
 // ────────────────────────────────────────────────────────────────────
 
 const isAnyAccountableColumns = computed(() =>
@@ -316,6 +318,14 @@ const goToPage = (e) => {
     if (targetPage !== activePaginationPage.value) getPaginateData(targetPage);
 };
 
+// How many of this list's filters are in use, shown on the Filter button
+const activeFilterCount = computed(() =>
+    (props.options.filters || []).filter(({ key }) => {
+        const value = filterValues.value[key];
+        return value && typeof value === "object" ? Object.keys(value).length > 0 : !!value;
+    }).length
+);
+
 const updateQuery = () => {
     if ((filterValues.value.filter = "open")) {
         filterValues.value.filter = "close";
@@ -389,13 +399,13 @@ onBeforeUnmount(() => {
                             </template>
                         </button>
                         <div v-if="options.showFilter" @click="updateQuery">
-                            <button type="button" class="btn btn-white flex-shrink-0 search-and-filter-btn"
-                                data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false"
+                            <button type="button" class="btn btn-white flex-shrink-0 list-tool-btn"
+                                data-bs-toggle="collapse" data-bs-target="#filterCollapse"
+                                :aria-expanded="$route.query.filter === 'open'"
                                 aria-controls="filterCollapse">
-                                <span class="me-1">
-                                    <Filter />
-                                </span>
+                                <Filter />
                                 {{ $t("filter") }}
+                                <span v-if="activeFilterCount" class="tool-count">{{ activeFilterCount }}</span>
                             </button>
                         </div>
                         <button v-if="!isUndefined(options.exportData) && options.exportPermission"
@@ -414,14 +424,23 @@ onBeforeUnmount(() => {
                             {{ $t("import") }}
                         </button>
                         <div v-if="showColumnToggle" class="dropdown">
-                            <button type="button" class="btn btn-white flex-shrink-0 dropdown-toggle"
-                                data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                                <span class="me-1">
-                                    <Table2Columns />
-                                </span>
+                            <button type="button" class="btn btn-white flex-shrink-0 dropdown-toggle list-tool-btn"
+                                data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-offset="0,8"
+                                aria-expanded="false">
+                                <Table2Columns />
                                 {{ $t("columns") }}
+                                <span v-if="hasHiddenColumns" class="tool-count">
+                                    {{ visibleColumnCount }}/{{ toggleableColumns.length }}
+                                </span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end p-2 column-visibility-menu">
+                            <ul class="dropdown-menu dropdown-menu-end column-visibility-menu custom-scrollbar" @click.stop>
+                                <li class="menu-head">
+                                    <span>{{ $t("columns") }}</span>
+                                    <button type="button" class="show-all" :disabled="!hasHiddenColumns"
+                                        @click="showAllColumns">
+                                        {{ $t("show_all") }}
+                                    </button>
+                                </li>
                                 <li v-for="col in toggleableColumns" :key="col.key">
                                     <label class="dropdown-item d-flex align-items-center gap-2 mb-0">
                                         <input type="checkbox" class="form-check-input m-0"
@@ -429,15 +448,6 @@ onBeforeUnmount(() => {
                                             @change="toggleColumnVisibility(col.key)">
                                         <span>{{ col.title }}</span>
                                     </label>
-                                </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li>
-                                    <button type="button" class="btn btn-sm btn-primary w-100"
-                                        @click="showAllColumns">
-                                        {{ $t("show_all") }}
-                                    </button>
                                 </li>
                             </ul>
                         </div>
@@ -758,8 +768,63 @@ onBeforeUnmount(() => {
 }
 
 .column-visibility-menu {
-    min-width: 220px;
-    max-height: 320px;
+    min-width: 230px;
+    max-height: min(420px, 70vh);
+    padding: 0 8px 8px;
     overflow-y: auto;
+    border: 1px solid var(--border-color);
+
+    // Stays in view while a long list of columns scrolls under it.
+    .menu-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        padding: 12px 8px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--font-color);
+        background-color: var(--white);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .show-all {
+        padding: 0;
+        font-weight: 500;
+        color: var(--primary);
+        background: none;
+        border: 0;
+
+        &:hover:not(:disabled) {
+            text-decoration: underline;
+        }
+
+        &:disabled {
+            color: var(--font-color);
+            opacity: 0.45;
+        }
+    }
+
+    .dropdown-item {
+        padding: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        border-radius: var(--radius-md);
+    }
+
+    .form-check-input {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        cursor: pointer;
+
+        &:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+    }
 }
 </style>
