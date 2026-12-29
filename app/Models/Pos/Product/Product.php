@@ -18,12 +18,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
+use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Product extends BaseModel implements HasMedia
 {
-    use InteractsWithMedia, SoftDeletes, StoresPastedPictures;
+    use InteractsWithMedia, Searchable, SoftDeletes, StoresPastedPictures;
 
     #[\Override]
     protected $fillable = [
@@ -81,6 +83,48 @@ class Product extends BaseModel implements HasMedia
     public function revalidateFrontendCache(): void
     {
         RevalidateWebsiteJob::dispatch(['type' => 'product', 'slug' => $this->slug]);
+    }
+
+    /**
+     * Only products sold online are in the index. A product that was loaded or created
+     * without the column is looked up, or it would be taken off the website's search.
+     */
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) (array_key_exists('is_ecommerce', $this->attributes)
+            ? $this->is_ecommerce
+            : static::withTrashed()->whereKey($this->getKey())->value('is_ecommerce'));
+    }
+
+    /**
+     * @param  Collection<int, Product>  $models
+     * @return Collection<int, Product>
+     */
+    public function makeSearchableUsing(Collection $models): Collection
+    {
+        return $models->loadMissing(['category:id,name', 'brand:id,name']);
+    }
+
+    /**
+     * Must stay identical to Product::toSearchableArray() of the Salamat website's API.
+     *
+     * @return array<string, mixed>
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->product_name,
+            'slug' => $this->slug,
+            'headline' => $this->headline,
+            'product_image' => $this->product_image,
+            'short_description' => $this->short_description,
+            'category' => $this->category?->name,
+            'brand' => $this->brand?->name,
+            'status' => $this->status,
+            // "Find My iPhone Case" → "find my iphone case"
+            'name_words' => implode(' ', array_filter(explode(' ', strtolower((string) preg_replace('/[^a-zA-Z0-9\s]/', '', $this->product_name ?? ''))))),
+        ];
     }
 
     public function category(): BelongsTo

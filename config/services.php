@@ -125,10 +125,4 @@ return [
         'app_secret' => env('BKASH_APP_SECRET'),
     ],
 
-    'meilisearch' => [
-        'host' => env('MEILISEARCH_HOST'),
-        'key' => env('MEILISEARCH_KEY'),
-        'products_index' => env('MEILISEARCH_PRODUCTS_INDEX', 'products'),
-    ],
-
 ];

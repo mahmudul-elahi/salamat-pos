@@ -4,7 +4,7 @@ namespace App\Filters\Common\Traits;
 
 use App\Models\Landlord\Brand\Brand;
 use App\Models\Pos\Product\Product;
-use App\Services\Product\ProductSearchIndexService;
+use App\Services\Product\WebsiteProductSearch;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -26,8 +26,8 @@ trait ProductNameSearchTrait
     private array $leadingBrands = [];
 
     /**
-     * Product lists show what the website's search shows, in the same order. When its index
-     * finds nothing or cannot be reached, the names in the database are searched instead.
+     * Product lists show what tekzo.com.bd finds, in the same order. When its index finds
+     * nothing or cannot be reached, the names in the database are searched instead.
      *
      * Reports built on other models use a strict match, so their figures never include
      * unrelated products.
@@ -50,9 +50,9 @@ trait ProductNameSearchTrait
             return;
         }
 
-        $ids = app(ProductSearchIndexService::class)->search(trim((string) $search));
+        $ids = app(WebsiteProductSearch::class)->ids(trim((string) $search));
 
-        if ($ids === null || $ids === []) {
+        if ($ids === []) {
             $this->searchNames($words);
 
             return;

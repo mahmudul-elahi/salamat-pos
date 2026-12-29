@@ -3,17 +3,16 @@
 namespace App\Console\Commands;
 
 use App\Models\Pos\Product\Product;
-use App\Services\Product\ProductSearchIndexService;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
+use Meilisearch\Exceptions\ExceptionInterface as MeilisearchException;
 
 /**
  * Re-sends products to the storefront search index.
  *
  * Scheduled with --minutes as a safety net for changes whose queued sync never ran, and
- * run with --all to rebuild the index from scratch, instead of `scout:import` in tekzo-api.
+ * run with --all to go over every product. Unlike `scout:import`, it also removes products that
+ * are deleted or no longer sold online.
  */
 class SyncProductSearchIndexCommand extends Command
 {
@@ -27,9 +26,9 @@ class SyncProductSearchIndexCommand extends Command
     #[\Override]
     protected $description = 'Send products to the storefront Meilisearch index';
 
-    public function handle(ProductSearchIndexService $searchIndex): int
+    public function handle(): int
     {
-        if (! $searchIndex->isConfigured()) {
+        if (config('scout.driver') !== 'meilisearch') {
             $this->error('MEILISEARCH_HOST is not configured, so nothing was sent.');
 
             return self::FAILURE;
@@ -41,11 +40,14 @@ class SyncProductSearchIndexCommand extends Command
         try {
             Product::withTrashed()
                 ->when(! $this->option('all'), fn ($query) => $query->where('updated_at', '>=', now()->subMinutes($minutes)))
-                ->chunkById(self::CHUNK_SIZE, function (Collection $products) use ($searchIndex, &$synced): void {
-                    $searchIndex->syncMany($products);
+                ->chunkById(self::CHUNK_SIZE, function (Collection $products) use (&$synced): void {
+                    [$searchable, $hidden] = $products->partition(fn (Product $product): bool => ! $product->trashed() && $product->shouldBeSearchable());
+
+                    $searchable->searchableSync();
+                    $hidden->unsearchableSync();
                     $synced += $products->count();
                 });
-        } catch (ConnectionException|RequestException $exception) {
+        } catch (MeilisearchException $exception) {
             $this->error("Meilisearch could not be reached after {$synced} products: {$exception->getMessage()}");
 
             return self::FAILURE;

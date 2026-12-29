@@ -2,13 +2,13 @@
 
 namespace App\Providers;
 
+use App\Jobs\Product\MakeProductsSearchable;
 use App\Models\Ecommerce\Order\Order;
-use App\Models\Pos\Product\Product;
 use App\Observers\FeedObserver;
 use App\Observers\OrderObserver;
-use App\Observers\ProductObserver;
 use App\Services\Pos\Feed\FeedRequestLog;
 use App\Services\Setting\SettingService;
+use GuzzleHttp\Client as HttpClient;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Scout\Scout;
+use Meilisearch\Client as Meilisearch;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(FeedRequestLog::class);
+
+        // Scout's own client waits for as long as Meilisearch takes, and the page with it.
+        $this->app->singleton(Meilisearch::class, fn (): Meilisearch => new Meilisearch(
+            (string) config('scout.meilisearch.host'),
+            config('scout.meilisearch.key'),
+            new HttpClient(['connect_timeout' => 1, 'timeout' => 5]),
+        ));
     }
 
     /**
@@ -33,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Order::observe(OrderObserver::class);
-        Product::observe(ProductObserver::class);
+        Scout::makeSearchableUsing(MakeProductsSearchable::class);
 
         $this->recordEmployeeActivity();
 

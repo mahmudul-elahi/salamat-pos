@@ -7,15 +7,16 @@ use App\Filters\Pos\Product\ProductFilter;
 use App\Models\Pos\Product\Product;
 use App\Models\Pos\Sale\SaleItem;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\FakesMeilisearch;
 use Tests\TestCase;
 
 class ProductNameSearchTest extends TestCase
 {
+    use FakesMeilisearch;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -236,17 +237,29 @@ class ProductNameSearchTest extends TestCase
         ];
     }
 
-    public function test_it_shows_what_the_website_search_finds_in_the_same_order(): void
+    public function test_it_shows_what_the_website_search_finds_phones_first(): void
     {
-        $this->fakeWebsiteSearch(['hits' => [['id' => 3], ['id' => 1]]]);
-        request()->merge(['search' => 'Oraimo Z4']);
+        $this->fakeMeilisearch(fn (array $search): array => $this->hits(match (true) {
+            isset($search['filter']) => [3],
+            isset($search['attributesToSearchOn']) => [1, 3],
+            default => [2],
+        }));
+        request()->merge(['search' => 'oraimo price in bd']);
 
         $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
 
-        $this->assertSame(['Anker Zolo 20w Adapter', 'Oraimo OmniBlend 4-in-1 Multifunctional Blender'], $names);
-        Http::assertSent(fn (Request $request): bool => $request->url() === 'http://meili.test/indexes/products/search'
-            && $request['q'] === 'Oraimo Z4'
-            && $request['matchingStrategy'] === 'last');
+        $this->assertSame(['Anker Zolo 20w Adapter', 'Oraimo OmniBlend 4-in-1 Multifunctional Blender', 'Oraimo Watch 4 Lite'], $names);
+        $this->assertSame(['oraimo'], array_values(array_unique(array_column($this->meilisearchData('/indexes/tekzo_products/search'), 'q'))));
+    }
+
+    public function test_it_shows_the_closest_products_when_none_has_every_word(): void
+    {
+        $this->fakeMeilisearch(fn (array $search): array => $this->hits($search['matchingStrategy'] === 'last' ? [4] : []));
+        request()->merge(['search' => 'Oraimo Z4']);
+
+        $names = new ProductFilter()->apply(Product::query())->pluck('product_name')->all();
+
+        $this->assertSame(['Oraimo CAKT Charger ( OCW-5451ECC )'], $names);
     }
 
     public function test_products_not_sold_on_the_website_are_found_too(): void
@@ -255,7 +268,7 @@ class ProductNameSearchTest extends TestCase
             ['product_name' => 'Oraimo Shop Display', 'is_ecommerce' => false],
             ['product_name' => 'Anker Shop Display', 'is_ecommerce' => false],
         ]);
-        $this->fakeWebsiteSearch(['hits' => [['id' => 2]]]);
+        $this->fakeMeilisearch($this->hits([2]));
         request()->merge(['search' => 'oraimo']);
 
         $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
@@ -269,7 +282,7 @@ class ProductNameSearchTest extends TestCase
     #[DataProvider('failedWebsiteSearches')]
     public function test_it_searches_the_database_when_the_website_search_does_not_help(array $body, int $status): void
     {
-        $this->fakeWebsiteSearch($body, $status);
+        $this->fakeMeilisearch($body, $status);
         request()->merge(['search' => 'lite oraimo']);
 
         $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
@@ -283,18 +296,18 @@ class ProductNameSearchTest extends TestCase
     public static function failedWebsiteSearches(): array
     {
         return [
-            'it finds nothing' => [['hits' => []], 200],
+            'it finds nothing' => [['hits' => [], 'query' => '', 'processingTimeMs' => 0, 'offset' => 0, 'limit' => 1000, 'estimatedTotalHits' => 0], 200],
             'it is down' => [['message' => 'unavailable'], 503],
         ];
     }
 
     /**
-     * @param  array<string, mixed>  $body
+     * @param  list<int>  $ids
+     * @return array<string, mixed>
      */
-    private function fakeWebsiteSearch(array $body, int $status = 200): void
+    private function hits(array $ids): array
     {
-        config(['services.meilisearch.host' => 'http://meili.test', 'services.meilisearch.products_index' => 'products']);
-        Http::fake(['meili.test/*' => Http::response($body, $status)]);
+        return ['hits' => array_map(fn (int $id): array => ['id' => $id], $ids), 'query' => '', 'processingTimeMs' => 0, 'offset' => 0, 'limit' => 1000, 'estimatedTotalHits' => 0];
     }
 
     public function test_the_status_filter_only_narrows_the_search(): void

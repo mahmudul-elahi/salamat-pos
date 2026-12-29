@@ -2,21 +2,22 @@
 
 namespace Tests\Feature;
 
-use App\Jobs\Product\SyncProductSearchIndexJob;
+use App\Jobs\Product\MakeProductsSearchable;
 use App\Models\Pos\Product\Product;
-use App\Services\Product\ProductSearchIndexService;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Http\Client\Factory;
-use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
+use Tests\Concerns\FakesMeilisearch;
 use Tests\TestCase;
 
 class ProductSearchIndexTest extends TestCase
 {
-    private const string DOCUMENTS_URL = 'http://meili.test/indexes/products/documents';
+    use FakesMeilisearch;
+
+    private const string ADD = '/indexes/products/documents';
+
+    private const string REMOVE = '/indexes/products/documents/delete-batch';
 
     protected function setUp(): void
     {
@@ -56,34 +57,25 @@ class ProductSearchIndexTest extends TestCase
         DB::table('categories')->insert(['id' => 1, 'name' => 'Phones']);
         DB::table('brands')->insert(['id' => 1, 'name' => 'Apple']);
 
-        config([
-            'services.meilisearch.host' => 'http://meili.test',
-            'services.meilisearch.key' => 'secret',
-            'services.meilisearch.products_index' => 'products',
-        ]);
-
-        Http::fake(['meili.test/*' => Http::response(['taskUid' => 1], 202)]);
+        $this->fakeMeilisearch();
     }
 
     public function test_creating_an_ecommerce_product_adds_it_to_the_search_index(): void
     {
         $product = $this->createProduct();
 
-        Http::assertSent(fn (Request $request) => $request->method() === 'POST'
-            && $request->url() === self::DOCUMENTS_URL.'?primaryKey=id'
-            && $request->hasHeader('Authorization', 'Bearer secret')
-            && $request->data() === [[
-                'id' => $product->id,
-                'name' => 'iPhone 16 Pro-Max',
-                'slug' => 'iphone-16-pro-max',
-                'headline' => null,
-                'product_image' => null,
-                'short_description' => null,
-                'category' => 'Phones',
-                'brand' => 'Apple',
-                'status' => '1',
-                'name_words' => 'iphone 16 promax',
-            ]]);
+        $this->assertEquals([[[
+            'id' => $product->id,
+            'name' => 'iPhone 16 Pro-Max',
+            'slug' => 'iphone-16-pro-max',
+            'headline' => null,
+            'product_image' => null,
+            'short_description' => null,
+            'category' => 'Phones',
+            'brand' => 'Apple',
+            'status' => '1',
+            'name_words' => 'iphone 16 promax',
+        ]]], $this->meilisearchData(self::ADD));
     }
 
     public function test_updating_a_product_reindexes_it(): void
@@ -92,8 +84,7 @@ class ProductSearchIndexTest extends TestCase
 
         $product->update(['product_name' => 'iPhone 17']);
 
-        Http::assertSent(fn (Request $request) => $request->method() === 'POST'
-            && $request->data()[0]['name'] === 'iPhone 17');
+        $this->assertSame('iPhone 17', $this->meilisearchData(self::ADD)[1][0]['name']);
     }
 
     public function test_disabling_ecommerce_removes_the_product_from_the_index(): void
@@ -102,8 +93,17 @@ class ProductSearchIndexTest extends TestCase
 
         $product->update(['is_ecommerce' => false]);
 
-        Http::assertSent(fn (Request $request) => $request->method() === 'DELETE'
-            && $request->url() === self::DOCUMENTS_URL.'/'.$product->id);
+        $this->assertSame([[$product->id]], $this->meilisearchData(self::REMOVE));
+    }
+
+    public function test_saving_a_product_that_was_loaded_without_the_ecommerce_column_keeps_it_in_the_index(): void
+    {
+        $id = $this->createProduct()->id;
+
+        Product::query()->select(['id', 'product_name'])->find($id)->update(['product_name' => 'iPhone 17']);
+
+        $this->assertSame([], $this->meilisearchData(self::REMOVE));
+        $this->assertCount(2, $this->meilisearchData(self::ADD));
     }
 
     public function test_deleting_a_product_removes_it_from_the_index(): void
@@ -112,8 +112,7 @@ class ProductSearchIndexTest extends TestCase
 
         $product->delete();
 
-        Http::assertSent(fn (Request $request) => $request->method() === 'DELETE'
-            && $request->url() === self::DOCUMENTS_URL.'/'.$product->id);
+        $this->assertSame([[$product->id]], $this->meilisearchData(self::REMOVE));
     }
 
     public function test_a_rolled_back_product_is_never_indexed(): void
@@ -122,83 +121,66 @@ class ProductSearchIndexTest extends TestCase
         $this->createProduct();
         DB::rollBack();
 
-        Http::assertNothingSent();
+        $this->assertSame([], $this->meilisearchRequests);
     }
 
-    public function test_a_meilisearch_outage_does_not_break_saving_the_product(): void
-    {
-        $this->meilisearchIsDown();
-
-        $product = $this->createProduct();
-
-        $this->assertDatabaseHas('products', ['id' => $product->id]);
-    }
-
-    public function test_a_sync_that_cannot_reach_meilisearch_is_retried_later(): void
-    {
-        $product = $this->createProduct();
-        $this->meilisearchIsDown();
-
-        $job = new SyncProductSearchIndexJob($product->id)->withFakeQueueInteractions();
-        $job->handle(app(ProductSearchIndexService::class));
-
-        $job->assertReleased(delay: SyncProductSearchIndexJob::RETRY_DELAYS[0]);
-    }
-
-    public function test_saving_a_product_queues_its_search_index_sync(): void
+    public function test_saving_a_product_queues_its_search_index_sync_with_later_retries(): void
     {
         Queue::fake();
 
         $product = $this->createProduct();
 
-        Queue::assertPushed(SyncProductSearchIndexJob::class, fn (SyncProductSearchIndexJob $job): bool => $job->productId === $product->id);
+        Queue::assertPushed(MakeProductsSearchable::class, fn (MakeProductsSearchable $job): bool => $job->models->modelKeys() === [$product->id]
+            && $job->tries === 5
+            && $job->backoff === [30, 120, 300, 900]);
+        $this->assertSame([], $this->meilisearchRequests);
+    }
+
+    public function test_a_late_retry_does_not_put_back_a_product_taken_off_the_website(): void
+    {
+        $product = $this->createProduct();
+        $job = new MakeProductsSearchable($product->newCollection([$product]));
+        $product->update(['is_ecommerce' => false]);
+        $this->fakeMeilisearch();
+
+        $job->handle();
+
+        $this->assertSame([], $this->meilisearchRequests);
     }
 
     public function test_the_safety_net_resends_recently_changed_products(): void
     {
         $recent = $this->createProduct();
         $hidden = $this->createProduct(['product_name' => 'Hidden case', 'is_ecommerce' => false]);
+        $deleted = $this->createProduct(['product_name' => 'Deleted case']);
+        $deleted->delete();
         $old = $this->createProduct(['product_name' => 'Old charger']);
         DB::table('products')->where('id', $old->id)->update(['updated_at' => now()->subHour()]);
-        Http::fake(['meili.test/*' => Http::response(['taskUid' => 1], 202)]);
+        $this->fakeMeilisearch();
 
         $this->artisan('products:sync-search-index', ['--minutes' => 15])->assertSuccessful();
 
-        Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
-            && str_ends_with($request->url(), '/indexes/products/documents?primaryKey=id')
-            && collect($request->data())->pluck('id')->all() === [$recent->id]);
-        Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/documents/delete-batch')
-            && $request->data() === [$hidden->id]);
+        $this->assertSame([$recent->id], array_column($this->meilisearchData(self::ADD)[0], 'id'));
+        $this->assertSame([[$hidden->id, $deleted->id]], $this->meilisearchData(self::REMOVE));
     }
 
     public function test_the_full_sync_resends_every_product(): void
     {
-        $products = collect([$this->createProduct(), $this->createProduct(['product_name' => 'Old charger'])]);
-        DB::table('products')->where('id', $products->last()->id)->update(['updated_at' => now()->subYear()]);
-        Http::fake(['meili.test/*' => Http::response(['taskUid' => 1], 202)]);
+        $products = [$this->createProduct()->id, $this->createProduct(['product_name' => 'Old charger'])->id];
+        DB::table('products')->where('id', $products[1])->update(['updated_at' => now()->subYear()]);
+        $this->fakeMeilisearch();
 
         $this->artisan('products:sync-search-index', ['--all' => true])->assertSuccessful();
 
-        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/documents?primaryKey=id')
-            && collect($request->data())->pluck('id')->all() === $products->pluck('id')->all());
+        $this->assertSame($products, array_column($this->meilisearchData(self::ADD)[0], 'id'));
     }
 
     public function test_the_safety_net_reports_failure_when_meilisearch_is_down(): void
     {
         $this->createProduct();
-        $this->meilisearchIsDown();
+        $this->fakeMeilisearch(['message' => 'down'], 503);
 
         $this->artisan('products:sync-search-index')->assertFailed();
-    }
-
-    /**
-     * Replace the healthy Meilisearch fake from setUp(); a second Http::fake() would not,
-     * because the first matching stub wins.
-     */
-    private function meilisearchIsDown(): void
-    {
-        Http::swap(new Factory);
-        Http::fake(['meili.test/*' => Http::response('down', 503)]);
     }
 
     private function createProduct(array $attributes = []): Product
