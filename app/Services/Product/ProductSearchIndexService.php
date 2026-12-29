@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Pushes POS products into the Meilisearch index that the tekzo storefront searches.
+ * Pushes POS products into the Meilisearch index that the tekzo storefront searches, and
+ * searches it the same way, so staff and customers see the same products in the same order.
  *
  * The document shape must stay identical to Product::toSearchableArray() in tekzo-api.
  * A failed request throws, so the caller (SyncProductSearchIndexJob) can retry it; when
@@ -20,6 +21,45 @@ use Illuminate\Support\Facades\Log;
  */
 class ProductSearchIndexService
 {
+    /** Meilisearch returns at most this many matches (its default maxTotalHits). */
+    private const int MAX_MATCHES = 1000;
+
+    /**
+     * Ids of the matching products, most relevant first. The options must stay identical to
+     * the storefront's product search in tekzo-api.
+     *
+     * Null when the index cannot be searched, so the caller can search the database instead.
+     *
+     * @return list<int>|null
+     */
+    public function search(string $query): ?array
+    {
+        if (! $this->isConfigured()) {
+            return null;
+        }
+
+        try {
+            $hits = $this->request()
+                ->connectTimeout(1)
+                ->timeout(2)
+                ->post($this->indexUrl().'/search', [
+                    'q' => $query,
+                    'limit' => self::MAX_MATCHES,
+                    'matchingStrategy' => 'last',
+                    'attributesToSearchOn' => ['name', 'name_words', 'headline', 'short_description', 'category', 'brand'],
+                    'attributesToRetrieve' => ['id'],
+                ])
+                ->throw()
+                ->json('hits');
+        } catch (ConnectionException|RequestException $exception) {
+            Log::warning('Meilisearch: product search failed, searching the database instead', ['error' => $exception->getMessage()]);
+
+            return null;
+        }
+
+        return array_map(intval(...), array_column($hits ?? [], 'id'));
+    }
+
     /**
      * Add/replace the product in the index, or remove it when it should not be searchable.
      *
@@ -143,17 +183,22 @@ class ProductSearchIndexService
             return;
         }
 
-        $request = Http::withToken((string) config('services.meilisearch.key'))
-            ->acceptJson()
-            ->connectTimeout(2)
-            ->timeout(10);
+        $call($this->request()->connectTimeout(2)->timeout(10))->throw();
+    }
 
-        $call($request)->throw();
+    private function request(): PendingRequest
+    {
+        return Http::withToken((string) config('services.meilisearch.key'))->acceptJson();
     }
 
     private function documentsUrl(): string
     {
+        return $this->indexUrl().'/documents';
+    }
+
+    private function indexUrl(): string
+    {
         return rtrim((string) config('services.meilisearch.host'), '/')
-            .'/indexes/'.config('services.meilisearch.products_index').'/documents';
+            .'/indexes/'.config('services.meilisearch.products_index');
     }
 }

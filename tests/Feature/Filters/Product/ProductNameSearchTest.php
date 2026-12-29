@@ -7,7 +7,9 @@ use App\Filters\Pos\Product\ProductFilter;
 use App\Models\Pos\Product\Product;
 use App\Models\Pos\Sale\SaleItem;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -25,6 +27,14 @@ class ProductNameSearchTest extends TestCase
             $table->string('product_name');
             $table->integer('status')->default(1);
             $table->integer('a_status')->default(1);
+            $table->foreignId('brand_id')->nullable();
+            $table->boolean('is_ecommerce')->default(true);
+            $table->softDeletes();
+        });
+
+        Schema::create('brands', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
             $table->softDeletes();
         });
 
@@ -176,6 +186,115 @@ class ProductNameSearchTest extends TestCase
         $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name');
 
         $this->assertSame('Soundcore AeroFit Pro', $names->first());
+    }
+
+    /**
+     * @param  list<string>  $expected
+     */
+    #[DataProvider('brandSearches')]
+    public function test_the_brand_of_a_product_counts(string $search, array $expected): void
+    {
+        DB::table('products')->delete();
+        $products = [
+            'LDNIO' => ['LDNIO Z9 20W Travel Adapter', 'LDNIO SC4407 Power Socket'],
+            'Anker' => ['Anker Universal Travel Nano Plug Adapter'],
+            'SAMSUNG' => ['Galaxy S25 Ultra', 'Galaxy A17', 'Samsung USB Cable'],
+            'Kuzoom' => ['Kuzoom Lens Protector for S25 Ultra', 'Kuzoom Cover for Samsung'],
+            'TP Link' => ['Archer C80'],
+        ];
+        foreach ($products as $brand => $names) {
+            $brandId = DB::table('brands')->insertGetId(['name' => $brand]);
+            foreach ($names as $name) {
+                DB::table('products')->insert(['product_name' => $name, 'brand_id' => $brandId]);
+            }
+        }
+        request()->merge(['search' => $search]);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
+
+        $this->assertSame($expected, array_slice($names, 0, count($expected)));
+    }
+
+    /**
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function brandSearches(): array
+    {
+        return [
+            'the brand typed first beats rarer words' => [
+                'LDNIO Z4 Universal Plug', ['LDNIO SC4407 Power Socket', 'LDNIO Z9 20W Travel Adapter', 'Anker Universal Travel Nano Plug Adapter'],
+            ],
+            'a brand its products do not have in their name' => ['Samsung Galaxy S25 Ultra', ['Galaxy S25 Ultra']],
+            'only a brand: its own products before those made for it' => [
+                'samsung', ['Samsung USB Cable', 'Galaxy A17', 'Galaxy S25 Ultra', 'Kuzoom Cover for Samsung'],
+            ],
+            'an accessory of another brand for the typed model' => [
+                'Samsung S25 Ultra Glass Protector', ['Kuzoom Lens Protector for S25 Ultra', 'Galaxy S25 Ultra'],
+            ],
+            'a brand of two words' => ['TP Link Archer', ['Archer C80']],
+            'a brand of two words typed as one' => ['tplink archer', ['Archer C80']],
+        ];
+    }
+
+    public function test_it_shows_what_the_website_search_finds_in_the_same_order(): void
+    {
+        $this->fakeWebsiteSearch(['hits' => [['id' => 3], ['id' => 1]]]);
+        request()->merge(['search' => 'Oraimo Z4']);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
+
+        $this->assertSame(['Anker Zolo 20w Adapter', 'Oraimo OmniBlend 4-in-1 Multifunctional Blender'], $names);
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'http://meili.test/indexes/products/search'
+            && $request['q'] === 'Oraimo Z4'
+            && $request['matchingStrategy'] === 'last');
+    }
+
+    public function test_products_not_sold_on_the_website_are_found_too(): void
+    {
+        DB::table('products')->insert([
+            ['product_name' => 'Oraimo Shop Display', 'is_ecommerce' => false],
+            ['product_name' => 'Anker Shop Display', 'is_ecommerce' => false],
+        ]);
+        $this->fakeWebsiteSearch(['hits' => [['id' => 2]]]);
+        request()->merge(['search' => 'oraimo']);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
+
+        $this->assertSame(['Oraimo Shop Display', 'Oraimo Watch 4 Lite'], $names);
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     */
+    #[DataProvider('failedWebsiteSearches')]
+    public function test_it_searches_the_database_when_the_website_search_does_not_help(array $body, int $status): void
+    {
+        $this->fakeWebsiteSearch($body, $status);
+        request()->merge(['search' => 'lite oraimo']);
+
+        $names = new ProductFilter()->apply(Product::query())->orderByDesc('id')->pluck('product_name')->all();
+
+        $this->assertSame(['Oraimo Watch 4 Lite'], $names);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, int}>
+     */
+    public static function failedWebsiteSearches(): array
+    {
+        return [
+            'it finds nothing' => [['hits' => []], 200],
+            'it is down' => [['message' => 'unavailable'], 503],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     */
+    private function fakeWebsiteSearch(array $body, int $status = 200): void
+    {
+        config(['services.meilisearch.host' => 'http://meili.test', 'services.meilisearch.products_index' => 'products']);
+        Http::fake(['meili.test/*' => Http::response($body, $status)]);
     }
 
     public function test_the_status_filter_only_narrows_the_search(): void
