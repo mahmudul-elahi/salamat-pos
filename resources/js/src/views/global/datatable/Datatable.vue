@@ -94,9 +94,6 @@ const persistHiddenColumnKeys = () => {
 };
 const isColumnVisible = (column) =>
     column.permission !== false && !hiddenColumnKeys.value.includes(column.key);
-// Totalled amounts line up on the right unless the column says otherwise
-const columnAlign = (column) =>
-    column.align ?? (column.accountAble && !column.isCount ? "right" : undefined);
 const toggleableColumns = computed(() =>
     (props.options.columns || []).filter((column) => column.key && column.title && column.permission !== false)
 );
@@ -504,11 +501,11 @@ onBeforeUnmount(() => {
                             <template v-for="(manageColumn, index) in options.columns" :key="index">
                                 <th v-if="isColumnVisible(manageColumn)" :class="{
                                     'text-start':
-                                        columnAlign(manageColumn) === 'left',
+                                        manageColumn.align === 'left',
                                     'text-center':
-                                        columnAlign(manageColumn) === 'center',
+                                        manageColumn.align === 'center',
                                     'text-end':
-                                        columnAlign(manageColumn) === 'right',
+                                        manageColumn.align === 'right',
                                 }">
                                     {{ manageColumn.title }}
                                 </th>
@@ -533,9 +530,9 @@ onBeforeUnmount(() => {
                                 <template v-for="(column, columnIndex) in options.columns">
                                     <td v-if="isColumnVisible(column)" :key="'column' + rowIndex + columnIndex"
                                         :class="{
-                                            'text-start': columnAlign(column) === 'left',
-                                            'text-end': columnAlign(column) === 'right',
-                                            'text-center': columnAlign(column) === 'center',
+                                            'text-start': column.align === 'left',
+                                            'text-end': column.align === 'right',
+                                            'text-center': column.align === 'center',
                                             'pt-0 border-top-0': options.showHeader === false && rowIndex === 0,
                                         }" :data-title="column.title">
 
@@ -649,7 +646,7 @@ onBeforeUnmount(() => {
                                 <tr :class="[options.hideTotal ? 'd-none' : '']">
                                     <td v-if="options.enableRowSelect"></td>
                                     <td v-for="(column, columnIndex) in IsAccountableColumnsFilter"
-                                        :key="'total-column' + columnIndex" class="datatable-td" :class="{ 'text-end': columnAlign(column) === 'right' }"
+                                        :key="'total-column' + columnIndex" class="datatable-td"
                                         :data-title="column.title">
                                         <template v-if="column.accountAble">
                                             <span class="fw-bold">
@@ -667,7 +664,7 @@ onBeforeUnmount(() => {
                                 <tr>
                                     <td v-if="options.enableRowSelect"></td>
                                     <td v-for="(column, columnIndex) in IsAccountableColumnsFilter"
-                                        :key="'grand-total-column' + columnIndex" class="datatable-td" :class="{ 'text-end': columnAlign(column) === 'right' }"
+                                        :key="'grand-total-column' + columnIndex" class="datatable-td"
                                         :data-title="column.title">
                                         <template v-if="column.accountAble">
                                             <span class="fw-bold">

@@ -40,7 +40,6 @@
             flex-wrap: wrap;
             border-radius: var(--radius-lg);
             background-color: var(--white);
-            border: 1px solid var(--border-color);
 
             .filter {
                 border-radius: var(--radius-lg);
@@ -155,7 +154,6 @@
         color: var(--font-color);
         font-size: 13px;
         background-color: var(--white);
-        border: 1px solid var(--border-color);
         border-radius: var(--radius-lg);
         box-shadow: var(--box-shadow);
 
@@ -250,53 +248,8 @@
             border-radius: var(--radius-lg);
             background-color: var(--white);
             max-width: 100%;
-            padding: 8px;
-            border: 1px solid var(--border-color);
+            padding: 16px;
             .table {
-                // Lists have calmer badges than the rest of the app.
-                --badge-danger-color: #a63a34;
-                --badge-success-color: #1f7a5a;
-                --badge-warning-color: #83590f;
-                --badge-info-color: #2a6280;
-                --badge-secondary-color: #59635e;
-                --badge-danger-bg: #faedec;
-                --badge-success-bg: #e9f4ef;
-                --badge-warning-bg: #fbf3e2;
-                --badge-info-bg: #e9f2f6;
-                --badge-secondary-bg: #f1f1ee;
-
-                [theme="dark"] & {
-                    --badge-danger-color: #e79a94;
-                    --badge-success-color: #7cc4a5;
-                    --badge-warning-color: #dcb871;
-                    --badge-info-color: #8fbcd6;
-                    --badge-secondary-color: #adb5bd;
-                    --badge-danger-bg: #3a2322;
-                    --badge-success-bg: #1b322a;
-                    --badge-warning-bg: #352b18;
-                    --badge-info-bg: #1b2c36;
-                    --badge-secondary-bg: #2b3036;
-                }
-
-                .badge-square-light {
-                    display: inline-block;
-                    padding: 3px 10px;
-                }
-
-                .avatar-wrapper {
-                    .has-image,
-                    .no-image {
-                        height: 36px;
-                        width: 36px;
-                    }
-
-                    .no-image {
-                        font-size: 12px;
-                        color: color-mix(in srgb, var(--primary) 65%, var(--font-color));
-                        background-color: color-mix(in srgb, var(--primary) 14%, var(--white));
-                    }
-                }
-
                 border: 0;
                 margin: 0;
                 color: var(--font-color);
@@ -316,7 +269,7 @@
                         th {
                             border: none !important;
                             font-weight: 600;
-                            padding: 11px 12px;
+                            padding: 11px 10px;
                             color: var(--table-th-font-color);
                             background-color: var(--table-thead-bg-color);
                             &:first-child {
@@ -369,13 +322,9 @@
                             border-left: 0;
                             border-right: 0;
                             vertical-align: middle;
-                            padding: 12px;
+                            padding: 12px 10px;
                             background-color: var(--white);
                             color: var(--table-th-font-color);
-                            // Pages wrap badges in .mb-2, which lifts them off the row's middle.
-                            .mb-2:has(> .badge-square-light) {
-                                margin-bottom: 0 !important;
-                            }
                             border-top: 1px solid var(--border-color);
                             @media (max-width: 767px) {
                                 border: 0;
