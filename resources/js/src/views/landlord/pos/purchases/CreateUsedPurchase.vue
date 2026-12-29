@@ -462,7 +462,7 @@ onBeforeRouteLeave(() => {
 
                     <div class="col-md-4">
                         <app-input type="text" id="battery_health" :label="$t('battery_health')"
-                            v-model="device.battery_health" placeholder="e.g. 89%" />
+                            v-model="device.battery_health" placeholder="e.g. 89" />
                     </div>
 
                     <div class="col-md-4">

@@ -8,6 +8,7 @@ use App\Helpers\Traits\RevalidatesFrontendTrait;
 use App\Models\Common\BaseModel;
 use App\Models\Pos\Product\Product;
 use App\Models\Pos\Product\ProductVariant;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PreOwned extends BaseModel
@@ -42,6 +43,18 @@ class PreOwned extends BaseModel
         'is_sold' => 'boolean',
         'box' => 'boolean',
     ];
+
+    /**
+     * Kept as a bare number: every page adds the "%" itself, so "88%" was shown as "88%%".
+     *
+     * @return Attribute<?string, ?string>
+     */
+    protected function batteryHealth(): Attribute
+    {
+        $withoutSign = fn (string|int|null $value): ?string => $value === null ? null : rtrim((string) $value, '% ');
+
+        return Attribute::make(get: $withoutSign, set: $withoutSign);
+    }
 
     /**
      * Which of these serials (IMEIs) are used devices — any that ever had a

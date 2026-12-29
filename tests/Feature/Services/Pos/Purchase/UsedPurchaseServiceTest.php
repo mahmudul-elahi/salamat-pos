@@ -186,11 +186,22 @@ class UsedPurchaseServiceTest extends TestCase
         $this->assertEquals(48500, $preOwned->price);
         $this->assertFalse($preOwned->is_sold);
         $this->assertTrue($preOwned->box);
-        $this->assertSame('89%', $preOwned->battery_health);
+        $this->assertSame('89', $preOwned->battery_health);
         $this->assertSame('https://img/front.jpg', $preOwned->thumbnail_image);
         $this->assertSame([100, 200], $preOwned->attribute()->orderBy('attribute_value_id')->pluck('attribute_value_id')->map(fn ($id) => (int) $id)->all());
         $this->assertSame(['https://img/front.jpg', 'https://img/back.jpg'], $preOwned->images()->orderBy('id')->pluck('image')->all());
         $this->assertTrue((bool) $preOwned->images()->where('image', 'https://img/front.jpg')->value('is_primary'));
+    }
+
+    public function test_battery_health_is_kept_without_its_percent_sign(): void
+    {
+        $device = new PreOwned(['battery_health' => '88% ']);
+
+        $this->assertSame('88', $device->getAttributes()['battery_health']);
+        $this->assertSame('n/a', (new PreOwned(['battery_health' => 'n/a']))->battery_health);
+        $this->assertNull((new PreOwned(['battery_health' => null]))->battery_health);
+        // Saved before the sign was taken off
+        $this->assertSame('91', (new PreOwned)->setRawAttributes(['battery_health' => '91%'])->battery_health);
     }
 
     public function test_without_photos_the_listing_uses_the_product_image(): void
