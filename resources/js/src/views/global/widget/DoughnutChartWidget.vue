@@ -94,14 +94,9 @@ const centerTextPlugin = {
         // Draw total
         ctx.font = 'bold 20px sans-serif';
         ctx.fillStyle = totalColor;
-        let totalText = props.showCurrencySymbol
+        const totalText = props.showCurrencySymbol
             ? formatNumberShortWithCurrency(props.centerTotal)
             : props.centerTotal.toLocaleString();
-
-        if (props.centerTotal >= 1000) {
-            totalText = formatNumberShortWithCurrency(props.centerTotal);
-
-        }
         const totalX = (width - ctx.measureText(totalText).width) / 2;
         ctx.fillText(totalText, totalX, height / 2 + 12);
 

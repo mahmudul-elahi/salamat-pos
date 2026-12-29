@@ -3,6 +3,11 @@
 -----------------------------------------------*/
 
 :root {
+    // Corners: small tags, then buttons and inputs, then cards and modals.
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
     --black: #000;
     --warning: #ffc107;
     --indigo: #6610f2;

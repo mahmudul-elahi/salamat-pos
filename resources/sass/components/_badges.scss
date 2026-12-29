@@ -8,7 +8,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-weight: 500;
 }
 
@@ -16,7 +16,7 @@
 
 .badge-square-fill {
     padding: 4px 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: 12px;
     font-weight: 600;
     text-transform: capitalize;
@@ -50,7 +50,7 @@
 
 .badge-square-light {
     padding: 4px 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: 12px;
     font-weight: 600;
     text-transform: capitalize;

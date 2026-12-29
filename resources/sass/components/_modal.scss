@@ -3,9 +3,9 @@
 -----------------------------------------------*/
 
 .modal {
-    // Same corner as cards, tables and inputs.
-    --bs-modal-border-radius: 6px;
-    --bs-modal-inner-border-radius: 5px;
+    // Same corner as cards and tables.
+    --bs-modal-border-radius: var(--radius-lg);
+    --bs-modal-inner-border-radius: 11px;
     background-color: #0000006b;
     backdrop-filter: blur(10px);
     opacity: 0;
@@ -26,6 +26,15 @@
 
         .modal-content {
             background-color: var(--white);
+
+            // Header and footer paint over the popup's corners, so they need the same ones.
+            .modal-header.rounded-top {
+                border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+            }
+
+            .modal-footer.rounded-bottom {
+                border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
+            }
 
             .modal-header {
                 padding: 20px;

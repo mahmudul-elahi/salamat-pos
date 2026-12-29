@@ -61,7 +61,7 @@
             }
         }
         .chat-box {
-            border-radius: 8px;
+            border-radius: var(--radius-md);
             background-color: var(--dashboard-bg);
             padding: 10px;
             max-width: 600px;

@@ -1,28 +1,13 @@
 <script setup lang="ts">
-import {onBeforeMount, ref} from "vue";
-import {DASHBOARD_STATISTICS} from "@/services/endpoints/landlord.js";
 import { ArrowEmailForward, Cart, CartPlus } from "@iconoir/vue";
 import CardSkeleton from "@/views/common/skeleton/CardSkeleton.vue";
-import Axios from "@/services/axios/index.js";
 import { numberWithCurrencySymbol } from "@/utils/helper";
-const preLoader = ref(false);
-const statistics = ref();
-const getStatistics = () => {
-    preLoader.value = true;
-    Axios.get(DASHBOARD_STATISTICS)
-        .then(({data}) => {
-            statistics.value = data;
-        }).finally(() => preLoader.value = false)
-};
 
-onBeforeMount(() => {
-    getStatistics();
-
-})
+defineProps<{ statistics?: Record<string, any>; loading: boolean }>();
 </script>
 
 <template>
-    <card-skeleton v-if="preLoader"/>
+    <card-skeleton v-if="loading"/>
     <div class="row g-4 mb-4" v-else>
         <div class="col-xl-3 col-md-6">
             <div class="card card-icon-bg card-icon-bg-primary o-hidden mb-30 text-center">
@@ -82,5 +67,33 @@ onBeforeMount(() => {
 </template>
 
 <style scoped lang="scss">
+.card-icon-bg .card-body {
+    align-items: center;
+    gap: 16px !important;
 
+    .content {
+        margin: 0;
+    }
+
+    // Keeps the mirrored icon level with the other three.
+    .rotate {
+        display: flex;
+    }
+
+    // Four cards beside the sidebar on a laptop: keep long amounts on one line.
+    @media (min-width: 1200px) and (max-width: 1599px) {
+        gap: 10px !important;
+        padding: 16px;
+
+        svg {
+            width: 40px;
+            height: 40px;
+            padding: 10px;
+        }
+
+        .content .highlight-para {
+            font-size: 16px;
+        }
+    }
+}
 </style>

@@ -8,7 +8,7 @@
     background-color: var(--white);
     padding: 20px;
     box-shadow: var(--box-shadow);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     gap: 8px;
     margin: 15px 0;
     @media (max-width: 600px) {
@@ -180,7 +180,7 @@
 .status-card {
     background: var(--white);
     padding: 18px 20px;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     height: 100%;
     display: flex;
     justify-content: space-between;
@@ -280,7 +280,7 @@
     background: var(--white);
     text-align: center;
     padding: 20px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;

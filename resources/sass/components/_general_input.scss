@@ -12,10 +12,10 @@ label {
     opacity: 1;
 }
 .input-group {
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     .input-group-text {
-        border-top-left-radius: 10px;
-        border-bottom-left-radius: 10px;
+        border-top-left-radius: var(--radius-md);
+        border-bottom-left-radius: var(--radius-md);
         color: var(--font-color);
         background-color: var(--form-control-bg);
         border-color: var(--border-color);
@@ -25,7 +25,7 @@ label {
     padding: 10px 15px;
     color: var(--font-color);
     font-size: vars.$default-font-size;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     border-color: var(--border-color);
     background-color: var(--white);
     transition: all vars.$transition-duration ease-in-out;
@@ -80,7 +80,7 @@ label {
     }
 }
 .vue-dropzone {
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     border: 2px dashed var(--border-color) !important;
     background-color: var(--form-control-bg) !important;
 
@@ -90,7 +90,7 @@ label {
 }
 
 .dp__input {
-    border-radius: 6px !important;
+    border-radius: var(--radius-md) !important;
     height: 42px;
     font-size: 14px;
 }

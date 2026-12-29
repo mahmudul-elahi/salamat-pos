@@ -68,7 +68,7 @@
                 color: var(--font-color);
                 white-space: nowrap;
                 transition: vars.$transition;
-                border-radius: 8px;
+                border-radius: var(--radius-md);
                 font-size: 15px;
                 font-weight: 400;
                 gap: 14px;
@@ -96,7 +96,7 @@
 
                 &:hover {
                     color: var(--primary);
-                    border-radius: 5px;
+                    border-radius: var(--radius-md);
                     background-color: #2b876811;
 
                     &::before {
@@ -113,7 +113,7 @@
                     overflow: hidden;
                     position: relative;
                     color: var(--primary);
-                    border-radius: 5px;
+                    border-radius: var(--radius-md);
                     background: #2b876811;
 
                     svg {

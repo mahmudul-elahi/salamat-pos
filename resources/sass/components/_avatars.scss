@@ -2,7 +2,7 @@
     :: Avatar
 -----------------------------------------------*/
 .avatar {
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     border: 2px solid var(--border-color);
 
     &.no-image {

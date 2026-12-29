@@ -5,7 +5,7 @@
 
 .btn {
     font-weight: 400;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     transition: all vars.$transition-duration ease-in-out;
     font-size: vars.$default-font-size;
     &:focus {

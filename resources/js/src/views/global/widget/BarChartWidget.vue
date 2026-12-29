@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
         'subscriber-chart': customType === 'subscriber',
         'invoice-chart': customType === 'invoiceChart',
     }">
-        <div :style="{
+        <div class="chart-area" :style="{
             height: customType === 'purchaseSale' ? '280px' :
                     customType === 'invoiceChart' ? '170px' :
                     customType === 'subscriber' ? '230px' : undefined,

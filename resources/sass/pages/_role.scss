@@ -19,7 +19,7 @@
         cursor: pointer;
         position: relative;
         border-width: 2px;
-        border-radius: 5px !important;
+        border-radius: var(--radius-md) !important;
         border-color: var(--border-color);
     
         &:focus {

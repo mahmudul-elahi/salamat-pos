@@ -93,6 +93,7 @@ const options = ref({
             title: appI18n.global.t('s_cost'),
             type: 'object',
             key: 'shipping_cost',
+            align: 'right',
             //accountAble: true,
             modifier: (shipping_cost => numberWithCurrencySymbol(shipping_cost)),
         },

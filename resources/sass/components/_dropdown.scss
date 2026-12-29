@@ -7,7 +7,7 @@
 .btn-group {
     .dropdown-menu {
         border: none;
-        border-radius: 10px;
+        border-radius: var(--radius-lg);
         background-color: var(--white);
         box-shadow: var(--dropdown-box-shadow);
         .dropdown-header {
@@ -91,7 +91,7 @@
         .box-container {
             padding: 16px;
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: var(--radius-lg);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -288,7 +288,7 @@
             transition: all vars.$transition-duration ease-in-out;
             cursor: pointer;
             display: flex;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             a {
                 color: inherit;
             }
@@ -356,7 +356,7 @@
                 font-size: 14px;
                 line-height: 1.57143;
                 transition: 0.3s;
-                border-radius: 8px;
+                border-radius: var(--radius-md);
                 padding: 8px 16px;
                 .action-icon {
                     font-size: 14px;
@@ -370,7 +370,7 @@
     width: 100%;
     background-color: #fff;
     padding: 20px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
     max-height: 300px;
     overflow-y: auto; 

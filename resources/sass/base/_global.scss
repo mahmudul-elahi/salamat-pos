@@ -117,7 +117,7 @@ ol {
     border-color: transparent;
 }
 .rounded-default {
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
 }
 .bg-white {
     background-color: var(--white);
@@ -135,7 +135,7 @@ ol {
 .custom-filter {
     padding: 3px 0 3px 3px;
     width: 130px !important;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     border-color: var(--border-color);
     color: var(--font-color);
     font-size: 13px;
@@ -194,7 +194,7 @@ ol {
     align-items: center;
     justify-content: center;
     background-color: var(--base-color);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     padding: 15px;
     gap: 15px;
     min-width: 97%;
@@ -270,7 +270,7 @@ ol {
     column-gap: 10px;
 }
 .note {
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     background-color: var(--badge-warning-bg);
     color: var(--badge-warning-color);
     display: inline-flex;
@@ -376,7 +376,7 @@ ol {
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     svg {
         width: 16px;
         height: 16px;
@@ -401,7 +401,7 @@ ol {
 }
 .countdown-wrapper {
     background-color: var(--white);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     margin: auto;
     max-width: max-content;
     .time-circle {

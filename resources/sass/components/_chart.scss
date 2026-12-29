@@ -17,7 +17,7 @@
 
     &.boxed {
         padding: 6px 12px;
-        border-radius: 10px;
+        border-radius: var(--radius-lg);
     }
 
     &.primary {
@@ -83,7 +83,7 @@
 .chart-widget {
     background: var(--white);
     padding: 20px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     @media (max-width: 575px) {
         padding: 20px 0px 0px 0px;
     }
@@ -253,7 +253,7 @@
 .bar-chart-widget {
     background: var(--white);
     padding: 20px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     @media (max-width: 575px) {
         padding: 20px 0px 0px 0px;
     }
@@ -280,10 +280,35 @@
         }
     }
 }
+// Dashboard charts grow to fill their card when the card beside them is taller.
+.summary-card > .position-relative {
+    flex: 1;
+    display: flex;
+
+    .purchase-sale-chart {
+        flex: 1;
+        min-width: 0;
+
+        .bar-custom-legend {
+            margin-bottom: 0 !important;
+            padding-bottom: 0;
+        }
+    }
+
+    .chart-area {
+        flex: 1 0 auto;
+        position: relative;
+
+        canvas {
+            position: absolute;
+            inset: 0;
+        }
+    }
+}
 .line-chart-widget, .bar-chart-widget {
     background: var(--white);
     padding: 20px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     @media (max-width: 575px) {
         padding: 20px 0px 0px 0px;
     }

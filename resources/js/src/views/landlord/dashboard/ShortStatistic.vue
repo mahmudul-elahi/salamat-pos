@@ -1,24 +1,10 @@
 <script setup lang="ts">
-import { onBeforeMount, ref, computed } from "vue";
-import { DASHBOARD_STATISTICS } from "@/services/endpoints/landlord.js";
+import { computed } from "vue";
 import { Cart, CartPlus, ArrowEmailForward, PeopleTag } from "@iconoir/vue";
 import CardSkeleton from "@/views/common/skeleton/CardSkeleton.vue";
-import Axios from "@/services/axios/index.js";
-import { formatNumberShortWithCurrency } from "@/utils/helper";
-const preLoader = ref(false);
-const statistics = ref();
-const getStatistics = () => {
-    preLoader.value = true;
-    Axios.get(DASHBOARD_STATISTICS)
-        .then(({ data }) => {
-            statistics.value = data;
-        }).finally(() => preLoader.value = false)
-};
 
-onBeforeMount(() => {
-    getStatistics();
+defineProps<{ statistics?: Record<string, any>; loading: boolean }>();
 
-})
 const iconMap = {
     total_supplier: CartPlus,
     total_purchases_invoice: Cart,
@@ -42,7 +28,7 @@ const statisticsBottom = computed(() => [
 </script>
 
 <template>
-    <card-skeleton v-if="preLoader" />
+    <card-skeleton v-if="loading" />
     <div class="d-flex flex-column justify-content-between h-100 gap-4" v-else>
         <div class="col-xl-12">
             <div class="card short-card">
