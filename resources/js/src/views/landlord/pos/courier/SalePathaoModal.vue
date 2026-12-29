@@ -42,7 +42,7 @@ const form = ref({
     delivery_type: 48,
     item_quantity: 1,
     item_weight: 0.5,
-    amount_to_collect: props.sale.due_amount ?? props.sale.grand_total ?? 0,
+    amount_to_collect: Math.round(Number(props.sale.due_amount ?? props.sale.grand_total ?? 0)),
     special_instruction: '',
 });
 

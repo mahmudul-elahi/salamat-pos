@@ -329,6 +329,9 @@ class PathaoController extends Controller
 
         $this->ensureSaleNotAlreadySent($sale);
 
+        // Pathao only accepts whole taka and rejects an amount with paisa.
+        $amountToCollect = (int) round((float) $data['amount_to_collect']);
+
         try {
             DB::beginTransaction();
 
@@ -346,7 +349,7 @@ class PathaoController extends Controller
                 'special_instruction' => $data['special_instruction'] ?? null,
                 'item_quantity' => $data['item_quantity'],
                 'item_weight' => $data['item_weight'],
-                'amount_to_collect' => $data['amount_to_collect'],
+                'amount_to_collect' => $amountToCollect,
             ]);
 
             // Keyed by provider too: keyed by sale alone, sending a sale here
@@ -373,7 +376,7 @@ class PathaoController extends Controller
                     'delivery_type' => $data['delivery_type'],
                     'item_quantity' => $data['item_quantity'],
                     'item_weight' => $data['item_weight'],
-                    'amount_to_collect' => $data['amount_to_collect'],
+                    'amount_to_collect' => $amountToCollect,
                     'special_instruction' => $data['special_instruction'] ?? null,
                     'status' => $response['data']['order_status'] ?? 'pending',
                     'delivery_fee' => $response['data']['delivery_fee'] ?? null,
