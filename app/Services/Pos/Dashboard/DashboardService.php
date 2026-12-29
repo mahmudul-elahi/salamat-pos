@@ -13,6 +13,7 @@ use App\Models\Pos\Transaction\Transaction;
 use App\Services\BaseService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -74,72 +75,24 @@ class DashboardService extends BaseService
         return SaleReturn::query()->count();
     }
 
-    public function manipulatePurchasesOverviewChart($rangeType): \Illuminate\Database\Eloquent\Collection|array|Collection
+    public function manipulatePurchasesOverviewChart($rangeType): array|Collection
     {
-        $dateRange = $this->dateRange($rangeType);
-        $range = $dateRange->range;
-        $purchases = Purchase::query()
-            ->select(['id', 'date', 'grand_total'])
-            ->when($range, function ($query) use ($range) {
-                $query->whereBetween('date', $range);
-            })->get();
-
-        $sumGroups = $purchases->groupBy(fn ($row) => Carbon::parse($row->date)->format($dateRange->context))->map(fn ($rows) => $dateRange->range ? $rows->sum('grand_total') : $this->keyValueReceivedAmountSum('purchases', $rows));
-
-        return $dateRange->range
-            ? $this->fillPeriods('purchases', $sumGroups, $dateRange)
-            : $sumGroups;
+        return $this->totalsByPeriod(Purchase::query(), 'grand_total', 'purchases', $rangeType);
     }
 
-    public function manipulatePurchaseReturnOverviewChart($rangeType): \Illuminate\Database\Eloquent\Collection|array|Collection
+    public function manipulatePurchaseReturnOverviewChart($rangeType): array|Collection
     {
-        $dateRange = $this->dateRange($rangeType);
-        $range = $dateRange->range;
-        $purchases = PurchaseReturn::query()
-            ->select(['id', 'date', 'grand_total'])
-            ->when($range, function ($query) use ($range) {
-                $query->whereBetween('date', $range);
-            })->get();
-
-        $sumGroups = $purchases->groupBy(fn ($row) => Carbon::parse($row->date)->format($dateRange->context))->map(fn ($rows) => $dateRange->range ? $rows->sum('grand_total') : $this->keyValueReceivedAmountSum('purchases_return', $rows));
-
-        return $dateRange->range
-            ? $this->fillPeriods('purchases_return', $sumGroups, $dateRange)
-            : $sumGroups;
+        return $this->totalsByPeriod(PurchaseReturn::query(), 'grand_total', 'purchases_return', $rangeType);
     }
 
-    public function manipulateSaleOverviewChart($rangeType): \Illuminate\Database\Eloquent\Collection|array|Collection
+    public function manipulateSaleOverviewChart($rangeType): array|Collection
     {
-        $dateRange = $this->dateRange($rangeType);
-        $range = $dateRange->range;
-        $sales = Sale::query()
-            ->select(['id', 'date', 'grand_total'])
-            ->when($range, function ($query) use ($range) {
-                $query->whereBetween('date', $range);
-            })->get();
-
-        $sumGroups = $sales->groupBy(fn ($row) => Carbon::parse($row->date)->format($dateRange->context))->map(fn ($rows) => $dateRange->range ? $rows->sum('grand_total') : $this->keyValueReceivedAmountSum('sales', $rows));
-
-        return $dateRange->range
-            ? $this->fillPeriods('sales', $sumGroups, $dateRange)
-            : $sumGroups;
+        return $this->totalsByPeriod(Sale::query(), 'grand_total', 'sales', $rangeType);
     }
 
-    public function manipulateSaleReturnOverviewChart($rangeType): \Illuminate\Database\Eloquent\Collection|array|Collection
+    public function manipulateSaleReturnOverviewChart($rangeType): array|Collection
     {
-        $dateRange = $this->dateRange($rangeType);
-        $range = $dateRange->range;
-        $sales = SaleReturn::query()
-            ->select(['id', 'date', 'grand_total'])
-            ->when($range, function ($query) use ($range) {
-                $query->whereBetween('date', $range);
-            })->get();
-
-        $sumGroups = $sales->groupBy(fn ($row) => Carbon::parse($row->date)->format($dateRange->context))->map(fn ($rows) => $dateRange->range ? $rows->sum('grand_total') : $this->keyValueReceivedAmountSum('sale_return', $rows));
-
-        return $dateRange->range
-            ? $this->fillPeriods('sale_return', $sumGroups, $dateRange)
-            : $sumGroups;
+        return $this->totalsByPeriod(SaleReturn::query(), 'grand_total', 'sale_return', $rangeType);
     }
 
     public function topSaleProduct(): \Illuminate\Database\Eloquent\Collection
@@ -172,49 +125,37 @@ class DashboardService extends BaseService
             ->get();
     }
 
-    public function receivedPayment($rangeType): \Illuminate\Database\Eloquent\Collection|array|Collection
+    public function receivedPayment($rangeType): array|Collection
     {
-        $dateRange = $this->dateRange($rangeType);
-        $range = $dateRange->range;
-
-        $transactions = Transaction::query()
-            ->whereIn('model_type', [Sale::class, PurchaseReturn::class])
-            ->when($range, function ($query) use ($range) {
-                $query->whereBetween('date', $range);
-            })->get();
-
-        $sumGroups = $transactions->groupBy(fn ($row) => Carbon::parse($row->date)->format($dateRange->context))->map(fn ($rows) => $dateRange->range ? $rows->sum('amount') : [
-            'received_payment' => $rows->sum('amount'),
-        ]);
-
-        return $dateRange->range
-            ? $this->fillPeriods('received_payment', $sumGroups, $dateRange)
-            : $sumGroups;
+        return $this->totalsByPeriod(Transaction::query()->whereIn('model_type', [Sale::class, PurchaseReturn::class]), 'amount', 'received_payment', $rangeType);
     }
 
-    public function sentPayment($rangeType): \Illuminate\Database\Eloquent\Collection|array|Collection
+    public function sentPayment($rangeType): array|Collection
     {
-        $dateRange = $this->dateRange($rangeType);
-        $range = $dateRange->range;
-
-        $transactions = Transaction::query()
-            ->whereIn('model_type', [Purchase::class, SaleReturn::class])
-            ->when($range, function ($query) use ($range) {
-                $query->whereBetween('date', $range);
-            })->get();
-
-        $sumGroups = $transactions->groupBy(fn ($row) => Carbon::parse($row->date)->format($dateRange->context))->map(fn ($rows) => $dateRange->range ? $rows->sum('amount') : [
-            'sent_payment' => $rows->sum('amount'),
-        ]);
-
-        return $dateRange->range
-            ? $this->fillPeriods('sent_payment', $sumGroups, $dateRange)
-            : $sumGroups;
+        return $this->totalsByPeriod(Transaction::query()->whereIn('model_type', [Purchase::class, SaleReturn::class]), 'amount', 'sent_payment', $rangeType);
     }
 
-    private function keyValueReceivedAmountSum($key, $row): array
+    /**
+     * The database adds up each day, so only one row per day is loaded instead of every invoice.
+     */
+    private function totalsByPeriod(Builder $query, string $amountColumn, string $key, $rangeType): array|Collection
     {
-        return [$key => $row->sum('grand_total')];
+        $dateRange = $this->dateRange($rangeType);
+
+        $totals = $query
+            ->when($dateRange->range, fn (Builder $query) => $query->whereBetween('date', $dateRange->range))
+            ->select('date')
+            ->selectRaw("SUM({$amountColumn}) as total")
+            ->groupBy('date')
+            ->orderBy('date')
+            ->toBase()
+            ->get()
+            ->groupBy(fn ($day) => Carbon::parse($day->date)->format($dateRange->context))
+            ->map(fn (Collection $days) => $days->sum('total'));
+
+        return $dateRange->range
+            ? $this->fillPeriods($key, $totals, $dateRange)
+            : $totals->map(fn ($total) => [$key => $total]);
     }
 
     private function fillPeriods($keys, $sumGroups, $dateRange): array
