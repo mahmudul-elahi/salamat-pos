@@ -17,6 +17,7 @@ export default {
             required: true,
         },
     },
+    emits: ["paginate"],
 
     setup(props, {emit}) {
         const activePage = ref(1);
@@ -111,42 +112,42 @@ export default {
 </script>
 
 <template>
-    <nav class="pagination-nav">
+    <nav class="pagination-nav" :aria-label="$t('pagination')">
         <ul class="pagination">
-            <li class="page-item" :class="{ disabled: activePage === 1 }">
-                <a
+            <li class="page-item">
+                <button
+                    type="button"
                     class="page-link"
-                    href="#"
-                    @click.prevent="previous()"
-                    tabindex="-1"
-                    aria-disabled="true"
-                    aria-label="previous-page">
+                    :disabled="activePage <= 1"
+                    @click="previous()"
+                    :aria-label="$t('previous_page')">
                     <NavArrowLeft/>
-                </a>
+                </button>
             </li>
             <li class="page-item" v-for="(page, index) in pages" :key="index">
-                <a
+                <span v-if="typeof page != 'number'" class="page-link page-dots" aria-hidden="true">
+                    &hellip;
+                </span>
+                <button
+                    v-else
+                    type="button"
                     class="page-link"
-                    :class="{
-                        'active disabled': activePage === page,
-                        disabled: typeof page != 'number',
-                    }"
-                    href="#"
-                    @click.prevent="activatedPage(page)"
-                    :aria-label="'page-' + page"
-                    >
+                    :class="{ active: activePage === page }"
+                    :aria-current="activePage === page ? 'page' : null"
+                    @click="activePage !== page && activatedPage(page)">
                     {{ page }}
-                </a>
+                </button>
             </li>
-            <li
-                class="page-item"
-                :class="{ disabled: activePage === totalPages }">
-                <a class="page-link" href="#" @click.prevent="next()" aria-label="next-page">
+            <li class="page-item">
+                <button
+                    type="button"
+                    class="page-link"
+                    :disabled="activePage >= totalPages"
+                    @click="next()"
+                    :aria-label="$t('next_page')">
                     <NavArrowRight/>
-                </a>
+                </button>
             </li>
         </ul>
     </nav>
 </template>
-
-<style scoped lang="scss"></style>

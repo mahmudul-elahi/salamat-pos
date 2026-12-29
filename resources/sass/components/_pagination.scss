@@ -4,63 +4,71 @@
 
 .pagination-nav {
     .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
         margin: 0;
 
-        .page-item {
-            margin-inline: 5px;
-            .page-link {
-                z-index: 1;
-                width: 34px;
-                height: 34px;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                margin: 0;
-                color: var(--font-color);
-                font-size: 13px;
-                font-weight: 600;
-                background-color: transparent;
-                border: 1px solid var(--border-color);
-                border-radius: 5px;
-                &:before {
-                    z-index: -1;
-                    width: 26px;
-                    height: 26px;
-                    content: "";
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    display: inline-block;
-                    border-radius: 3px;
-                    transform: rotate(0deg);
-                }
+        .page-item .page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            margin: 0;
+            padding: 0 8px;
+            color: var(--font-color);
+            font-size: 13px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            background: transparent;
+            border: 0;
+            border-radius: 6px;
+            transition: background-color 0.15s ease, color 0.15s ease;
 
-                &:focus {
-                    box-shadow: none;
-                }
-
-                &:hover:not(&.active) {
-                    color: var(--primary);
-                    background: var(--white);
-                }
-
-                &.active {
-                    color: var(--bs-light);
-                    background: var(--primary);
-                }
+            svg {
+                width: 18px;
+                height: 18px;
+                stroke-width: 2;
             }
 
-            &:first-child,
-            &:last-child {
-                .page-link {
-                    margin: 0;
-
-                    &:before {
-                        border-color: transparent;
-                        background-color: transparent;
-                    }
-                }
+            &:focus {
+                box-shadow: none;
             }
+
+            &:focus-visible {
+                outline: 2px solid var(--primary);
+                outline-offset: 2px;
+            }
+
+            &:hover:not(.active, .page-dots, :disabled) {
+                color: var(--primary);
+                background: var(--primary-hover-two);
+            }
+
+            &.active {
+                color: var(--btn-white);
+                background: var(--primary);
+                cursor: default;
+            }
+
+            &:disabled {
+                opacity: 0.35;
+            }
+
+            &.page-dots {
+                min-width: 20px;
+                padding: 0;
+            }
+
+            @media (max-width: 575px) {
+                min-width: 30px;
+                padding: 0 4px;
+            }
+        }
+
+        @media (max-width: 575px) {
+            gap: 2px;
         }
     }
 }

@@ -290,27 +290,28 @@ const showCustomLabel = (columnIndex) => {
     return columnIndex === lastNonAccountableIndex.value;
 };
 
-const perPageValues = ref([10, 30, 50, 100, 200]);
+const defaultPerPageValues = [10, 30, 50, 100, 200];
+const currentPerPage = computed(() => Number(filterValues.value.per_page) || 10);
+// Keep a size that came from the URL selectable even if it is not a default one
+const perPageValues = computed(() =>
+    [...new Set([...defaultPerPageValues, currentPerPage.value])].sort((a, b) => a - b)
+);
 const getByPerPage = (e) => {
     activePaginationPage.value = 1;
     filterValues.value.per_page = parseInt(e.currentTarget.value);
     getServerData();
 };
-const toPage = ref(1);
+// Up to 7 pages, every page already has its own button
+const showGoToPage = computed(() => dataSetList.value.last_page > 7);
+// Runs on Enter or when leaving the box, not on every typed digit
 const goToPage = (e) => {
-    toPage.value = parseInt(e.currentTarget.value);
-    updatePage();
+    const page = parseInt(e.currentTarget.value);
+    e.currentTarget.value = "";
+    if (!page) return;
+
+    const targetPage = Math.min(Math.max(page, 1), dataSetList.value.last_page);
+    if (targetPage !== activePaginationPage.value) getPaginateData(targetPage);
 };
-const updatePage = _debounce(() => {
-    if (
-        toPage.value &&
-        toPage.value > 0 &&
-        toPage.value <= dataSetList.value.last_page
-    ) {
-        activePaginationPage.value = toPage.value;
-        getServerData();
-    }
-}, 500);
 
 const updateQuery = () => {
     if ((filterValues.value.filter = "open")) {
@@ -675,30 +676,32 @@ onBeforeUnmount(() => {
                 </table>
                 <empty-message v-if="!loading && dataSetList.data && dataSetList.data.length === 0" />
             </div>
-            <div class="footer-paginate d-flex gap-3 justify-content-center justify-content-lg-between align-items-center"
+            <div class="footer-paginate"
                 v-if="totalRow > options.rowLimit && dataSetList.data.length && options.showPagination !== false">
-                <div class="text-center text-sm-start">
-                    {{ $t("showing") }} {{ dataSetList.from }} {{ $t("to") }}
-                    {{ dataSetList.to }} {{ $t("of") }} {{ totalRow }}
-                    {{ $t("entries") }}
-                </div>
-                <div class="right-portion text-nowrap gap-3 mt-md-0">
-                    <div class="pages-infos d-flex flex-wrap text-nowrap gap-3 justify-content-center">
-                        <div class="items">
-                            <label for="pageInput" class="me-2">{{ $t("show_per_page") }}:</label>
-                            <select class="page-input" id="pageInput" @change="getByPerPage">
-                                <option v-for="(perPage, i) in perPageValues" :value="perPage" :key="i">
-                                    {{ perPage }}
-                                </option>
-                            </select>
-                        </div>
-                        <div class="items">
-                            <label for="goToPage" class="me-2">{{ $t("go_to_page") }}:</label>
-                            <input type="number" id="goToPage" class="page-input" @input="goToPage" />
-                        </div>
-                        <paginate :current-page="activePaginationPage" :total-pages="dataSetList.last_page"
-                            @paginate="getPaginateData" />
+                <div class="page-summary">
+                    <i18n-t keypath="showing_range" tag="span" scope="global">
+                        <template #from><strong>{{ dataSetList.from }}</strong></template>
+                        <template #to><strong>{{ dataSetList.to }}</strong></template>
+                        <template #total><strong>{{ totalRow }}</strong></template>
+                    </i18n-t>
+                    <div class="page-control">
+                        <label :for="`${id}-per-page`">{{ $t("show_per_page") }}</label>
+                        <select class="page-input page-size" :id="`${id}-per-page`" :value="currentPerPage"
+                            @change="getByPerPage">
+                            <option v-for="perPage in perPageValues" :value="perPage" :key="perPage">
+                                {{ perPage }}
+                            </option>
+                        </select>
                     </div>
+                </div>
+                <div class="page-navigation">
+                    <div class="page-control go-to-page" v-if="showGoToPage">
+                        <label :for="`${id}-go-to-page`">{{ $t("go_to_page") }}</label>
+                        <input type="number" inputmode="numeric" min="1" :max="dataSetList.last_page"
+                            :id="`${id}-go-to-page`" class="page-input" @change="goToPage" />
+                    </div>
+                    <paginate :current-page="activePaginationPage" :total-pages="dataSetList.last_page"
+                        @paginate="getPaginateData" />
                 </div>
             </div>
         </div>
