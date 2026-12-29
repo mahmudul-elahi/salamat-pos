@@ -253,8 +253,7 @@
             padding: 8px;
             border: 1px solid var(--border-color);
             .table {
-                // Lists have darker text and calmer badges than the rest of the app.
-                --font-color: #1c2420;
+                // Lists have calmer badges than the rest of the app.
                 --badge-danger-color: #a63a34;
                 --badge-success-color: #1f7a5a;
                 --badge-warning-color: #83590f;
@@ -267,7 +266,6 @@
                 --badge-secondary-bg: #f1f1ee;
 
                 [theme="dark"] & {
-                    --font-color: #ecefec;
                     --badge-danger-color: #e79a94;
                     --badge-success-color: #7cc4a5;
                     --badge-warning-color: #dcb871;
@@ -373,11 +371,7 @@
                             vertical-align: middle;
                             padding: 12px;
                             background-color: var(--white);
-                            color: var(--font-color);
-                            // Digits of equal width, so amounts line up.
-                            &.text-end {
-                                font-variant-numeric: tabular-nums;
-                            }
+                            color: var(--table-th-font-color);
                             // Pages wrap badges in .mb-2, which lifts them off the row's middle.
                             .mb-2:has(> .badge-square-light) {
                                 margin-bottom: 0 !important;
