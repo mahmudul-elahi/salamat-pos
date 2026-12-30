@@ -12,20 +12,22 @@ class ExpenseFilter extends BaseFilter
     public function search($search = null): void
     {
         $this->builder->when($search, function ($builder) use ($search) {
-            $table = $builder->getModel()->getTable();
-            $builder->where($table.'.title', 'LIKE', "%$search%")
-                ->orWhere($table.'.id', 'LIKE', "%$search%")
-                ->orWhere($table.'.amount', 'LIKE', "%$search%");
+            // In brackets, or the ORs would let rows past the other filters.
+            $builder->where(function (Builder $query) use ($search): void {
+                $query->where($query->qualifyColumn('title'), 'LIKE', "%$search%")
+                    ->orWhere($query->qualifyColumn('id'), 'LIKE', "%$search%")
+                    ->orWhere($query->qualifyColumn('amount'), 'LIKE', "%$search%");
 
-            // The invoice number shown on screen ("EXP-{id}") is synthetic
-            // (built in the controller, not a real column), so searching
-            // for it — e.g. "EXP-42" — never matched anything since only
-            // the bare numeric id (not the prefixed string) was compared
-            // above. Strip any non-digit prefix and match against id too.
-            $numeric = preg_replace('/^\D+/', '', trim($search));
-            if ($numeric !== '' && is_numeric($numeric)) {
-                $builder->orWhere($table.'.id', (int) $numeric);
-            }
+                // The invoice number shown on screen ("EXP-{id}") is synthetic
+                // (built in the controller, not a real column), so searching
+                // for it — e.g. "EXP-42" — never matched anything since only
+                // the bare numeric id (not the prefixed string) was compared
+                // above. Strip any non-digit prefix and match against id too.
+                $numeric = preg_replace('/^\D+/', '', trim($search));
+                if ($numeric !== '' && is_numeric($numeric)) {
+                    $query->orWhere($query->qualifyColumn('id'), (int) $numeric);
+                }
+            });
         });
     }
 
@@ -81,7 +83,7 @@ class ExpenseFilter extends BaseFilter
         if (! $shopId) {
             return;
         }
-        $this->builder->when($shopId, fn ($query) => $query->where('tenant_id', $shopId));
+        $this->builder->when($shopId, fn (Builder $query) => $query->where($query->qualifyColumn('tenant_id'), $shopId));
     }
 
     public function warehouse($shopId = null): void
@@ -89,7 +91,7 @@ class ExpenseFilter extends BaseFilter
         if (! $shopId) {
             return;
         }
-        $this->builder->when($shopId, fn ($query) => $query->where('tenant_id', $shopId));
+        $this->builder->when($shopId, fn (Builder $query) => $query->where($query->qualifyColumn('tenant_id'), $shopId));
     }
 
     // Used when this filter is applied to Income (incomes.user_id = the director who
@@ -101,7 +103,7 @@ class ExpenseFilter extends BaseFilter
             return;
         }
         $ids = explode(',', $ids);
-        $this->builder->whereIn('user_id', $ids);
+        $this->builder->whereIn($this->builder->qualifyColumn('user_id'), $ids);
     }
 
     public function paymentMethod($ids = null): void
@@ -110,7 +112,7 @@ class ExpenseFilter extends BaseFilter
             return;
         }
         $ids = explode(',', $ids);
-        $this->builder->whereIn('payment_method_id', $ids);
+        $this->builder->whereIn($this->builder->qualifyColumn('payment_method_id'), $ids);
     }
 
     public function createdBy($ids = null): void
@@ -119,6 +121,6 @@ class ExpenseFilter extends BaseFilter
             return;
         }
         $ids = explode(',', $ids);
-        $this->builder->whereIn('created_by', $ids);
+        $this->builder->whereIn($this->builder->qualifyColumn('created_by'), $ids);
     }
 }

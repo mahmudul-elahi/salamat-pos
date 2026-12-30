@@ -167,6 +167,38 @@ class ExpenseControllerTest extends TestCase
             ->assertJsonPath('grand_total.amount', 75);
     }
 
+    public function test_a_search_stays_within_the_chosen_category(): void
+    {
+        $this->signInEmployeeWithPermission('view_expenses');
+        $rent = $this->expense([[self::RENT, 100]]);
+        $food = $this->expense([[self::FOOD, 100]]);
+
+        $this->getJson(route('expenses.index', ['search' => 'Office', 'category' => self::FOOD]))->assertJsonPath('data.*.id', [$food->id]);
+        $this->getJson(route('expenses.index', ['search' => "EXP-{$rent->id}", 'category' => self::FOOD]))->assertJsonPath('data', []);
+    }
+
+    public function test_the_statement_can_be_filtered_by_shop_and_payment_method(): void
+    {
+        $this->signInEmployeeWithPermission('view_expense_statements');
+        DB::table('tenants')->insert([['id' => 6, 'name' => 'A-Block'], ['id' => 7, 'name' => 'Other shop']]);
+
+        foreach ([6 => 100, 7 => 30] as $shopId => $amount) {
+            $expense = $this->expense([[self::RENT, $amount]]);
+            $expense->forceFill(['tenant_id' => $shopId, 'date' => now()->toDateString()])->save();
+            DB::table('transactions')->insert([
+                'model_type' => Expense::class, 'model_id' => $expense->id, 'amount' => $amount,
+                'tenant_id' => $shopId, 'payment_method_id' => self::CASH,
+            ]);
+        }
+
+        foreach (['shop', 'warehouse'] as $filter) {
+            $this->getJson(route('expense_statements.view', [$filter => 6, 'payment_method' => self::CASH]))
+                ->assertOk()
+                ->assertJsonPath('data.*.warehouse_name', ['A-Block'])
+                ->assertJsonPath('grand_total.paid_amount', 100);
+        }
+    }
+
     public function test_a_category_with_expenses_cannot_be_deleted(): void
     {
         $this->signInEmployeeWithPermission('delete_expense_categories');
@@ -318,6 +350,15 @@ class ExpenseControllerTest extends TestCase
         });
 
         (require database_path(self::ITEMS_MIGRATION))->up();
+
+        Schema::create('transactions', function (Blueprint $table) {
+            $table->id();
+            $table->morphs('model');
+            $table->decimal('amount', 15, 2);
+            $table->unsignedBigInteger('payment_method_id')->nullable();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->timestamps();
+        });
 
         Schema::create('attachments', function (Blueprint $table) {
             $table->id();
