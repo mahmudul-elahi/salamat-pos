@@ -26,7 +26,7 @@ class PointService
         DB::transaction(function () use ($order, $points) {
             $contact = Contact::lockForUpdate()->find($order->contact_id);
 
-            if (! $contact) {
+            if (! $contact || PointTransaction::where('order_id', $order->id)->where('type', 'earn')->exists()) {
                 return;
             }
 
@@ -84,10 +84,12 @@ class PointService
     //     return true;
     // }
 
+    /**
+     * A line's purchase_point is already for its whole quantity: the storefront saves it that way.
+     */
     private function calculateOrderPoints(Order $order): int
     {
-        return (int) $order->items()
-            ->sum(DB::raw('purchase_point * quantity'));
+        return (int) $order->items()->sum('purchase_point');
     }
 
     private function resolveEliteId(int $totalPoints): ?int

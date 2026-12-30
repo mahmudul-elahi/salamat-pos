@@ -394,10 +394,16 @@ class OrderController extends Controller
         $oldLineTotal = ((float) $orderItem->product_price - $orderItem->unitDiscount()) * (int) $orderItem->quantity;
         $newLineTotal = ($productPrice - $discountAmount) * $quantity;
 
+        $sameLine = (int) $orderItem->product_id === (int) $variant->product_id && (int) $orderItem->quantity === $quantity;
+
         $orderItem->update([
             'product_id' => $variant->product_id,
             'product_variant_id' => $variant->id,
             'quantity' => $quantity,
+            // A used phone has its own points, which an edit of the line does not change.
+            'purchase_point' => $sameLine || $orderItem->pre_owned_id
+                ? $orderItem->purchase_point
+                : $this->linePoints($variant, $quantity),
             'product_price' => $productPrice,
             'discount_type' => $discountAmount > 0 ? 'fixed' : 'none',
             'discount_value' => $discountAmount,
@@ -479,6 +485,7 @@ class OrderController extends Controller
                 'product_id' => $variant->product_id,
                 'product_variant_id' => $variant->id,
                 'quantity' => $quantity,
+                'purchase_point' => $this->linePoints($variant, $quantity),
                 'product_price' => $productPrice,
                 'discount_type' => $discountAmount > 0 ? 'fixed' : 'none',
                 'discount_value' => $discountAmount,
@@ -615,6 +622,14 @@ class OrderController extends Controller
         ]);
 
         return successResponse('Gift item updated successfully');
+    }
+
+    /**
+     * The points of a whole order line, as the storefront saves them at checkout.
+     */
+    private function linePoints(ProductVariant $variant, int $quantity): int
+    {
+        return (int) ($variant->product?->purchase_point ?? 0) * $quantity;
     }
 
     /**
