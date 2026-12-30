@@ -23,3 +23,9 @@ const profilePicture = computed(() => {
     </div>
 
 </template>
+
+<style scoped>
+:deep(.has-image) {
+    object-fit: contain;
+}
+</style>

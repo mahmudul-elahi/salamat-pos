@@ -1,5 +1,5 @@
 <script>
-import {computed} from "vue"
+import {computed, ref} from "vue"
 
 export default {
     name: "Avatar",
@@ -21,7 +21,10 @@ export default {
             return `${first}${last}`.toUpperCase()
         })
 
-        return {titleFilter}
+        const brokenImage = ref(null)
+        const picture = computed(() => props.image !== brokenImage.value ? props.image : null)
+
+        return {titleFilter, brokenImage, picture}
     }
 
 }
@@ -29,9 +32,10 @@ export default {
 
 <template>
     <div class="avatar-wrapper">
-        <img v-if="image"
-             :src="image"
-             class="rounded-circle has-image"  alt="image">
+        <img v-if="picture"
+             :src="picture"
+             class="rounded-circle has-image" alt="image"
+             @error="brokenImage = image">
         <div v-else class="no-image fw-semibold">
             {{ titleFilter }}
         </div>
