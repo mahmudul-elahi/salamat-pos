@@ -2808,8 +2808,6 @@
     "remove_mobile_image": "Remove mobile image",
     "added": "Added",
     "mobile_banner": "Mobile Banner",
-    "choose_variants": "Choose Variants",
-    "already_added": "Already added",
     "failed_to_load_the_variants": "Failed to load the variants. Please try again.",
     "enter_a_selling_price_lower_than_the_base_price": "Enter a selling price lower than the base price.",
     "showing_range": "Showing {from}–{to} of {total}",

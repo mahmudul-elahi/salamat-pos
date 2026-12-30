@@ -1,9 +1,9 @@
 <script setup>
 import appI18n from '@/i18n';
-import { computed, ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useToast } from 'vue-toastification';
-import { SELECTED_PRODUCT } from '@/services/endpoints/landlord.js';
-import OfferVariantModal from '@/views/landlord/Ecommerce/offer/Component/OfferVariantModal.vue';
+import Axios from '@/services/axios/index.js';
+import { SELECTED_PRODUCT, SELECTED_PRODUCT_ATTRIBUTE } from '@/services/endpoints/landlord.js';
 
 const props = defineProps({
     products: { type: Array, required: true },
@@ -15,21 +15,51 @@ const emit = defineEmits(['add']);
 const toast = useToast();
 
 const productId = ref(null);
-const pickerKey = ref(0);
-const isVariantModalActive = ref(false);
+const variantId = ref(null);
+const variants = ref([]);
+const variantsLoading = ref(false);
 
-const addedVariantIds = computed(() => props.products.map((row) => row.product_variant_id));
+watch(productId, async (id) => {
+    variantId.value = null;
+    variants.value = [];
+    variantsLoading.value = !!id;
+    if (!id) return;
 
-const openVariantModal = () => {
+    let loaded = [];
+    try {
+        const { data } = await Axios.get(`${SELECTED_PRODUCT_ATTRIBUTE}/${id}`);
+        loaded = Array.isArray(data) ? data : (data?.data ?? []);
+    } catch {
+        if (productId.value === id) {
+            toast.error(appI18n.global.t('failed_to_load_the_variants'));
+        }
+    }
+
+    // A slow answer for a product that is no longer the chosen one is dropped.
+    if (productId.value === id) {
+        variants.value = loaded;
+        variantsLoading.value = false;
+    }
+});
+
+const addVariant = () => {
     if (!productId.value) {
         toast.error(appI18n.global.t('please_select_a_product'));
         return;
     }
-    isVariantModalActive.value = true;
-};
 
-const addVariants = (variants) => {
-    emit('add', variants.map((variant) => ({
+    const variant = variants.value.find(({ id }) => id === variantId.value);
+    if (!variant) {
+        toast.error(appI18n.global.t('please_select_a_variant'));
+        return;
+    }
+
+    if (props.products.some((row) => Number(row.product_variant_id) === Number(variant.id))) {
+        toast.error(appI18n.global.t('this_product_variant_is_already_added'));
+        return;
+    }
+
+    emit('add', [{
         id: null,
         product_id: Number(variant.product_id),
         product_name: variant.product_name,
@@ -41,54 +71,36 @@ const addVariants = (variants) => {
         discount_amount: 0,
         special_price: null,
         sku: variant.sku,
-    })));
-    isVariantModalActive.value = false;
+    }]);
 
-    // The select keeps its own copy of the picked option, so it is remounted
-    // to come back empty and ready for the next product.
-    productId.value = null;
-    pickerKey.value++;
+    // The product stays chosen, so its next variant can be added right away.
+    variantId.value = null;
 };
 </script>
 
 <template>
-    <div class="product-picker">
-        <div>
-            <app-input :key="pickerKey" type="advance-search-select" id="add_product" :label="$t('products')"
-                list-value-field="name" :loading-length="10" v-model="productId" :fetch-url="SELECTED_PRODUCT"
+    <div class="row g-4">
+        <div class="col-md-5">
+            <app-input type="advance-search-select" id="add_product" :label="$t('products')" list-value-field="name"
+                :loading-length="10" v-model="productId" :fetch-url="SELECTED_PRODUCT"
                 :choose-label="$t('select_products')" :errors="errors" />
         </div>
-        <div>
-            <label class="mb-2 invisible" aria-hidden="true">_</label>
-            <button type="button" class="btn btn-primary picker-button w-100" @click="openVariantModal">
+        <div class="col-md-5">
+            <app-input type="select" id="add_variant" :label="$t('variant')" :options="variants"
+                list-value-field="attributes" v-model="variantId" :selected-disable="false"
+                :choose-label="variantsLoading ? $t('loading') : $t('choose_a_variant')" />
+        </div>
+        <div class="col-md-2">
+            <label class="mb-2 invisible d-none d-md-inline-block" aria-hidden="true">_</label>
+            <button type="button" class="btn btn-primary picker-button w-100" @click="addVariant">
                 {{ $t('add') }}
             </button>
         </div>
     </div>
-
-    <offer-variant-modal v-if="isVariantModalActive" modal-id="offer-variant-modal" :product-id="productId"
-        :added-variant-ids="addedVariantIds" @add="addVariants" @close="isVariantModalActive = false" />
 </template>
 
 <style scoped lang="scss">
-/* On wide screens the select ends in line with the two date fields above it. */
-.product-picker {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 100px;
-    gap: 1rem;
-
-    @media (min-width: 768px) {
-        gap: 1.5rem;
-        grid-template-columns: calc(50% - .75rem) 160px;
-    }
-
-    /* The select's own minimum width would push it over the button on phones. */
-    :deep(.multi-select-control) {
-        min-width: 0;
-    }
-}
-
-/* Same height as the select beside it, also when an error shows under it. */
+/* Same height as the selects beside it, also when an error shows under them. */
 .picker-button {
     display: block;
     height: 42px;
