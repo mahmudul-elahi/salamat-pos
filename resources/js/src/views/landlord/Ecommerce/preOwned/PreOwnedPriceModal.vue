@@ -52,13 +52,19 @@ const sellingPrice = () => {
 
 const discountAmount = computed(() => Math.max(0, (Number(item.value.price) || 0) - sellingPrice()));
 
-/** Runs on blur, not on input, so the boxes can be cleared and retyped. */
-const syncSellingPrice = () => {
-    if (String(item.value.price ?? '').trim() === '') {
-        return;
+const capSellingPrice = () => {
+    if (String(item.value.price ?? '').trim() !== '' && Number(item.value.sale_price) > 0) {
+        item.value.sale_price = sellingPrice();
     }
+};
 
-    item.value.sale_price = sellingPrice();
+/** Runs on blur, so the box can be cleared and retyped. A 0 stays on screen but is saved as "no discount". */
+const tidySellingPrice = () => {
+    if (Number(item.value.sale_price) > 0) {
+        capSellingPrice();
+    } else {
+        item.value.sale_price = 0;
+    }
 };
 
 const buttonLoader = ref(false);
@@ -116,14 +122,14 @@ const save = async () => {
                     <!-- Original price -->
                     <div class="variant-field">
                         <span class="field-label d-md-none">{{ t('mrp') }}</span>
-                        <app-input type="number" id="pre_owned_price" v-model="item.price" @blur="syncSellingPrice" />
+                        <app-input type="number" id="pre_owned_price" v-model="item.price" @blur="capSellingPrice" />
                     </div>
 
                     <!-- Sale Price -->
                     <div class="variant-field">
                         <span class="field-label d-md-none">{{ t('sale_price') }}</span>
                         <app-input type="number" id="pre_owned_sale_price" v-model="item.sale_price"
-                            :max="item.price" @blur="syncSellingPrice" />
+                            :max="item.price" @blur="tidySellingPrice" />
                     </div>
 
                     <!-- Calculated Discount -->

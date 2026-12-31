@@ -15,6 +15,7 @@ use App\Models\Pos\Product\ProductVariant;
 use App\Models\Pos\Product\ProductVideo;
 use App\Models\Pos\Product\VariantPrice;
 use App\Services\Product\ProductService;
+use App\Support\SalePrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -730,17 +731,16 @@ class ProductController extends Controller
             'id' => 'required|exists:product_variants,id',
             'stock' => 'required',
             'max_retail_price' => ['required', 'numeric', Rule::when($request->boolean('stock'), 'gt:0')],
-            'sale_price' => ['required', 'numeric', Rule::when($request->boolean('stock'), 'gt:0')],
+            'sale_price' => ['nullable', 'numeric'],
         ], [
             'max_retail_price.gt' => 'An in-stock variant needs a price above 0.',
-            'sale_price.gt' => 'An in-stock variant needs a price above 0.',
         ]);
 
         $variant = ProductVariant::query()
             ->with('product')
             ->find($request->id);
 
-        $discountFixed = max(0, $request->max_retail_price - $request->sale_price);
+        $discountFixed = SalePrice::fixedDiscount((float) $request->max_retail_price, (float) $request->max_retail_price - (float) $request->sale_price);
 
         try {
             DB::beginTransaction();

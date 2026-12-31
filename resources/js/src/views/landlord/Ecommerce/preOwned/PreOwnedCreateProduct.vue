@@ -56,13 +56,19 @@ const sellingPrice = () => {
 
 const discountAmount = computed(() => Math.max(0, (Number(formData.value.price) || 0) - sellingPrice()));
 
-/** Runs on blur, not on input, so the boxes can be cleared and retyped. */
-const syncSellingPrice = () => {
-    if (String(formData.value.price ?? '').trim() === '') {
-        return;
+const capSellingPrice = () => {
+    if (String(formData.value.price ?? '').trim() !== '' && Number(formData.value.sale_price) > 0) {
+        formData.value.sale_price = sellingPrice();
     }
+};
 
-    formData.value.sale_price = sellingPrice();
+/** Runs on blur, so the box can be cleared and retyped. A 0 stays on screen but is saved as "no discount". */
+const tidySellingPrice = () => {
+    if (Number(formData.value.sale_price) > 0) {
+        capSellingPrice();
+    } else {
+        formData.value.sale_price = 0;
+    }
 };
 
 const mediaLibraryModal = (type = null) => {
@@ -267,13 +273,13 @@ onMounted(fetchAttributes);
                     <div class="col-md-3">
                         <app-input type="number" id="special_price" :label="$t('mrp')" label-required
                             :errors="$errors(errors, 'price')" :placeholder="$t('enter_price')" v-model="formData.price"
-                            @blur="syncSellingPrice" />
+                            @blur="capSellingPrice" />
                     </div>
 
                     <div class="col-md-3">
                         <app-input type="number" id="special_sale_price" :label="$t('sale_price')" label-required
                             :errors="$errors(errors, 'price')" :placeholder="$t('sale_price')"
-                            v-model="formData.sale_price" :max="formData.price" @blur="syncSellingPrice" />
+                            v-model="formData.sale_price" :max="formData.price" @blur="tidySellingPrice" />
                     </div>
 
                     <div class="col-md-3">

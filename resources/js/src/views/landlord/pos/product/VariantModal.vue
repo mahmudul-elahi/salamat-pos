@@ -71,12 +71,19 @@ const variantDiscount = (variant) => Math.max(
     (parseFloat(variant.max_retail_price) || 0) - variantSalePrice(variant)
 );
 
-const syncVariantSalePrice = (variant) => {
-    if (String(variant.max_retail_price ?? '').trim() === '') {
-        return;
+const capVariantSalePrice = (variant) => {
+    if (String(variant.max_retail_price ?? '').trim() !== '' && Number(variant.sale_price) > 0) {
+        variant.sale_price = variantSalePrice(variant);
     }
+};
 
-    variant.sale_price = variantSalePrice(variant);
+/** Runs on blur, so the box can be cleared and retyped. A 0 stays on screen but is saved as "no discount". */
+const tidyVariantSalePrice = (variant) => {
+    if (Number(variant.sale_price) > 0) {
+        capVariantSalePrice(variant);
+    } else {
+        variant.sale_price = 0;
+    }
 };
 
 const buildPayload = (variant) => {
@@ -189,14 +196,14 @@ const closeModal = () => emit('close')
                     <div class="variant-field">
                         <span class="field-label d-md-none">{{ $t('max_retail_price') }}</span>
                         <app-input type="number" :id="`max_retail_price_${index}`" v-model="variant.max_retail_price"
-                            @blur="syncVariantSalePrice(variant)" />
+                            @blur="capVariantSalePrice(variant)" />
                     </div>
 
                     <!-- Sale Price -->
                     <div class="variant-field">
                         <span class="field-label d-md-none">{{ $t('sale_price') }}</span>
                         <app-input type="number" :id="`sale_price_${index}`" v-model="variant.sale_price"
-                            @blur="syncVariantSalePrice(variant)" />
+                            @blur="tidyVariantSalePrice(variant)" />
                     </div>
 
                     <!-- Discount (read-only, auto-calculated) -->

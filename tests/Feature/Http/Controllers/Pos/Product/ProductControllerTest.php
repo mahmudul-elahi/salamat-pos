@@ -136,7 +136,7 @@ class ProductControllerTest extends TestCase
     {
         $this->postJson(route('products_variant.update'), [
             'id' => 1, 'stock' => true, 'max_retail_price' => 0, 'sale_price' => 0,
-        ])->assertJsonValidationErrors(['max_retail_price', 'sale_price']);
+        ])->assertJsonValidationErrors(['max_retail_price']);
 
         $this->assertDatabaseEmpty('variant_prices');
     }
@@ -146,6 +146,29 @@ class ProductControllerTest extends TestCase
         $this->postJson(route('products_variant.update'), [
             'id' => 1, 'stock' => false, 'max_retail_price' => 0, 'sale_price' => 0,
         ])->assertOk();
+    }
+
+    #[DataProvider('salePrices')]
+    public function test_variant_update_sells_at_the_max_retail_price_without_a_sale_price(int|string|null $salePrice, int $discount): void
+    {
+        $this->postJson(route('products_variant.update'), [
+            'id' => 1, 'stock' => true, 'max_retail_price' => 1000, 'sale_price' => $salePrice,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('variant_prices', ['product_variant_id' => 1, 'max_retail_price' => 1000, 'discount_fixed' => $discount]);
+    }
+
+    /**
+     * @return array<string, array{int|string|null, int}>
+     */
+    public static function salePrices(): array
+    {
+        return [
+            'zero' => [0, 0],
+            'empty' => [null, 0],
+            'below the max retail price' => [900, 100],
+            'above the max retail price' => [1200, 0],
+        ];
     }
 
     public function test_variant_update_refreshes_the_website_after_the_price_is_committed(): void

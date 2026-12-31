@@ -93,6 +93,17 @@ class ProductIdentifiersTest extends TestCase
         ];
     }
 
+    public function test_it_ignores_a_discount_that_makes_the_variant_free(): void
+    {
+        $this->saveProduct([
+            [...$this->variant(1), 'discount_fixed' => 1000],
+            [...$this->variant(2), 'discount_fixed' => 100],
+        ])->assertOk();
+
+        $this->assertDatabaseHas('variant_prices', ['product_variant_id' => 1, 'max_retail_price' => 1000, 'discount_fixed' => 0]);
+        $this->assertDatabaseHas('variant_prices', ['product_variant_id' => 2, 'max_retail_price' => 1000, 'discount_fixed' => 100]);
+    }
+
     public function test_it_returns_422_when_two_variants_have_the_same_barcode(): void
     {
         $this->saveProduct([

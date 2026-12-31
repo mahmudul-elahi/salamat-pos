@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\PreOwned;
 
+use App\Support\SalePrice;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,6 +17,13 @@ class PreOwnedRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('discount_type') === 'fixed' && is_numeric($this->input('price')) && is_numeric($this->input('discount_amount'))) {
+            $this->merge(['discount_amount' => SalePrice::fixedDiscount((float) $this->input('price'), (float) $this->input('discount_amount'))]);
+        }
     }
 
     /**

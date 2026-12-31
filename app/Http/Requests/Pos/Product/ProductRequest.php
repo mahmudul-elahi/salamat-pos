@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Pos\Product;
 
 use App\Rules\Gtin;
+use App\Support\SalePrice;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -32,6 +33,10 @@ class ProductRequest extends FormRequest
             // Barcodes are often typed or pasted with spaces and dashes.
             if (is_string($variant['gtin'] ?? null)) {
                 $variants[$index]['gtin'] = preg_replace('/[\s-]+/', '', $variant['gtin']) ?: null;
+            }
+
+            if (is_numeric($variant['max_retail_price'] ?? null) && is_numeric($variant['discount_fixed'] ?? null)) {
+                $variants[$index]['discount_fixed'] = SalePrice::fixedDiscount((float) $variant['max_retail_price'], (float) $variant['discount_fixed']);
             }
         }
         $this->merge(['variants' => $variants]);

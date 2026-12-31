@@ -11,6 +11,7 @@ use App\Models\PreOwned\PreOwned;
 use App\Models\PreOwned\PreOwnedAttribute;
 use App\Models\PreOwned\PreOwnedImage;
 use App\Scopes\TenantScope;
+use App\Support\SalePrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -239,6 +240,10 @@ class PreOwnedProductController extends Controller
         // discount_amount is NOT NULL at the DB level (defaults to 0) — clearing
         // the discount type without this would fail with an integrity error.
         $validated['discount_amount'] ??= 0;
+
+        if (($validated['discount_type'] ?? null) === 'fixed') {
+            $validated['discount_amount'] = SalePrice::fixedDiscount((float) $validated['price'], (float) $validated['discount_amount']);
+        }
 
         $preOwned->update($validated);
 
