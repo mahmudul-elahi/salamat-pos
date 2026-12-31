@@ -42,13 +42,25 @@ const isDirty = computed(() =>
     item.value.box !== original.value.box
 );
 
-const discountAmount = computed(() => Math.max(
-    0,
-    (Number(item.value.price) || 0) - (Number(item.value.sale_price) || 0)
-));
+/** A blank sale price means "no discount", so the product sells at its MRP. */
+const sellingPrice = () => {
+    const price = Number(item.value.price) || 0;
+    if (String(item.value.sale_price ?? '').trim() === '') {
+        return price;
+    }
 
-const clampSellingPrice = () => {
-    item.value.sale_price = Math.max(0, Math.min(Number(item.value.sale_price) || 0, Number(item.value.price) || 0));
+    return Math.max(0, Math.min(Number(item.value.sale_price) || 0, price));
+};
+
+const discountAmount = computed(() => Math.max(0, (Number(item.value.price) || 0) - sellingPrice()));
+
+/** Runs on blur, not on input, so the boxes can be cleared and retyped (e.g. to 0). */
+const syncSellingPrice = () => {
+    if (String(item.value.price ?? '').trim() === '') {
+        return;
+    }
+
+    item.value.sale_price = sellingPrice();
 };
 
 const buttonLoader = ref(false);
@@ -106,14 +118,14 @@ const save = async () => {
                     <!-- Original price -->
                     <div class="variant-field">
                         <span class="field-label d-md-none">{{ t('mrp') }}</span>
-                        <app-input type="number" id="pre_owned_price" v-model="item.price" @input="clampSellingPrice" />
+                        <app-input type="number" id="pre_owned_price" v-model="item.price" @blur="syncSellingPrice" />
                     </div>
 
                     <!-- Sale Price -->
                     <div class="variant-field">
                         <span class="field-label d-md-none">{{ t('sale_price') }}</span>
                         <app-input type="number" id="pre_owned_sale_price" v-model="item.sale_price"
-                            :max="item.price" @input="clampSellingPrice" />
+                            :max="item.price" @blur="syncSellingPrice" />
                     </div>
 
                     <!-- Calculated Discount -->

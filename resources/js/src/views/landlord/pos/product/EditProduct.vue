@@ -156,18 +156,28 @@ const removeVariant = (index) => {
     }
 };
 
+/** A blank sale price means "no discount", so the variant sells at its max retail price. */
+const variantSalePrice = (variant) => {
+    const maxRetailPrice = Number(variant.max_retail_price) || 0;
+    if (String(variant.sale_price ?? '').trim() === '') {
+        return maxRetailPrice;
+    }
+
+    return Math.max(0, Math.min(Number(variant.sale_price) || 0, maxRetailPrice));
+};
+
 const variantDiscount = (variant) => Math.max(
     0,
-    (Number(variant.max_retail_price) || 0) - (Number(variant.sale_price) || 0)
+    (Number(variant.max_retail_price) || 0) - variantSalePrice(variant)
 );
 
+/** Runs on blur, not on input, so the box can be cleared and retyped (e.g. to 0). */
 const syncVariantSalePrice = (variant) => {
-    const maxRetailPrice = Number(variant.max_retail_price) || 0;
-    if (variant.sale_price === '' || variant.sale_price === null) {
-        variant.sale_price = maxRetailPrice;
-    } else {
-        variant.sale_price = Math.max(0, Math.min(Number(variant.sale_price) || 0, maxRetailPrice));
+    if (String(variant.max_retail_price ?? '').trim() === '') {
+        return;
     }
+
+    variant.sale_price = variantSalePrice(variant);
 };
 
 const filteredVariantStockList = computed(() => {
@@ -930,7 +940,7 @@ onMounted(() => {
                                                 <span class="vs-label d-lg-none">{{ $t('max_retail_price') }}</span>
                                                 <app-input type="number" :id="`variant_max_retail_price_${index}`"
                                                     v-model="item.max_retail_price"
-                                                    @input="syncVariantSalePrice(item)"
+                                                    @blur="syncVariantSalePrice(item)"
                                                     :errors="getVariantError('max_retail_price', item)" />
                                             </div>
 
@@ -939,7 +949,7 @@ onMounted(() => {
                                                 <span class="vs-label d-lg-none">{{ $t('sale_price') }}</span>
                                                 <app-input type="number" :id="`variant_sale_price_${index}`"
                                                     v-model="item.sale_price" :max="item.max_retail_price"
-                                                    min="0" @input="syncVariantSalePrice(item)" />
+                                                    min="0" @blur="syncVariantSalePrice(item)" />
                                             </div>
 
                                             <!-- Calculated discount -->

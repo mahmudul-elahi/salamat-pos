@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { PRE_OWANED_PRODUCTS } from '@/services/endpoints/Ecommerce.js';
 import {
@@ -160,7 +160,7 @@ const submit = () => {
     Axios.patch(`${PRE_OWANED_PRODUCTS}/${props.id}`, {
         ...formData.value,
         discount_type: 'fixed',
-        discount_amount: Math.max(0, (Number(formData.value.price) || 0) - (Number(formData.value.sale_price) || 0)),
+        discount_amount: discountAmount.value,
         variant_attributes: productVariants.value.map(variant => ({
             attribute_id: variant.attribute_id,
             attribute_value_id: variant.attribute_value_id,
@@ -205,14 +205,25 @@ const editorOptions = {
     },
 };
 
-const syncSellingPrice = () => {
+/** A blank sale price means "no discount", so the product sells at its MRP. */
+const sellingPrice = () => {
     const price = Number(formData.value.price) || 0;
-    const sellingPrice = formData.value.sale_price === null || formData.value.sale_price === ''
-        ? price
-        : Math.max(0, Math.min(Number(formData.value.sale_price) || 0, price));
-    formData.value.sale_price = sellingPrice;
-    formData.value.discount_type = 'fixed';
-    formData.value.discount_amount = Math.max(0, price - sellingPrice);
+    if (String(formData.value.sale_price ?? '').trim() === '') {
+        return price;
+    }
+
+    return Math.max(0, Math.min(Number(formData.value.sale_price) || 0, price));
+};
+
+const discountAmount = computed(() => Math.max(0, (Number(formData.value.price) || 0) - sellingPrice()));
+
+/** Runs on blur, not on input, so the boxes can be cleared and retyped (e.g. to 0). */
+const syncSellingPrice = () => {
+    if (String(formData.value.price ?? '').trim() === '') {
+        return;
+    }
+
+    formData.value.sale_price = sellingPrice();
 };
 const blockInvalidKeys = (e) => {
     const invalidKeys = ['e', 'E', '+', '-', 'Minus', 'Equal'];
@@ -320,20 +331,20 @@ onMounted(() => {
                     <div class="col-md-3">
                         <app-input type="number" id="special_price" :label="$t('mrp')" label-required
                             :errors="$errors(errors, 'price')" :placeholder="$t('enter_price')" v-model="formData.price"
-                            @input="syncSellingPrice" />
+                            @blur="syncSellingPrice" />
                     </div>
 
                     <div class="col-md-3">
 
                         <app-input type="number" id="special_sale_price" :label="$t('sale_price')" label-required
                             :errors="$errors(errors, 'price')" :placeholder="$t('sale_price')"
-                            v-model="formData.sale_price" :max="formData.price" @input="syncSellingPrice" />
+                            v-model="formData.sale_price" :max="formData.price" @blur="syncSellingPrice" />
 
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label">{{ $t('discount') }}</label>
-                        <div class="form-control bg-light">{{ Math.max(0, (Number(formData.price) || 0) - (Number(formData.sale_price) || 0)) }}</div>
+                        <div class="form-control bg-light">{{ discountAmount }}</div>
                     </div>
 
                     <!-- BATTERY -->
