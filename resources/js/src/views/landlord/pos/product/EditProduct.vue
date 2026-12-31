@@ -156,14 +156,12 @@ const removeVariant = (index) => {
     }
 };
 
-/** A blank sale price means "no discount", so the variant sells at its max retail price. */
+/** An empty or 0 sale price means "no discount", so the variant sells at its max retail price. */
 const variantSalePrice = (variant) => {
     const maxRetailPrice = Number(variant.max_retail_price) || 0;
-    if (String(variant.sale_price ?? '').trim() === '') {
-        return maxRetailPrice;
-    }
+    const salePrice = Number(variant.sale_price) || 0;
 
-    return Math.max(0, Math.min(Number(variant.sale_price) || 0, maxRetailPrice));
+    return salePrice > 0 ? Math.min(salePrice, maxRetailPrice) : maxRetailPrice;
 };
 
 const variantDiscount = (variant) => Math.max(
@@ -171,7 +169,7 @@ const variantDiscount = (variant) => Math.max(
     (Number(variant.max_retail_price) || 0) - variantSalePrice(variant)
 );
 
-/** Runs on blur, not on input, so the box can be cleared and retyped (e.g. to 0). */
+/** Runs on blur, not on input, so the box can be cleared and retyped. */
 const syncVariantSalePrice = (variant) => {
     if (String(variant.max_retail_price ?? '').trim() === '') {
         return;
@@ -498,6 +496,7 @@ const fetchEditProduct = async () => {
                     selected: !!match.id,
                 } : combo;
             });
+            variantStockList.value.forEach(syncVariantSalePrice);
         }
         const colorAttr = data.attributes.find(attr => attr.name?.toLowerCase() === "color");
         if (colorAttr && colorAttr.images) {

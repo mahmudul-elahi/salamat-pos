@@ -205,19 +205,17 @@ const editorOptions = {
     },
 };
 
-/** A blank sale price means "no discount", so the product sells at its MRP. */
+/** An empty or 0 sale price means "no discount", so the product sells at its MRP. */
 const sellingPrice = () => {
     const price = Number(formData.value.price) || 0;
-    if (String(formData.value.sale_price ?? '').trim() === '') {
-        return price;
-    }
+    const salePrice = Number(formData.value.sale_price) || 0;
 
-    return Math.max(0, Math.min(Number(formData.value.sale_price) || 0, price));
+    return salePrice > 0 ? Math.min(salePrice, price) : price;
 };
 
 const discountAmount = computed(() => Math.max(0, (Number(formData.value.price) || 0) - sellingPrice()));
 
-/** Runs on blur, not on input, so the boxes can be cleared and retyped (e.g. to 0). */
+/** Runs on blur, not on input, so the boxes can be cleared and retyped. */
 const syncSellingPrice = () => {
     if (String(formData.value.price ?? '').trim() === '') {
         return;
@@ -266,6 +264,7 @@ const editPreOwnedProduct = async () => {
             description: data.description,
             images: data.images || [],
         }
+        syncSellingPrice();
         //attachments.value = data.images ? data.images.map(img => img.image) : [];
         changeProduct({ id: data.product_id });
         //changeVariantAttribute({ id: data.product_variant_id });

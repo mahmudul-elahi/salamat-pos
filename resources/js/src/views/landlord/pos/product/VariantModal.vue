@@ -58,18 +58,25 @@ const isDirty = (variant) => {
 
 const dirtyCount = computed(() => variants.value.filter(v => isDirty(v)).length);
 
-const variantDiscount = (variant) => {
+/** An empty or 0 sale price means "no discount", so the variant sells at its max retail price. */
+const variantSalePrice = (variant) => {
     const mrp = parseFloat(variant.max_retail_price) || 0;
     const salePrice = parseFloat(variant.sale_price) || 0;
-    return Math.max(0, mrp - salePrice);
+
+    return salePrice > 0 ? Math.min(salePrice, mrp) : mrp;
 };
 
-const clampSalePrice = (variant) => {
-    const mrp = parseFloat(variant.max_retail_price);
-    const salePrice = parseFloat(variant.sale_price);
-    if (!isNaN(mrp) && !isNaN(salePrice) && salePrice > mrp) {
-        variant.sale_price = mrp;
+const variantDiscount = (variant) => Math.max(
+    0,
+    (parseFloat(variant.max_retail_price) || 0) - variantSalePrice(variant)
+);
+
+const syncVariantSalePrice = (variant) => {
+    if (String(variant.max_retail_price ?? '').trim() === '') {
+        return;
     }
+
+    variant.sale_price = variantSalePrice(variant);
 };
 
 const buildPayload = (variant) => {
@@ -84,7 +91,7 @@ const buildPayload = (variant) => {
         stock: variant.stock,
         is_prebook: variant.is_prebook,
         max_retail_price: variant.max_retail_price,
-        sale_price: variant.sale_price,
+        sale_price: variantSalePrice(variant),
         attribute_values: newAttributeValues,
     };
 };
@@ -182,14 +189,14 @@ const closeModal = () => emit('close')
                     <div class="variant-field">
                         <span class="field-label d-md-none">{{ $t('max_retail_price') }}</span>
                         <app-input type="number" :id="`max_retail_price_${index}`" v-model="variant.max_retail_price"
-                            @blur="clampSalePrice(variant)" />
+                            @blur="syncVariantSalePrice(variant)" />
                     </div>
 
                     <!-- Sale Price -->
                     <div class="variant-field">
                         <span class="field-label d-md-none">{{ $t('sale_price') }}</span>
                         <app-input type="number" :id="`sale_price_${index}`" v-model="variant.sale_price"
-                            @blur="clampSalePrice(variant)" />
+                            @blur="syncVariantSalePrice(variant)" />
                     </div>
 
                     <!-- Discount (read-only, auto-calculated) -->
