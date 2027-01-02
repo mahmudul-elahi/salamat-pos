@@ -25,7 +25,7 @@ class SalesReportController extends Controller
 
         $paginated = (clone $salesQuery)->paginate($perPage)->through(function ($row) {
             $received = $row->payments->sum('amount');
-            $due = $row->grand_total - $received;
+            $due = $row->grand_total - $received + $row->deliveryReceived($received);
 
             return [
                 'id' => $row->id,
@@ -60,7 +60,7 @@ class SalesReportController extends Controller
             ->whereNull('sale_items.deleted_at')
             ->sum('sale_items.quantity');
 
-        $totalDue = $grandTotal - $totalReceivedAmount;
+        $totalDue = $grandTotal - $totalReceivedAmount + Sale::totalDeliveryReceived($salesQuery);
 
         return response()->json([
             ...$paginated->toArray(),
@@ -101,7 +101,7 @@ class SalesReportController extends Controller
 
         $combined = $sales->map(function ($sale) {
             $received = $sale->payments->sum('amount');
-            $due = $sale->grand_total - $received;
+            $due = $sale->grand_total - $received + $sale->deliveryReceived($received);
 
             return [
                 'id' => $sale->id,
@@ -125,7 +125,7 @@ class SalesReportController extends Controller
             })
             ->sum('transactions.amount');
 
-        $totalDueAmount = $grandTotal - $totalReceived;
+        $totalDueAmount = $grandTotal - $totalReceived + Sale::totalDeliveryReceived($salesQuery);
 
         $totalItems = (clone $salesQuery)
             ->join('sale_items', 'sales.id', '=', 'sale_items.sale_id')

@@ -486,7 +486,7 @@ class SaleService extends BaseService
             }
 
             $this->model->update([
-                'status' => round(abs($this->model->grand_total), 2) === round($this->model->getTransactionAmountAttribute(), 2)
+                'status' => round($this->model->getTransactionAmountAttribute(), 2) >= round(abs($this->model->grand_total), 2)
                     ? 'paid'
                     : 'partially_paid',
             ]);

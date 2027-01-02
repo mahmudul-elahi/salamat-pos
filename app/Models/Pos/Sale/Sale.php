@@ -12,10 +12,12 @@ use App\Models\Tenant\Tenant;
 use App\Models\TenantBaseModel;
 use App\Models\User;
 use App\Scopes\TenantScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -136,6 +138,38 @@ class Sale extends TenantBaseModel implements HasMedia
             ->where('model_type', self::class)
             ->when($modelIds, fn ($q) => $q->whereIn('model_id', $modelIds))
             ->sum('amount');
+    }
+
+    /**
+     * grand_total leaves the delivery charge out, so what was received above it is delivery money,
+     * up to the charge itself. Without taking it out, a due would come out below zero.
+     */
+    public function deliveryReceived(float $received): float
+    {
+        if ($this->grand_total < 0) {
+            return 0;
+        }
+
+        return round(min((float) $this->shipping_cost, max(0, $received - (float) $this->grand_total)), 2);
+    }
+
+    /**
+     * The delivery money received on all the sales of a query, see deliveryReceived().
+     *
+     * @param  Builder<Sale>  $sales
+     */
+    public static function totalDeliveryReceived(Builder $sales): float
+    {
+        $payments = DB::table('transactions')
+            ->selectRaw('model_id, SUM(amount) as paid')
+            ->where('model_type', self::class)
+            ->groupBy('model_id');
+
+        return (float) (clone $sales)
+            ->joinSub($payments, 'sale_payments', 'sale_payments.model_id', '=', 'sales.id')
+            ->where('sales.grand_total', '>=', 0)
+            ->whereColumn('sale_payments.paid', '>', 'sales.grand_total')
+            ->sum(DB::raw('CASE WHEN sale_payments.paid - sales.grand_total > sales.shipping_cost THEN sales.shipping_cost ELSE sale_payments.paid - sales.grand_total END'));
     }
 
     public function getSaleBillAttachmentAttribute(): ?string

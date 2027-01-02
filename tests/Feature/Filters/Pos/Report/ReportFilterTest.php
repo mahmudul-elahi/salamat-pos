@@ -57,6 +57,7 @@ class ReportFilterTest extends TestCase
                 $table->unsignedBigInteger('tenant_id');
                 $table->string('full_invoice_number');
                 $table->decimal('grand_total', 15, 2)->default(0);
+                $table->decimal('shipping_cost', 15, 2)->default(0);
                 $table->softDeletes();
             });
             Schema::create("{$name}_items", function (Blueprint $table) use ($name) {

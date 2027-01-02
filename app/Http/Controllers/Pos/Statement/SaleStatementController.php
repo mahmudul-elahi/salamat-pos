@@ -78,7 +78,7 @@ class SaleStatementController extends Controller
             ->join('sale_items', 'sales.id', '=', 'sale_items.sale_id')
             ->sum('sale_items.quantity');
 
-        $totalDue = $grandTotal - $paidAmount;
+        $totalDue = $grandTotal - $paidAmount + Sale::totalDeliveryReceived($baseQuery);
 
         return response()->json([
             ...$paginated->toArray(),
@@ -119,7 +119,7 @@ class SaleStatementController extends Controller
 
         $combined = $sales->map(function ($sale) {
             $received = $sale->payments->sum('amount');
-            $due = $sale->grand_total - $received;
+            $due = $sale->grand_total - $received + $sale->deliveryReceived($received);
 
             return [
                 'date_obj' => Carbon::parse($sale->date),
@@ -146,7 +146,7 @@ class SaleStatementController extends Controller
         $totalSales = $sales->sum('grand_total');
         $totalItems = $sales->sum(fn ($s) => $s->items->sum('quantity'));
         $totalReceived = $sales->sum(fn ($s) => $s->payments->sum('amount'));
-        $totalDue = $totalSales - $totalReceived;
+        $totalDue = $combined->sum('due_amount');
 
         $wareHouse = $request->input('warehouse');
         $firstWarehouseId = is_array($wareHouse) ? ($wareHouse[0] ?? null) : (str_contains($wareHouse, ',') ? explode(',', $wareHouse)[0] : $wareHouse);

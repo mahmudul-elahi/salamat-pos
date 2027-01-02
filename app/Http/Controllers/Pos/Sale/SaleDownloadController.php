@@ -96,13 +96,10 @@ class SaleDownloadController extends Controller
         $customer = $sale->contact;
         $address = filled($sale->address) ? $sale->address : $customer?->invoice_address;
 
-        // $sale->grand_total is only the item total after line-level discounts -
-        // shipping is added and any coupon is subtracted separately (see
-        // SaleService::create() / OrderController::approveOrderWithSerials(),
-        // which both save shipping_cost/coupon_amount as their own columns
-        // rather than folding them into grand_total). The final amount the
-        // customer actually owes needs all three combined.
-        $finalTotal = $sale->grand_total + $sale->shipping_cost - $sale->coupon_amount;
+        // $sale->grand_total already has the coupon taken off (see
+        // SaleService::orderCreateSale()) but leaves the delivery charge out,
+        // so only the delivery charge is added to get what the customer owes.
+        $finalTotal = $sale->grand_total + $sale->shipping_cost;
         $receivedAmount = $sale->getTransactionAmountAttribute();
         $dueAmount = max(0, $finalTotal - $receivedAmount);
         $totalQuantity = $sale->items->sum('quantity');

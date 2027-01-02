@@ -63,7 +63,7 @@ class SaleController extends Controller
         // Payments received
         $receivedAmount = Sale::totalReceivedAmount($saleIds);
 
-        $dueAmount = max(0, $grandTotal - $receivedAmount);
+        $dueAmount = max(0, $grandTotal - $receivedAmount + Sale::totalDeliveryReceived(Sale::query()->whereIn('sales.id', $saleIds)));
 
         /**
          * ----------------------------------------------------

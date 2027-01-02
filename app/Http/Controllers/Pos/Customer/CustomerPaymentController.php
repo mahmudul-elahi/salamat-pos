@@ -174,6 +174,8 @@ class CustomerPaymentController extends Controller
         // =====================================================
         // 5. Due sales pay করো
         // =====================================================
+        $allocations = [];
+
         foreach ($sales as $sale) {
             if ($payAmount <= 0.01) {
                 break;
@@ -185,6 +187,24 @@ class CustomerPaymentController extends Controller
             }
 
             $amount = min($payAmount, $due);
+            $allocations[$sale->id] = $amount;
+            $payAmount -= $amount;
+        }
+
+        // grand_total leaves the delivery charge out. Once the products are paid, the rest of the
+        // payment covers the delivery charge of the same sales before it becomes an advance.
+        foreach ($sales->whereIn('id', array_keys($allocations)) as $sale) {
+            if ($payAmount <= 0.01) {
+                break;
+            }
+
+            $amount = min($payAmount, (float) $sale->shipping_cost);
+            $allocations[$sale->id] += $amount;
+            $payAmount -= $amount;
+        }
+
+        foreach ($sales->whereIn('id', array_keys($allocations)) as $sale) {
+            $amount = round($allocations[$sale->id], 2);
 
             $fromAdvance = min($remainingAdvance, $amount);
             $remainingAdvance -= $fromAdvance;
@@ -204,8 +224,6 @@ class CustomerPaymentController extends Controller
             $sale->update([
                 'status' => $newPaid >= $sale->grand_total ? 'paid' : 'partially_paid',
             ]);
-
-            $payAmount -= $amount;
         }
 
         // =====================================================

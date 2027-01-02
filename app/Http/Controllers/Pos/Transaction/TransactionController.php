@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pos\Transaction;
 
 use App\Filters\Pos\Transaction\TransactionSaleFilter;
 use App\Http\Controllers\Controller;
+use App\Models\Pos\Sale\Sale;
 use App\Models\Pos\Transaction\Transaction;
 
 class TransactionController extends Controller
@@ -13,7 +14,7 @@ class TransactionController extends Controller
         return Transaction::query()
             ->filters(new TransactionSaleFilter)
             ->sales()
-            ->with(['model:id,contact_id,status,grand_total', 'model.contact:id,name', 'paymentMethod:id,name'])
+            ->with(['model:id,contact_id,status,grand_total,shipping_cost', 'model.contact:id,name', 'paymentMethod:id,name'])
             ->orderByDesc('id')
             ->paginate(request('per_page'))
             ->through(fn ($item) => [
@@ -21,7 +22,7 @@ class TransactionController extends Controller
                 'customer' => $item->model->contact,
                 'status' => $item->model->status,
                 'grand_total' => $item->model->grand_total,
-                'due_amount' => $item->model->grand_total - $item->amount,
+                'due_amount' => $item->model->grand_total - $item->amount + ($item->model instanceof Sale ? $item->model->deliveryReceived((float) $item->amount) : 0),
             ]);
 
     }
