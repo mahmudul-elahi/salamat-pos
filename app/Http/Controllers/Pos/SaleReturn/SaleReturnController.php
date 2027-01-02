@@ -73,6 +73,12 @@ class SaleReturnController extends Controller
 
             DB::commit();
 
+            try {
+                $this->service->recalculateProfitLoss();
+            } catch (Throwable $plException) {
+                report($plException);
+            }
+
             return successResponse('Sale return created successfully');
         } catch (\Exception $exception) {
             DB::rollBack();
@@ -130,13 +136,22 @@ class SaleReturnController extends Controller
         try {
             DB::beginTransaction();
 
+            $this->service->setModel($sale_return);
+
+            $previousSaleIds = $this->service->returnedSaleIds();
+
             $this->service
-                ->setModel($sale_return)
                 ->updateSaleReturn($request->all())
                 ->updateSaleReturnItems($request->all(), $isAppAdmin)
                 ->saleReturnTransaction($request);
 
             DB::commit();
+
+            try {
+                $this->service->recalculateProfitLoss($previousSaleIds);
+            } catch (Throwable $plException) {
+                report($plException);
+            }
 
             return successResponse('Sale Return updated successfully');
         } catch (\Exception $exception) {
@@ -163,14 +178,23 @@ class SaleReturnController extends Controller
         try {
             DB::beginTransaction();
 
+            $this->service->setModel($sale_return);
+
+            $previousSaleIds = $this->service->returnedSaleIds();
+
             $this->service
-                ->setModel($sale_return)
                 ->stockIncrementAndStatusUpdate($isAppAdmin)
                 ->itemsDelete()
                 ->saleReturnTransactionsDelete()
                 ->saleReturnDelete();
 
             DB::commit();
+
+            try {
+                $this->service->recalculateProfitLoss($previousSaleIds);
+            } catch (Throwable $plException) {
+                report($plException);
+            }
 
             return successResponse('Sale return deleted successfully');
         } catch (\Exception $exception) {

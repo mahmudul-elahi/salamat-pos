@@ -13,7 +13,7 @@ class ProfitLossFilter extends BaseFilter
         $warehouseId = explode(',', $warehouseId);
 
         $this->builder->when($warehouseId, function ($query, $warehouseId) {
-            $query->where('tenant_id', $warehouseId);
+            $query->whereIn('tenant_id', $warehouseId);
         });
     }
 

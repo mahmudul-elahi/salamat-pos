@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Pos\Report;
 use App\Exceptions\GeneralException;
 use App\Filters\Pos\Report\PurchaseReportFilter;
 use App\Http\Controllers\Controller;
-use App\Models\Pos\Purchase\Purchase;
 use App\Models\Pos\PurchaseReturn\PurchaseReturn;
 use App\Models\Tenant\Tenant;
 use App\Services\Setting\SettingService;
@@ -56,6 +55,7 @@ class PurchaseReturnReportController extends Controller
 
         $totalItems = (clone $salesQuery)
             ->join('purchase_return_items', 'purchase_returns.id', '=', 'purchase_return_items.purchase_return_id')
+            ->whereNull('purchase_return_items.deleted_at')
             ->sum('purchase_return_items.quantity');
 
         $totalDue = $grandTotal - $totalReceivedAmount;
@@ -115,7 +115,7 @@ class PurchaseReturnReportController extends Controller
         $totalReceived = (clone $salesQuery)
             ->join('transactions', function ($join) {
                 $join->on('purchase_returns.id', '=', 'transactions.model_id')
-                    ->where('transactions.model_type', Purchase::class);
+                    ->where('transactions.model_type', PurchaseReturn::class);
             })
             ->sum('transactions.amount');
 

@@ -55,6 +55,7 @@ class PurchaseReportController extends Controller
 
         $totalItems = (clone $salesQuery)
             ->join('purchase_items', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->whereNull('purchase_items.deleted_at')
             ->sum('purchase_items.quantity');
 
         $totalDue = $grandTotal - $totalReceivedAmount;
@@ -118,6 +119,7 @@ class PurchaseReportController extends Controller
 
         $totalItems = (clone $salesQuery)
             ->join('purchase_items', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->whereNull('purchase_items.deleted_at')
             ->sum('purchase_items.quantity');
 
         $tenantSettings = resolve(SettingService::class)->getFormattedSettings('tenant', $tenantId);

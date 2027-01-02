@@ -201,6 +201,48 @@ class PurchaseService extends BaseService
         return $this;
     }
 
+    /**
+     * @return array<string, string> the unit price of each serial on the purchase
+     */
+    public function serialPrices(): array
+    {
+        return PurchaseItem::query()
+            ->where('purchase_id', $this->model->getKey())
+            ->pluck('unit_price', 'serial_number')
+            ->all();
+    }
+
+    /**
+     * A sale keeps the cost it had when it was recorded, so a purchase price that is corrected,
+     * added or removed later has to be carried over to the sales of those serials.
+     *
+     * @param  array<string, string>  $previousPrices  serialPrices() from before the change
+     */
+    public function recalculateProfitLossForChangedPrices(array $previousPrices): static
+    {
+        $currentPrices = $this->serialPrices();
+
+        $changedSerials = collect($previousPrices + $currentPrices)
+            ->keys()
+            ->map(fn ($serial) => (string) $serial)
+            ->reject(fn (string $serial) => isset($previousPrices[$serial], $currentPrices[$serial])
+                && (float) $previousPrices[$serial] === (float) $currentPrices[$serial]);
+
+        $saleIds = DB::table('sale_items')
+            ->whereIn('serial_number', $changedSerials)
+            ->whereNull('deleted_at')
+            ->distinct()
+            ->pluck('sale_id');
+
+        $service = app(ProfitLossSummaryService::class);
+
+        foreach ($saleIds as $saleId) {
+            $service->recalculate($saleId);
+        }
+
+        return $this;
+    }
+
     public function updateStock(Request $request): static
     {
         foreach ($request['items'] as $item) {

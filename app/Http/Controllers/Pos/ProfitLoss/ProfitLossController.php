@@ -62,6 +62,7 @@ class ProfitLossController extends Controller
                 'sale.createdBy:id,name',
                 'sale.payments.paymentMethod:id,name,logo',
             ])
+            ->orderByDesc('sale_date')
             ->orderByDesc('sale_id')
             ->paginate($perPage);
 

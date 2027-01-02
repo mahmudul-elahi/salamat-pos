@@ -56,6 +56,7 @@ class SaleReturnReportController extends Controller
 
         $totalItems = (clone $salesQuery)
             ->join('sale_return_items', 'sale_returns.id', '=', 'sale_return_items.sale_return_id')
+            ->whereNull('sale_return_items.deleted_at')
             ->sum('sale_return_items.quantity');
 
         $totalDue = $grandTotal - $totalReceivedAmount;
@@ -123,6 +124,7 @@ class SaleReturnReportController extends Controller
 
         $totalItems = (clone $salesQuery)
             ->join('sale_return_items', 'sale_returns.id', '=', 'sale_return_items.sale_return_id')
+            ->whereNull('sale_return_items.deleted_at')
             ->sum('sale_return_items.quantity');
 
         $tenantSettings = resolve(SettingService::class)->getFormattedSettings('tenant', $tenantId);

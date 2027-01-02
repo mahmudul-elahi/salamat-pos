@@ -353,8 +353,17 @@ class ReturnOrderToPendingTest extends TestCase
             $table->softDeletes();
         });
 
+        Schema::create('sale_returns', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id');
+            $table->date('date');
+            $table->string('full_invoice_number');
+            $table->softDeletes();
+        });
+
         Schema::create('sale_return_items', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('sale_return_id')->nullable();
             $table->unsignedBigInteger('sale_id');
             $table->softDeletes();
         });

@@ -207,14 +207,23 @@ class PurchaseController extends Controller
         try {
             DB::beginTransaction();
 
+            $this->service->setModel($purchase);
+
+            $previousPrices = $this->service->serialPrices();
+
             $this->service
-                ->setModel($purchase)
                 //                ->assignSupplerToTenant($request)
                 ->updatePurchase($request->validated())
                 ->createInvoiceBill($request)
                 ->updateItems($request->all(), $isAppAdmin);
 
             DB::commit();
+
+            try {
+                $this->service->recalculateProfitLossForChangedPrices($previousPrices);
+            } catch (Throwable $plException) {
+                report($plException);
+            }
 
             return successResponse('Purchase updated successfully');
         } catch (\Exception $exception) {
@@ -243,14 +252,23 @@ class PurchaseController extends Controller
         try {
             DB::beginTransaction();
 
+            $this->service->setModel($purchase);
+
+            $previousPrices = $this->service->serialPrices();
+
             $this->service
-                ->setModel($purchase)
                 ->stockAndSerialNumberUpdate($isAppAdmin)
                 ->itemsDelete()
                 ->transactionsDelete()
                 ->purchaseDelete();
 
             DB::commit();
+
+            try {
+                $this->service->recalculateProfitLossForChangedPrices($previousPrices);
+            } catch (Throwable $plException) {
+                report($plException);
+            }
 
             return successResponse('Purchase deleted successfully');
         } catch (\Exception $exception) {

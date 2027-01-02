@@ -12,6 +12,7 @@ use App\Models\Pos\Stock\Stock;
 use App\Models\Pos\Transaction\Transaction;
 use App\Scopes\TenantScope;
 use App\Services\BaseService;
+use App\Services\Pos\Report\ProfitLoss\ProfitLossSummaryService;
 use Illuminate\Http\Request;
 
 class SaleReturnService extends BaseService
@@ -385,6 +386,33 @@ class SaleReturnService extends BaseService
     public function saleReturnTransactionsDelete(): static
     {
         $this->model->payments()->delete();
+
+        return $this;
+    }
+
+    /**
+     * @return array<int, int> the sales the returned items came from
+     */
+    public function returnedSaleIds(): array
+    {
+        return SaleReturnItem::query()
+            ->where('sale_return_id', $this->model->getKey())
+            ->whereNotNull('sale_id')
+            ->distinct()
+            ->pluck('sale_id')
+            ->all();
+    }
+
+    /**
+     * @param  array<int, int>  $previousSaleIds  returnedSaleIds() from before the change
+     */
+    public function recalculateProfitLoss(array $previousSaleIds = []): static
+    {
+        $service = app(ProfitLossSummaryService::class);
+
+        foreach (array_unique([...$previousSaleIds, ...$this->returnedSaleIds()]) as $saleId) {
+            $service->recalculateReturns($saleId);
+        }
 
         return $this;
     }

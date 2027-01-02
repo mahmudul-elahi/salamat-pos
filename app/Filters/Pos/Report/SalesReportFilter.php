@@ -13,10 +13,12 @@ class SalesReportFilter extends BaseFilter
     {
         $this->builder->when($search, function ($query, $search) {
             $table = $query->getModel()->getTable();
-            $query->where($table.'.full_invoice_number', 'like', '%'.$search.'%')
-                ->orWhereHas('customer', function ($query) use ($search) {
-                    $query->where('name', 'like', '%'.$search.'%');
-                });
+            $query->where(function ($query) use ($table, $search) {
+                $query->where($table.'.full_invoice_number', 'like', '%'.$search.'%')
+                    ->orWhereHas('contact', function ($query) use ($search) {
+                        $query->where('name', 'like', '%'.$search.'%');
+                    });
+            });
         });
     }
 
